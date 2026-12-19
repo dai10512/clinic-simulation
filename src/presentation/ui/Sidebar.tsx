@@ -49,6 +49,18 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
             <button type="button" aria-expanded={help} title="操作方法" onClick={() => setHelp(!help)}>
               ？
             </button>
+            {phase === 'room' && (
+              <button
+                type="button"
+                title="問診・診察の途中でも、パソコンでカルテを書けます"
+                onClick={() => {
+                  if (!useDoctor.getState().seated) useDoctor.getState().sit()
+                  usePc.getState().setOpen(true)
+                }}
+              >
+                💻 カルテ
+              </button>
+            )}
             {view === 'overview' && (
               <button type="button" title="屋根を開け閉めする" onClick={toggleRoof}>
                 {roofOpen ? '🏠 屋根を閉じる' : '🏠 屋根を開ける'}
@@ -81,38 +93,43 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
 
 /** これまでに分かったこと（読むだけ）。症例データとストアの値だけを使う */
 function Reference() {
-  const { caseData: c, askedHistory: asked, doneExams: done } = useGame()
+  const { caseData: c, askedHistory: asked, doneExams: done, soapS, soapO, placeSoap } = useGame()
   if (!c) return <div className="sb-body" />
-  const qs = c.history.filter((h) => asked.includes(h.id))
-  const es = c.exams.filter((e) => done.includes(e.id))
+  const qs = c.history.filter((h) => asked.includes(h.id)).map((h) => ({ id: h.id, q: h.label, a: h.answer }))
+  const es = c.exams.filter((e) => done.includes(e.id)).map((e) => ({ id: e.id, q: e.label, a: e.finding }))
+  const card = (m: { id: string; q: string; a: string }) => {
+    const where = soapS.includes(m.id) ? 'S' : soapO.includes(m.id) ? 'O' : null
+    return (
+      <li
+        key={m.id}
+        draggable
+        data-card-id={m.id}
+        className={`ref-card${where ? ' placed' : ''}`}
+        onDragStart={(e) => {
+          e.dataTransfer.setData('text/plain', m.id)
+          e.dataTransfer.effectAllowed = 'move'
+        }}
+      >
+        <span className="ref-q">{m.q}</span>
+        <span className="ref-a">{m.a}</span>
+        {where && (
+          <span className="ref-placed">
+            ✓ {where} に入れました
+            <button type="button" onClick={() => placeSoap(null, m.id)}>
+              外す
+            </button>
+          </span>
+        )}
+      </li>
+    )
+  }
   return (
     <section className="sb-body ref" aria-label="これまでに分かったこと">
+      <p className="muted">カードを、画面の S（患者の話）か O（診察で見たこと）へドラッグして、カルテに入れます。</p>
       <h3>問診（患者さんの答え）</h3>
-      {qs.length === 0 ? (
-        <p className="muted">まだ聞いていません</p>
-      ) : (
-        <ul className="ref-list">
-          {qs.map((h) => (
-            <li key={h.id}>
-              <span className="ref-q">{h.label}</span>
-              <span className="ref-a">{h.answer}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {qs.length === 0 ? <p className="muted">まだ聞いていません</p> : <ul className="ref-list">{qs.map(card)}</ul>}
       <h3>診察で分かったこと</h3>
-      {es.length === 0 ? (
-        <p className="muted">まだ診察していません</p>
-      ) : (
-        <ul className="ref-list">
-          {es.map((e) => (
-            <li key={e.id}>
-              <span className="ref-q">{e.label}</span>
-              <span className="ref-a">{e.finding}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {es.length === 0 ? <p className="muted">まだ診察していません</p> : <ul className="ref-list">{es.map(card)}</ul>}
     </section>
   )
 }
@@ -246,7 +263,10 @@ function Stepper() {
     if (i === 3)
       return (
         <>
-          <p className="muted">集めたメモを、S（患者の話）と O（診察で見たこと）に振り分けて、カルテにまとめます。</p>
+          <p className="muted">
+            集めたメモを、S（患者の話）と
+            O（診察で見たこと）に振り分けて、カルテにまとめます。問診・診察の途中でも、パソコンで書けます。
+          </p>
           <p className="status">
             S {soapS.length}件・O {soapO.length}件 振り分け済み（メモ {asked.length + done.length}個中 {sorted}個）
           </p>

@@ -33,6 +33,8 @@ type State = {
   ask: (historyId: string) => void
   examine: (examId: string) => void
   toggleSoap: (section: 'S' | 'O', id: string) => void
+  /** メモを S か O に入れる（もう一方に入っていれば移す）。null は振り分けを外す */
+  placeSoap: (section: 'S' | 'O' | null, id: string) => void
   goDecision: () => void
   backToRoom: () => void
   setAssessment: (id: string) => void
@@ -82,6 +84,15 @@ export const useGame = create<State>((set, get) => ({
 
   toggleSoap: (section, id) =>
     set((s) => (section === 'S' ? { soapS: toggle(s.soapS, id) } : { soapO: toggle(s.soapO, id) })),
+
+  placeSoap: (section, id) =>
+    set((s) => {
+      const soapS = s.soapS.filter((x) => x !== id)
+      const soapO = s.soapO.filter((x) => x !== id)
+      if (section === 'S') soapS.push(id)
+      if (section === 'O') soapO.push(id)
+      return { soapS, soapO }
+    }),
 
   goDecision: () => set({ phase: 'decision', bubble: null, animation: 'none' }),
   backToRoom: () => set({ phase: 'room', mode: 'chart' }),

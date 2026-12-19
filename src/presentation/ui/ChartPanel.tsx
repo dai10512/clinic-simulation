@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useGame } from '../../application/gameStore'
 
 /**
@@ -12,6 +13,23 @@ export function ChartPanel() {
   const soapO = useGame((s) => s.soapO)
   const toggleSoap = useGame((s) => s.toggleSoap)
   const goDecision = useGame((s) => s.goDecision)
+  const placeSoap = useGame((s) => s.placeSoap)
+  const [over, setOver] = useState<'S' | 'O' | null>(null)
+  // 見返しのカードをドロップして振り分ける（チェックボックスでも同じことができる）
+  const dropProps = (section: 'S' | 'O') => ({
+    onDragOver: (e: React.DragEvent) => {
+      e.preventDefault()
+      e.dataTransfer.dropEffect = 'move'
+      setOver(section)
+    },
+    onDragLeave: () => setOver((o) => (o === section ? null : o)),
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault()
+      setOver(null)
+      const id = e.dataTransfer.getData('text/plain')
+      if (id) placeSoap(section, id)
+    },
+  })
   if (!c) return null
 
   const memos = [
@@ -27,12 +45,12 @@ export function ChartPanel() {
       <p className="chart-goal">メモを S（患者の話）と O（診察で見たこと）に振り分けて、カルテにまとめます。</p>
 
       <div className="soap-boxes" aria-label="カルテの4つの欄">
-        <section className="soap-box s">
+        <section className={`soap-box s${over === 'S' ? ' drop-over' : ''}`} data-drop="S" {...dropProps('S')}>
           <h4>
             <b>S</b> 患者の話
           </h4>
           {soapS.length === 0 ? (
-            <p className="empty">下のメモの S にチェックすると、ここに入ります</p>
+            <p className="empty">左のカードをここへドラッグ（または下の S にチェック）</p>
           ) : (
             <ul>
               {soapS.map((id) => (
@@ -41,12 +59,12 @@ export function ChartPanel() {
             </ul>
           )}
         </section>
-        <section className="soap-box o">
+        <section className={`soap-box o${over === 'O' ? ' drop-over' : ''}`} data-drop="O" {...dropProps('O')}>
           <h4>
             <b>O</b> 診察で見たこと
           </h4>
           {soapO.length === 0 ? (
-            <p className="empty">下のメモの O にチェックすると、ここに入ります</p>
+            <p className="empty">左のカードをここへドラッグ（または下の O にチェック）</p>
           ) : (
             <ul>
               {soapO.map((id) => (
