@@ -1376,3 +1376,21 @@ button:not(:disabled):active {
   font-size: 12px;
   color: #ffd166;
 }
+
+/* 患者さんの入室中の案内 */
+.entering-note {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #ffd166;
+  animation: entering-pulse 1.4s ease-in-out infinite;
+}
+@keyframes entering-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entering-note {
+    animation: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canMoveTo } from './layout'
-import { benchSeat, blockedByDoctor, routeLeave, routeToRoom, type Waypoint } from './patientFlow'
+import { benchSeat, blockedByDoctor, isSeatedInRoom, routeLeave, routeToRoom, type Waypoint } from './patientFlow'
 
 /** 道すじを 5cm ごとにたどり、歩けない場所・家具に入らないか確かめる（ドアは開いているものとする） */
 function blockedAt(start: { x: number; z: number }, route: Waypoint[]) {
@@ -38,5 +38,16 @@ describe('医師の体を避ける', () => {
   it('離れる向き・遠い一歩は進める', () => {
     expect(blockedByDoctor(0, 0.4, 0, 0.5, 0, 0.3)).toBe(false)
     expect(blockedByDoctor(0, 2, 0, 1.9, 0, 0.3)).toBe(false)
+  })
+})
+
+describe('座っているかの切り替え', () => {
+  it('診察室で座り終えたときだけ true', () => {
+    expect(isSeatedInRoom('inRoom', 1)).toBe(true)
+    expect(isSeatedInRoom('inRoom', 0.5)).toBe(false)
+    expect(isSeatedInRoom('inRoom', 0)).toBe(false)
+  })
+  it('待合・入室中・帰る途中は false', () => {
+    for (const m of ['bench', 'toRoom', 'leaving', 'gone']) expect(isSeatedInRoom(m, 1)).toBe(false)
   })
 })

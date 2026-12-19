@@ -37,6 +37,11 @@ export function benchSeat(index: number): BenchSeat {
   return BENCH_SEATS[index % BENCH_SEATS.length]
 }
 
+/** 診察室の椅子に座り終えているか（mode は Patient の段階、sit は座り具合 0〜1） */
+export function isSeatedInRoom(mode: string, sit: number) {
+  return mode === 'inRoom' && sit >= 1
+}
+
 /** 医師の体にこれ以上近づかない距離（m） */
 export const DOCTOR_CLEARANCE = 0.5
 

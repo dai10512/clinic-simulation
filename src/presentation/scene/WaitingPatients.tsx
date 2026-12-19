@@ -1,6 +1,7 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useGame } from '../../application/gameStore'
 import { Patient, type Gait, type Pose, type SeatedAction } from './Patient'
+import { usePatientPresence } from './patientPresence'
 import { PATIENT_SEAT, WALK_START, benchSeat, lookFor, routeLeave, routeToRoom, type PatientStage } from './patientFlow'
 
 type Staging = { pose: Pose; gait: Gait; tremor: boolean; action: SeatedAction }
@@ -24,6 +25,11 @@ export function WaitingPatients({ staging }: { staging: Staging }) {
       }),
     [cases],
   )
+  const setSeated = (seated: boolean) => usePatientPresence.setState({ seated })
+  // 症例を選んでいないとき（最初の画面）は、座っていないことにする
+  useEffect(() => {
+    if (!current) usePatientPresence.setState({ seated: false })
+  }, [current])
   const routeStage: PatientStage = phase === 'result' ? 'leaving' : phase === 'room' || phase === 'decision' ? 'called' : 'waiting'
 
   return (
@@ -39,6 +45,7 @@ export function WaitingPatients({ staging }: { staging: Staging }) {
             routeIn={p.routeIn}
             routeOut={p.routeOut}
             stage={mine ? routeStage : 'waiting'}
+            onSeated={mine ? setSeated : undefined}
             look={p.look}
             female={p.female}
             {...(mine ? staging : NO_STAGING)}

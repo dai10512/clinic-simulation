@@ -11,7 +11,7 @@ import { Human, type HumanAnim, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
 import { applyBoneStaging } from './models/humanStaging'
 import { useVisualStyle } from './visualStyle'
-import { blockedByDoctor, type Look, type PatientStage, type Spot, type Waypoint } from './patientFlow'
+import { blockedByDoctor, isSeatedInRoom, type Look, type PatientStage, type Spot, type Waypoint } from './patientFlow'
 
 /**
  * 箱とカプセルで組んだ仮の患者の人形。ローカルの +z が正面。
@@ -42,6 +42,8 @@ type Props = {
   action?: SeatedAction
   /** 素材の見た目のとき、女性のモデルにする（症例の性別から） */
   female?: boolean
+  /** 診察室の椅子に座り終えた・立ったときに呼ぶ（変わったときだけ） */
+  onSeated?: (seated: boolean) => void
 }
 
 /** 歩き方ごとの動きの大きさ（見た目のための仮の値） */
@@ -95,6 +97,7 @@ export function Patient({
   tremor = false,
   action = 'none',
   female = false,
+  onSeated,
 }: Props) {
   const asset = useVisualStyle((v) => v.style) === 'assets'
   const human = useRef<HumanHandle>(null)
@@ -137,6 +140,7 @@ export function Patient({
   })
   /** これから通る道すじの点 */
   const queue = useRef<Waypoint[]>([])
+  const reported = useRef(false)
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime
     const m = st.current
@@ -161,6 +165,12 @@ export function Patient({
     if (m.mode === 'leaving' && queue.current.length === 0 && m.wait <= 0) {
       m.mode = 'gone'
       root.current!.visible = false
+    }
+    // 座り終えたか（変わったときだけ知らせる）
+    const seatedNow = isSeatedInRoom(m.mode, m.sit)
+    if (seatedNow !== reported.current) {
+      reported.current = seatedNow
+      onSeated?.(seatedNow)
     }
     if (m.mode === 'gone') return
     if (m.mode === 'toRoom' && queue.current.length === 0 && stage === 'called') m.mode = 'inRoom'

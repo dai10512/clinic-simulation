@@ -4,6 +4,7 @@ import { useGame, type RoomMode } from '../../application/gameStore'
 import { guideFor, STEPS } from '../../application/guide'
 import { useDoctor, usePc } from '../scene/doctorState'
 import type { ViewMode } from '../scene/ClinicScene'
+import { usePatientPresence } from '../scene/patientPresence'
 import { useRoof } from '../scene/roofState'
 import { ControlsHelp } from './ControlsHelp'
 import { ProceedButton, useJustPlaced, useUnsortedCount } from './ProceedButton'
@@ -246,6 +247,20 @@ function Stepper() {
     </button>
   )
 
+  // 患者さんが入ってきて座るまでは、質問・診察を押せない（まだ何もしていない最初の入室のあいだだけ。歩く診察で立っても止めない）
+  const patientSeated = usePatientPresence((p) => p.seated)
+  // 3D が止まっても進めなくならないよう、診察室に入って20秒たったら座っていなくても押せるようにする
+  const [waitedOut, setWaitedOut] = useState(false)
+  useEffect(() => {
+    if (phase !== 'room') return
+    const t = setTimeout(() => setWaitedOut(true), 20000)
+    return () => {
+      clearTimeout(t)
+      setWaitedOut(false)
+    }
+  }, [phase])
+  const entering = phase === 'room' && !patientSeated && !waitedOut && asked.length === 0 && done.length === 0
+
   const progress = (i: number): string | null => {
     if (i === 1 && c) return `${asked.length}/${c.history.length}`
     if (i === 2 && c) return `${done.length}/${c.exams.length}`
@@ -259,6 +274,7 @@ function Stepper() {
     if (i === 1)
       return (
         <>
+          {entering && <p className="entering-note">患者さんが入室中です…座ったら質問できます</p>}
           <ul className="rows">
             {c.history.map((h) => {
               const was = asked.includes(h.id)
@@ -268,7 +284,7 @@ function Stepper() {
                     type="button"
                     data-item-id={h.id}
                     className={`row${was ? ' done' : ''}${freshAsked.includes(h.id) ? ' fresh' : ''}`}
-                    disabled={phase !== 'room'}
+                    disabled={phase !== 'room' || entering}
                     onClick={() => s.ask(h.id)}
                   >
                     {was ? '✓ ' : ''}
@@ -299,7 +315,7 @@ function Stepper() {
                     type="button"
                     data-item-id={e.id}
                     className={`row${was ? ' done' : ''}${freshDone.includes(e.id) ? ' fresh' : ''}`}
-                    disabled={phase !== 'room'}
+                    disabled={phase !== 'room' || entering}
                     onClick={() => s.examine(e.id)}
                   >
                     {was ? '✓ ' : ''}
