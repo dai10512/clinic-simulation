@@ -70,11 +70,15 @@ function DeskItems() {
       {[-0.012, 0.012].map((x) => (
         <Box key={x} p={[0.3 + x, 0.13, 0.2]} s={[0.008, 0.08, 0.008]} c={x > 0 ? '#c33' : '#24c'} />
       ))}
-      {/* 手指消毒液 */}
-      <mesh position={[-0.62, 0.07, -0.2]} castShadow>
-        <cylinderGeometry args={[0.03, 0.03, 0.14, 12]} />
-        <meshStandardMaterial color="#7fb8d8" />
-      </mesh>
+      {/* 手指消毒液（モニターの裏に隠れないよう、机の左奥の角に置く。上にポンプの頭） */}
+      <group position={[-0.88, 0, -0.22]}>
+        <mesh position={[0, 0.07, 0]} castShadow>
+          <cylinderGeometry args={[0.03, 0.03, 0.14, 12]} />
+          <meshStandardMaterial color="#7fb8d8" />
+        </mesh>
+        <Box p={[0, 0.15, 0]} s={[0.02, 0.025, 0.02]} c="#f2f2f2" />
+        <Box p={[0, 0.165, 0.018]} s={[0.012, 0.01, 0.04]} c="#f2f2f2" />
+      </group>
       {/* 電話 */}
       <Box p={[0.44, 0.03, 0.24]} s={[0.16, 0.06, 0.12]} c="#d8d8d8" />
     </group>
