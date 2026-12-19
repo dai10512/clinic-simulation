@@ -1,5 +1,5 @@
 /** 診察室の外：廊下と受付・待合（間取りは layout.ts の ROOMS・OBSTACLES） */
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { BoxGeometry, MeshStandardMaterial, type Group } from 'three'
 import { DOOR, WALL_H, Wall, type Opening } from './ExamRoom'
@@ -8,6 +8,8 @@ import { Nurse } from './Nurse'
 import { useDoor } from './doctorState'
 import { Hotspot } from './parts/Hotspot'
 import { Sign } from './parts/Sign'
+import { Prop } from './models/Prop'
+import { useVisualStyle } from './visualStyle'
 
 // 開発中だけ、確認用スクリプトからドアを開け閉めできるようにする
 if (import.meta.env.DEV) (window as unknown as { __door: typeof useDoor }).__door = useDoor
@@ -126,6 +128,17 @@ function ExamDoor() {
 
 const PLANT_LEAF = '#3f7d4a'
 function Plant({ position }: { position: [number, number, number] }) {
+  const asset = useVisualStyle((v) => v.style) === 'assets'
+  if (!asset) return <PlantPrimitive position={position} />
+  return (
+    <Suspense fallback={<PlantPrimitive position={position} />}>
+      <group position={position}>
+        <Prop name="plant" size={{ h: 1.1 }} />
+      </group>
+    </Suspense>
+  )
+}
+function PlantPrimitive({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
       <mesh position={[0, 0.17, 0]}>
@@ -150,7 +163,19 @@ function Plant({ position }: { position: [number, number, number] }) {
 }
 
 /** 待合の長椅子。ローカルの +z が背もたれ側、座る人は -z を向く。座面の高さは 0.5 */
-function Bench({ position, width, color = '#4e7a8c' }: { position: [number, number, number]; width: number; color?: string }) {
+function Bench(props: { position: [number, number, number]; width: number; color?: string }) {
+  const asset = useVisualStyle((v) => v.style) === 'assets'
+  if (!asset) return <BenchPrimitive {...props} />
+  return (
+    <Suspense fallback={<BenchPrimitive {...props} />}>
+      <group position={props.position} rotation={[0, Math.PI, 0]}>
+        {/* 素材の向きは +z が前。座る人は -z を向くので回してある。座面の高さ 0.5 に合わせる */}
+        <Prop name="bench" size={{ w: props.width, h: 0.9, d: 0.5 }} stretch />
+      </group>
+    </Suspense>
+  )
+}
+function BenchPrimitive({ position, width, color = '#4e7a8c' }: { position: [number, number, number]; width: number; color?: string }) {
   const legs = [-width / 2 + 0.1, width / 2 - 0.1]
   return (
     <group position={position}>

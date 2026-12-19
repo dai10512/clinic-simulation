@@ -1,6 +1,8 @@
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import { useFrame, type ThreeElements } from '@react-three/fiber'
 import type { Group } from 'three'
+import { Human } from './models/Human'
+import { useVisualStyle } from './visualStyle'
 
 const UNIFORM = '#f2f6fa'
 const TRIM = '#8fc1d8'
@@ -11,6 +13,19 @@ const SKIN = '#e6bc98'
  * 台詞や役割はまだ持たせない（仕様書にないため）。
  */
 export function Nurse(props: ThreeElements['group']) {
+  const asset = useVisualStyle((v) => v.style) === 'assets'
+  if (!asset) return <NurseBody {...props} />
+  // 素材の看護師。読み込み中は手作りの人形を出す
+  return (
+    <Suspense fallback={<NurseBody {...props} />}>
+      <group {...props}>
+        <Human role="nurse" anim="idle" height={1.6} />
+      </group>
+    </Suspense>
+  )
+}
+
+function NurseBody(props: ThreeElements['group']) {
   const upper = useRef<Group>(null)
   useFrame(({ clock }) => {
     const t = clock.elapsedTime

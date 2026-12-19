@@ -20,7 +20,7 @@ export function WaitingPatients({ staging }: { staging: Staging }) {
     () =>
       cases.map((c, i) => {
         const seat = benchSeat(i)
-        return { id: c.id, seat, look: lookFor(c), routeIn: routeToRoom(seat), routeOut: routeLeave() }
+        return { id: c.id, seat, look: lookFor(c), female: c.patient.sex.includes('女'), routeIn: routeToRoom(seat), routeOut: routeLeave() }
       }),
     [cases],
   )
@@ -40,6 +40,7 @@ export function WaitingPatients({ staging }: { staging: Staging }) {
             routeOut={p.routeOut}
             stage={mine ? routeStage : 'waiting'}
             look={p.look}
+            female={p.female}
             {...(mine ? staging : NO_STAGING)}
           />
         )

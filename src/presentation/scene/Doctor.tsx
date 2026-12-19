@@ -1,7 +1,10 @@
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { doctorBody } from './doctorState'
+import { Human, type HumanHandle } from './models/Human'
+import { ASSET_SIT } from './models/seatOffsets'
+import { useVisualStyle } from './visualStyle'
 
 const COAT = '#f7f7f7'
 const PANTS = '#3b4a5a'
@@ -21,9 +24,42 @@ export function Doctor({ seated, firstPerson }: { seated: boolean; firstPerson: 
     root.current.position.set(doctorBody.x, 0, doctorBody.z)
     root.current.rotation.y = doctorBody.facing
   })
+  // 素材の体は「全体を見る」のときだけ。一人称は、膝と手が見える手作りの体のまま
+  const asset = useVisualStyle((v) => v.style) === 'assets' && !firstPerson
+  const primitive = seated ? <SeatedBody showHead={!firstPerson} /> : <StandingBody lowerOnly={firstPerson} />
   return (
     <group ref={root}>
-      {seated ? <SeatedBody showHead={!firstPerson} /> : <StandingBody lowerOnly={firstPerson} />}
+      {asset ? (
+        <Suspense fallback={primitive}>
+          <DoctorAsset seated={seated} />
+        </Suspense>
+      ) : (
+        primitive
+      )}
+    </group>
+  )
+}
+
+/** 素材の医師。座っているときは SitDown の最後の姿勢、立っているときは、動いていれば歩き、止まれば立ち */
+function DoctorAsset({ seated }: { seated: boolean }) {
+  const human = useRef<HumanHandle>(null)
+  const sitGroup = useRef<Group>(null)
+  const last = useRef({ x: doctorBody.x, z: doctorBody.z, anim: '' })
+  useFrame(() => {
+    const h = human.current
+    if (!h) return
+    const l = last.current
+    const moved = Math.hypot(doctorBody.x - l.x, doctorBody.z - l.z) > 0.002
+    l.x = doctorBody.x
+    l.z = doctorBody.z
+    const a = seated ? 'sit' : moved ? 'walk' : 'idle'
+    h.play(a, { speed: a === 'sit' ? 1.35 : a === 'walk' ? 1.2 : 1, instant: a === 'sit' && l.anim === '' })
+    l.anim = a
+    sitGroup.current?.position.set(0, seated ? -ASSET_SIT.drop : 0, seated ? ASSET_SIT.back : 0)
+  })
+  return (
+    <group ref={sitGroup}>
+      <Human ref={human} role="doctor" height={1.7} anim="idle" colors={{ shirt: '#f7f7f7' }} />
     </group>
   )
 }

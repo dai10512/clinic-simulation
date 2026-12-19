@@ -4,6 +4,7 @@ import { ClinicScene, type ViewMode } from './scene/ClinicScene'
 import { DecisionScreen, ReceptionCard, ResultScreen, TitleScreen } from './ui/screens'
 import { RoomHud } from './ui/RoomHud'
 import { Sidebar } from './ui/Sidebar'
+import { VisualStyleToggle } from './ui/VisualStyleToggle'
 
 function App() {
   const phase = useGame((s) => s.phase)
@@ -18,6 +19,7 @@ function App() {
       {phase === 'room' && <RoomHud />}
       {phase === 'decision' && <DecisionScreen />}
       {phase === 'result' && <ResultScreen />}
+      <VisualStyleToggle />
       <Sidebar view={view} onToggleView={() => setView(view === 'doctor' ? 'overview' : 'doctor')} />
     </div>
   )

@@ -13,8 +13,8 @@ export type Waypoint = Spot & { wait?: number; door?: boolean }
 export type PatientStage = 'waiting' | 'called' | 'leaving'
 
 /** 診察室の患者の椅子（医師と向かい合う）と、歩いてもらうときの出発点 */
-export const PATIENT_SEAT: Spot = { x: 0.9, z: 0.6, yaw: -Math.PI / 2 }
-export const WALK_START: Spot = { x: 1.6, z: -1.0, yaw: 0 }
+export const PATIENT_SEAT: Spot = { x: -1.7, z: 0.5, yaw: Math.PI }
+export const WALK_START: Spot = { x: -1.0, z: 1.2, yaw: Math.PI }
 
 /** 玄関の外で姿を消す場所（ガラス戸の少し外） */
 const OUTSIDE: Spot = { x: -6, z: 9.5, yaw: 0 }
@@ -51,7 +51,8 @@ export function routeToRoom(seat: BenchSeat): Waypoint[] {
     p(-3.3, 3.5),
     p(-1.6, 3.5, { door: true }),
     p(EXAM_DOOR.x, 1.9),
-    p(0.3, 0.6),
+    p(-1.0, 1.2),
+    p(-1.0, PATIENT_SEAT.z),
     PATIENT_SEAT,
   ]
 }
@@ -59,7 +60,8 @@ export function routeToRoom(seat: BenchSeat): Waypoint[] {
 /** 診察室の椅子 → ドア → 受付で会計（約3秒）→ 玄関の外 */
 export function routeLeave(): Waypoint[] {
   return [
-    p(0.3, 0.6),
+    p(-1.0, PATIENT_SEAT.z),
+    p(-1.0, 1.2),
     p(EXAM_DOOR.x, 1.9),
     p(EXAM_DOOR.x, 3.5, { door: true }),
     p(-3.3, 3.5),

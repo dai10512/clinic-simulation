@@ -1,7 +1,11 @@
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { openExamDoor } from './patientDoor'
+import { Human, type HumanAnim, type HumanHandle } from './models/Human'
+import { ASSET_SIT } from './models/seatOffsets'
+import { applyBoneStaging } from './models/humanStaging'
+import { useVisualStyle } from './visualStyle'
 import type { Look, PatientStage, Spot, Waypoint } from './patientFlow'
 
 /**
@@ -31,6 +35,8 @@ type Props = {
   gait?: Gait
   tremor?: boolean
   action?: SeatedAction
+  /** 素材の見た目のとき、女性のモデルにする（症例の性別から） */
+  female?: boolean
 }
 
 /** 歩き方ごとの動きの大きさ（見た目のための仮の値） */
@@ -51,6 +57,9 @@ const WALK_RANGE = 1.4
 /** 座ったときに腰を下げる量と、後ろへずらす量 */
 const SIT_DROP = 0.36
 const SIT_BACK = -0.12
+/** 素材の人物：座ったときの補正（SitDown の最後の姿勢を椅子の座面に合わせる。実測で調整） */
+/** 素材の人物の背の高さ（手作りの人形は約 1.8m。look.scale を掛けるので、ここは基準の高さ） */
+const ASSET_HEIGHT = 1.65
 /** 立つ・座るにかかる速さ（1秒あたり） */
 const SIT_SPEED = 1.4
 /** 向きを変える速さ（rad/秒） */
@@ -80,7 +89,20 @@ export function Patient({
   gait = 'none',
   tremor = false,
   action = 'none',
+  female = false,
 }: Props) {
+  const asset = useVisualStyle((v) => v.style) === 'assets'
+  const human = useRef<HumanHandle>(null)
+  const assetSit = useRef<Group>(null)
+  /** 素材の人物：毎フレームの状態。afterMixer（アニメ更新の直後）で骨に重ねる */
+  const live = useRef({ t: 0, seated: false, lean: 0, prevSit: -1, anim: '' as HumanAnim | '' })
+  const afterMixer = useRef<(() => void) | null>(null)
+  afterMixer.current = () => {
+    const h = human.current
+    if (!h) return
+    const l = live.current
+    applyBoneStaging(h, { t: l.t, seated: l.seated, tremor, action, lean: l.lean })
+  }
   const root = useRef<Group>(null)
   const body = useRef<Group>(null)
   const upper = useRef<Group>(null)
@@ -215,11 +237,46 @@ export function Patient({
     }
 
     // いったん立った姿勢に戻してから、座り具合と動きを重ねる
-    for (const g of joints.current) g.current!.rotation.x = 0
     root.current!.position.set(m.x, 0, m.z)
     root.current!.rotation.y = m.yaw
     const s = m.sit
-    body.current!.position.set(0, -SIT_DROP * s, SIT_BACK * s)
+
+    // 素材の人物：状態に合わせてアニメを切り替える（骨への重ねは afterMixer で）
+    const lv = live.current
+    lv.t = t
+    lv.seated = s >= 1
+    lv.lean = stride && gait === 'shuffling' && m.gaitOn ? 0.28 : 0
+    if (asset && human.current) {
+      let a: HumanAnim = 'idle'
+      let speed = 1
+      let instant = false
+      if (s >= 1) {
+        a = 'sit'
+        speed = 1.35
+        // 最初のコマ（や待合に戻った直後）は、座る動きを見せずに座った姿勢から始める
+        instant = lv.anim !== 'sit' && (lv.prevSit < 0 || lv.prevSit >= 1 || lv.anim === '')
+      } else if (stride) {
+        a = 'walk'
+        speed = stride === FLOW || stride === TRANSIT ? stride.speed / 1.1 : stride.speed / 1.1 + 0.15
+      } else if (s > 0 && lv.prevSit >= 0 && s < lv.prevSit) {
+        a = 'standUp'
+        speed = 1.8
+      } else if (s > 0 && s > lv.prevSit) {
+        a = 'sit'
+        speed = 1.35
+      } else if (s > 0) {
+        a = (lv.anim as HumanAnim) || 'idle'
+        speed = a === 'standUp' ? 1.8 : 1.35
+      }
+      human.current.play(a, { speed, instant })
+      lv.anim = a
+      assetSit.current?.position.set(0, -ASSET_SIT.drop * s, ASSET_SIT.back * s)
+    }
+    lv.prevSit = s
+    if (!body.current) return
+
+    for (const g of joints.current) if (g.current) g.current.rotation.x = 0
+    body.current.position.set(0, -SIT_DROP * s, SIT_BACK * s)
     lHip.current!.rotation.x = -HALF_PI * s
     rHip.current!.rotation.x = -HALF_PI * s
     lKnee.current!.rotation.x = HALF_PI * s
@@ -257,8 +314,7 @@ export function Patient({
     rHand.current!.rotation.z = tremor ? Math.sin(t * 2 * Math.PI * 5) * 0.12 : 0
   })
 
-  return (
-    <group ref={root} scale={look.scale}>
+  const primitiveBody = (
       <group ref={body}>
         {/* 上半身（前かがみの角度を付けるため腰を支点にする） */}
         <group ref={upper} position={[0, 0.88, 0]}>
@@ -294,6 +350,28 @@ export function Patient({
         <Leg x={-0.1} look={look} hipRef={lHip} kneeRef={lKnee} />
         <Leg x={0.1} look={look} hipRef={rHip} kneeRef={rKnee} />
       </group>
+  )
+
+  return (
+    <group ref={root} scale={look.scale}>
+      {asset ? (
+        // 読み込み中は手作りの人形を出しておく
+        <Suspense fallback={primitiveBody}>
+          <group ref={assetSit}>
+            <Human
+              ref={human}
+              role="patient"
+              female={female}
+              height={ASSET_HEIGHT}
+              colors={{ shirt: look.shirt, pants: look.pants, hair: look.hair, skin: look.skin }}
+              afterMixer={afterMixer}
+              anim="idle"
+            />
+          </group>
+        </Suspense>
+      ) : (
+        primitiveBody
+      )}
     </group>
   )
 }

@@ -35,7 +35,7 @@ export const useDoor = create<{ open: boolean; toggle: () => void }>((set) => ({
 }))
 
 /** 医師の椅子：位置と、座ったときに向く角度（患者のほう） */
-export const DOCTOR_SEAT = { x: -0.6, z: -0.3, facing: Math.PI / 4 }
+export const DOCTOR_SEAT = { x: -1.7, z: -0.6, facing: 0 }
 
 /** 医師の体の位置（床の上の x・z）と、体の向き（ローカルの +z が正面になる回転）。始めは椅子に座って、患者のほうを向く */
 export const doctorBody = { ...DOCTOR_SEAT }
