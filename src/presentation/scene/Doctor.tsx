@@ -129,6 +129,10 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
             <sphereGeometry args={[0.11, 24, 16]} />
             <meshStandardMaterial color={SKIN} />
           </mesh>
+          <mesh position={[0, 1.5, 0]} castShadow>
+            <cylinderGeometry args={[0.05, 0.055, 0.14, 16]} />
+            <meshStandardMaterial color={SKIN} roughness={0.8} />
+          </mesh>
           <group position={[0, 1.62, 0]}>
             <Face r={0.11} calm skin={SKIN} />
           </group>
@@ -209,8 +213,8 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
       ))}
       {showHead && (
         <>
-          <mesh position={[0, seat + 0.6, -0.04]} castShadow>
-            <cylinderGeometry args={[0.05, 0.05, 0.1, 12]} />
+          <mesh position={[0, seat + 0.59, -0.04]} castShadow>
+            <cylinderGeometry args={[0.05, 0.055, 0.14, 16]} />
             <meshStandardMaterial color={skin} />
           </mesh>
           <mesh position={[0, seat + 0.74, -0.04]} castShadow>

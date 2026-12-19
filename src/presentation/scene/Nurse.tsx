@@ -1,6 +1,6 @@
 import { Suspense, useRef } from 'react'
 import { useFrame, type ThreeElements } from '@react-three/fiber'
-import type { Group } from 'three'
+import { Shape, Vector2, type Group } from 'three'
 import { RoundedBox } from '@react-three/drei'
 import { Hair } from './parts/Hair'
 import { Face } from './parts/Face'
@@ -10,6 +10,8 @@ import { useVisualStyle } from './visualStyle'
 const UNIFORM = '#f2f6fa'
 const TRIM = '#8fc1d8'
 const SKIN = '#e6bc98'
+/** 首元の V（先を下にした三角形。ローカル座標で y=0 が先、y=0.09 が首元） */
+const V_SHAPE = new Shape([new Vector2(0, 0), new Vector2(0.07, 0.09), new Vector2(-0.07, 0.09)])
 
 /**
  * 看護師の人形（仮）。ローカルの +z が正面。立って控え、ゆっくり体を揺らす（息づかい）。
@@ -52,21 +54,21 @@ function NurseBody(props: ThreeElements['group']) {
       ))}
       <group ref={upper}>
         {/* 胴（白衣のチュニック） */}
-        <RoundedBox args={[0.38, 0.62, 0.22]} radius={0.07} smoothness={4} position={[0, 1.1, 0]} castShadow>
+        <RoundedBox args={[0.38, 0.62, 0.22]} radius={0.04} smoothness={4} position={[0, 1.1, 0]} castShadow>
           <meshStandardMaterial color={UNIFORM} roughness={0.85} />
         </RoundedBox>
-        {/* V ネック（前の目印）：首元の肌色の V と、ふちどり */}
+        {/* V ネック：胴の前の面（平らな部分）にぴったり重ねた肌色の V と、ふちどり。z ファイト防止に polygonOffset */}
+        <mesh position={[0, 1.28, 0.1105]}>
+          <shapeGeometry args={[V_SHAPE]} />
+          <meshStandardMaterial color={SKIN} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+        </mesh>
         {[-1, 1].map((sd) => (
-          <mesh key={sd} position={[sd * 0.045, 1.35, 0.112]} rotation={[0, 0, sd * 0.5]}>
-            <boxGeometry args={[0.012, 0.13, 0.006]} />
-            <meshStandardMaterial color={TRIM} />
+          <mesh key={sd} position={[sd * 0.0325, 1.325, 0.1108]} rotation={[0, 0, sd * 0.7]}>
+            <planeGeometry args={[0.014, 0.1]} />
+            <meshStandardMaterial color={TRIM} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} />
           </mesh>
         ))}
-        <mesh position={[0, 1.37, 0.108]}>
-          <boxGeometry args={[0.08, 0.1, 0.004]} />
-          <meshStandardMaterial color={SKIN} />
-        </mesh>
-        <mesh position={[0.1, 1.24, 0.108]}>
+        <mesh position={[0.1, 1.24, 0.1115]}>
           <boxGeometry args={[0.08, 0.04, 0.005]} />
           <meshStandardMaterial color="#ffffff" />
         </mesh>
@@ -84,8 +86,8 @@ function NurseBody(props: ThreeElements['group']) {
           </group>
         ))}
         {/* 頭・髪（後ろでまとめる） */}
-        <mesh position={[0, 1.47, 0]}>
-          <cylinderGeometry args={[0.045, 0.045, 0.08, 12]} />
+        <mesh position={[0, 1.45, 0]}>
+          <cylinderGeometry args={[0.05, 0.055, 0.14, 16]} />
           <meshStandardMaterial color={SKIN} />
         </mesh>
         <mesh position={[0, 1.62, 0]} castShadow>
