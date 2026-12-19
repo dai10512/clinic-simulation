@@ -87,7 +87,7 @@ export function ClinicScene({ view }: { view: ViewMode }) {
       <Roof overview={view === 'overview'} />
       {/* 看護師：患者の椅子の斜め後ろに控え、医師（北西）のほうを向く */}
       {/* 看護師は医師の左後ろ（北東）に控え、患者のほうを向く。医師の視界とドアからの通り道をふさがない */}
-      <Nurse position={[-0.7, 0, -1.4]} rotation={[0, -0.55, 0]} />
+      <Nurse position={[-0.6, 0, -1.0]} rotation={[0, -0.68, 0]} />
       {/* 患者：症例ごとに1人。待合で待ち、呼ばれたら診察室へ歩き、診察のあと会計して帰る */}
       <WaitingPatients staging={staging} />
       {/* 医師（自分）：立って歩くか、自分の椅子に座る */}
