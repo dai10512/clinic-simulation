@@ -263,7 +263,7 @@ function Chair({
 /** 診察用ベッド（東の壁ぎわ） */
 function ExamBed() {
   return (
-    <group position={[2.55, 0, -1.35]}>
+    <group position={[2.58, 0, -1.35]}>
       <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.8, 0.15, 1.9]} />
         <meshStandardMaterial color="#6fa3a0" />

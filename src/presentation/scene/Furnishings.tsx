@@ -83,11 +83,11 @@ function Sink() {
   )
 }
 
-/** 書類棚（左の壁ぎわ） */
+/** 書類棚（奥の壁の西の角、医師の背後。背板を壁にぴったり付け、棚は部屋（南）を向く） */
 function Shelf() {
   const files = ['#4a7ab0', '#d0a040', '#5a9a6a', '#b05a5a', '#7a6ab0', '#4a7ab0', '#d0a040']
   return (
-    <group position={[-2.78, 0, 1.0]} rotation={[0, Math.PI / 2, 0]}>
+    <group position={[-2.48, 0, -2.48]}>
       <Box p={[0, 0.9, 0]} s={[1.0, 1.8, 0.04]} c="#9a7a5a" />
       {[0.05, 0.6, 1.15, 1.7].map((y) => (
         <Box key={y} p={[0, y, 0.16]} s={[1.0, 0.03, 0.32]} c="#a8886a" />
@@ -136,7 +136,7 @@ function Curtain() {
 function Smalls() {
   return (
     <group>
-      <mesh position={[0.4, 0.17, -1.65]} castShadow>
+      <mesh position={[1.05, 0.17, -2.36]} castShadow>
         <cylinderGeometry args={[0.13, 0.11, 0.34, 20]} />
         <meshStandardMaterial color="#8aa0b0" />
       </mesh>
@@ -152,7 +152,7 @@ function Smalls() {
         </mesh>
       </group>
       {/* 備品ワゴン（奥の壁、流しの隣） */}
-      <group position={[0.6, 0, -2.2]}>
+      <group position={[0.6, 0, -2.28]}>
         {[0.25, 0.6, 0.9].map((y) => (
           <Box key={y} p={[0, y, 0]} s={[0.5, 0.03, 0.4]} c="#e0e4e8" />
         ))}
