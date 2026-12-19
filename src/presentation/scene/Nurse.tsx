@@ -1,6 +1,8 @@
 import { Suspense, useRef } from 'react'
 import { useFrame, type ThreeElements } from '@react-three/fiber'
 import type { Group } from 'three'
+import { RoundedBox } from '@react-three/drei'
+import { Face } from './parts/Face'
 import { Human } from './models/Human'
 import { useVisualStyle } from './visualStyle'
 
@@ -49,10 +51,9 @@ function NurseBody(props: ThreeElements['group']) {
       ))}
       <group ref={upper}>
         {/* 胴（白衣のチュニック） */}
-        <mesh position={[0, 1.1, 0]} castShadow>
-          <boxGeometry args={[0.38, 0.62, 0.21]} />
-          <meshStandardMaterial color={UNIFORM} />
-        </mesh>
+        <RoundedBox args={[0.38, 0.62, 0.22]} radius={0.07} smoothness={4} position={[0, 1.1, 0]} castShadow>
+          <meshStandardMaterial color={UNIFORM} roughness={0.85} />
+        </RoundedBox>
         {/* えりの線とポケットの名札（文字なし） */}
         <mesh position={[0, 1.38, 0.106]}>
           <boxGeometry args={[0.2, 0.03, 0.005]} />
@@ -84,6 +85,9 @@ function NurseBody(props: ThreeElements['group']) {
           <sphereGeometry args={[0.115, 24, 16]} />
           <meshStandardMaterial color={SKIN} />
         </mesh>
+        <group position={[0, 1.62, 0]}>
+          <Face r={0.115} />
+        </group>
         <mesh position={[0, 1.66, -0.02]} castShadow>
           <sphereGeometry args={[0.12, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <meshStandardMaterial color="#3a2a22" />

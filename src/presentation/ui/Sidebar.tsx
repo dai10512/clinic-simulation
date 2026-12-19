@@ -3,7 +3,9 @@ import { useGame, type RoomMode } from '../../application/gameStore'
 import { guideFor, STEPS } from '../../application/guide'
 import { useDoctor, usePc } from '../scene/doctorState'
 import type { ViewMode } from '../scene/ClinicScene'
+import { useRoof } from '../scene/roofState'
 import { ControlsHelp } from './ControlsHelp'
+import { StandToggle } from './StandToggle'
 
 export const DISCLAIMER = '学習用の簡略化で、医療行為の判断には使わないでください'
 
@@ -16,6 +18,8 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
   const [help, setHelp] = useState(false)
   const phase = useGame((s) => s.phase)
   const pc = usePc((s) => s.open)
+  const roofOpen = useRoof((s) => s.open)
+  const toggleRoof = useRoof((s) => s.toggle)
 
   // パソコンを使っているあいだは、ズームした画面をふさがないよう、注意書きだけを残す
   if (pc) {
@@ -27,40 +31,43 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
   }
 
   return (
-    <aside className={`sidebar${open ? '' : ' collapsed'}`} aria-label="サイドバー">
-      <header className="sb-head">
-        <h1>脳神経内科（架空）</h1>
-        <div className="sb-tools">
-          <button type="button" aria-expanded={help} title="操作方法" onClick={() => setHelp(!help)}>
-            ？
-          </button>
-          {view === 'overview' && (
-            <button type="button" title="屋根を開け閉めする" onClick={toggleRoof}>
-              {roofOpen ? '🏠 屋根を閉じる' : '🏠 屋根を開ける'}
+    <>
+      <aside className={`sidebar${open ? '' : ' collapsed'}`} aria-label="サイドバー">
+        <header className="sb-head">
+          <h1>脳神経内科（架空）</h1>
+          <div className="sb-tools">
+            <button type="button" aria-expanded={help} title="操作方法" onClick={() => setHelp(!help)}>
+              ？
             </button>
-          )}
-          <button type="button" title="視点を切り替える" onClick={onToggleView}>
-            {view === 'doctor' ? '🏠 全体' : '👤 目線'}
-          </button>
-          {phase !== 'title' && (
-            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-              {open ? '◂' : '▸'}
+            {view === 'overview' && (
+              <button type="button" title="屋根を開け閉めする" onClick={toggleRoof}>
+                {roofOpen ? '🏠 屋根を閉じる' : '🏠 屋根を開ける'}
+              </button>
+            )}
+            <button type="button" title="視点を切り替える" onClick={onToggleView}>
+              {view === 'doctor' ? '🏠 全体' : '👤 目線'}
             </button>
-          )}
-        </div>
-        {help && (
-          <div className="help-pop" role="dialog" aria-label="操作方法">
-            <h3>操作方法</h3>
-            <ControlsHelp view={view} />
-            <button type="button" onClick={() => setHelp(false)}>
-              閉じる
-            </button>
+            {phase !== 'title' && (
+              <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+                {open ? '◂' : '▸'}
+              </button>
+            )}
           </div>
-        )}
-      </header>
-      {phase !== 'title' && <Stepper compact={!open} />}
-      <p className="disclaimer">{DISCLAIMER}</p>
-    </aside>
+          {help && (
+            <div className="help-pop" role="dialog" aria-label="操作方法">
+              <h3>操作方法</h3>
+              <ControlsHelp view={view} />
+              <button type="button" onClick={() => setHelp(false)}>
+                閉じる
+              </button>
+            </div>
+          )}
+        </header>
+        {phase !== 'title' && <Stepper compact={!open} />}
+        <p className="disclaimer">{DISCLAIMER}</p>
+      </aside>
+      <StandToggle view={view} />
+    </>
   )
 }
 
@@ -146,7 +153,12 @@ function Stepper({ compact }: { compact: boolean }) {
                 >
                   {was ? '✓ ' : ''}
                   {h.label}
-                  {was && <span className="result">→ {freshAsked.includes(h.id) && <b className="new-tag">NEW</b>}{h.memo}</span>}
+                  {was && (
+                    <span className="result">
+                      → {freshAsked.includes(h.id) && <b className="new-tag">NEW</b>}
+                      {h.memo}
+                    </span>
+                  )}
                 </button>
               </li>
             )
@@ -169,7 +181,12 @@ function Stepper({ compact }: { compact: boolean }) {
                 >
                   {was ? '✓ ' : ''}
                   {e.label}
-                  {was && <span className="result">→ {freshDone.includes(e.id) && <b className="new-tag">NEW</b>}{e.finding}</span>}
+                  {was && (
+                    <span className="result">
+                      → {freshDone.includes(e.id) && <b className="new-tag">NEW</b>}
+                      {e.finding}
+                    </span>
+                  )}
                 </button>
               </li>
             )
@@ -223,7 +240,11 @@ function Stepper({ compact }: { compact: boolean }) {
           const isOpen = expanded === i
           const p = progress(i)
           return (
-            <li key={label} className={`step ${state}${isOpen ? ' open' : ''}`} aria-current={i === current ? 'step' : undefined}>
+            <li
+              key={label}
+              className={`step ${state}${isOpen ? ' open' : ''}`}
+              aria-current={i === current ? 'step' : undefined}
+            >
               <button type="button" className="step-head" aria-expanded={isOpen} onClick={() => toggle(i)}>
                 <span className="dot">{state === 'done' ? '✓' : i + 1}</span>
                 <span className="step-name">{label}</span>

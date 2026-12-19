@@ -47,9 +47,16 @@ export function SeatSpot() {
       ev.preventDefault()
       usePc.getState().setOpen(false)
     }
+    // ボタンを押したあとにフォーカスが残ると、E・スペース・WASD がボタンに取られるので、押したら外す
+    const onClick = () => {
+      const a = document.activeElement
+      if (a instanceof HTMLButtonElement) a.blur()
+    }
+    window.addEventListener('click', onClick)
     window.addEventListener('keydown', onKey)
     window.addEventListener('contextmenu', onContext)
     return () => {
+      window.removeEventListener('click', onClick)
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('contextmenu', onContext)
     }

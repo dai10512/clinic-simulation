@@ -12,8 +12,6 @@ const MAX_PITCH = Math.PI * 0.42
 const SENSITIVITY = 0.004
 /** 歩く速さ（m/秒） */
 const SPEED = 1.4
-/** 座っているとき、患者のほうから左右にどこまで首を回せるか（ラジアン。後ろは見えない） */
-const SEATED_YAW_LIMIT = 2.7
 /** 座る・立つときに、目の位置と向きをなめらかに動かす時間（秒）と速さ */
 const TRANSITION_TIME = 0.7
 const TRANSITION_RATE = 8
@@ -99,11 +97,7 @@ export function DoctorView() {
       // パソコンの画面を見ているあいだは見回さない
       if (!dragging || usePc.getState().open) return
       // ドラッグした向きに景色がついてくる（地図アプリと同じ感覚）
-      let yaw = look.current.yaw + (ev.clientX - lastX) * SENSITIVITY
-      if (useDoctor.getState().seated) {
-        const base = DOCTOR_SEAT.facing - Math.PI
-        yaw = base + Math.max(-SEATED_YAW_LIMIT, Math.min(SEATED_YAW_LIMIT, wrap(yaw - base)))
-      }
+      const yaw = look.current.yaw + (ev.clientX - lastX) * SENSITIVITY
       look.current.yaw = yaw
       look.current.pitch = Math.max(
         -MAX_PITCH,

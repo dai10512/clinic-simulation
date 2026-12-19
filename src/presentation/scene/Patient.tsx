@@ -2,6 +2,8 @@ import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { openExamDoor } from './patientDoor'
+import { RoundedBox } from '@react-three/drei'
+import { Face } from './parts/Face'
 import { Human, type HumanAnim, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
 import { applyBoneStaging } from './models/humanStaging'
@@ -320,10 +322,9 @@ export function Patient({
         <group ref={upper} position={[0, 0.88, 0]}>
           <group position={[0, -0.88, 0]}>
             {/* 胴体 */}
-            <mesh position={[0, 1.2, 0]} castShadow>
-              <boxGeometry args={[0.42, 0.55, 0.22]} />
-              <meshStandardMaterial color={look.shirt} />
-            </mesh>
+            <RoundedBox args={[0.42, 0.55, 0.23]} radius={0.07} smoothness={4} position={[0, 1.2, 0]} castShadow>
+              <meshStandardMaterial color={look.shirt} roughness={0.85} />
+            </RoundedBox>
             {/* 首と頭 */}
             <mesh position={[0, 1.52, 0]} castShadow>
               <cylinderGeometry args={[0.05, 0.05, 0.1, 12]} />
@@ -333,6 +334,9 @@ export function Patient({
               <sphereGeometry args={[0.13, 24, 16]} />
               <meshStandardMaterial color={look.skin} />
             </mesh>
+            <group position={[0, 1.68, 0]}>
+              <Face r={0.13} brow={look.hair === '#e8e8e8' ? '#a9a9a9' : '#4a3a30'} />
+            </group>
             {/* 髪（高齢の患者は白髪） */}
             <mesh position={[0, 1.73, -0.02]} castShadow>
               <sphereGeometry args={[0.135, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2.2]} />
@@ -343,10 +347,9 @@ export function Patient({
           </group>
         </group>
         {/* 腰 */}
-        <mesh position={[0, 0.88, 0]} castShadow>
-          <boxGeometry args={[0.38, 0.12, 0.2]} />
-          <meshStandardMaterial color={look.pants} />
-        </mesh>
+        <RoundedBox args={[0.38, 0.14, 0.21]} radius={0.05} smoothness={4} position={[0, 0.88, 0]} castShadow>
+          <meshStandardMaterial color={look.pants} roughness={0.85} />
+        </RoundedBox>
         <Leg x={-0.1} look={look} hipRef={lHip} kneeRef={lKnee} />
         <Leg x={0.1} look={look} hipRef={rHip} kneeRef={rKnee} />
       </group>
@@ -419,10 +422,9 @@ function Leg({ x, look, hipRef, kneeRef }: { x: number; look: Look; hipRef: Ref;
           <meshStandardMaterial color={look.pants} />
         </mesh>
         {/* 足 */}
-        <mesh position={[0, -0.4, 0.05]} castShadow>
-          <boxGeometry args={[0.1, 0.06, 0.24]} />
-          <meshStandardMaterial color="#3a2a1a" />
-        </mesh>
+        <RoundedBox args={[0.1, 0.07, 0.24]} radius={0.03} smoothness={3} position={[0, -0.4, 0.05]} castShadow>
+          <meshStandardMaterial color="#5a4332" roughness={0.8} />
+        </RoundedBox>
       </group>
     </group>
   )

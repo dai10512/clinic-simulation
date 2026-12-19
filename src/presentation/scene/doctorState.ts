@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { BODY_RADIUS, OBSTACLES, canMoveTo } from './layout'
 
 /**
  * 医師（プレイヤー）の状態。見た目と操作だけに使うので presentation 層に置く。
@@ -13,10 +14,35 @@ export const useDoctor = create<{ seated: boolean; sit: () => void; stand: () =>
     Object.assign(doctorBody, DOCTOR_SEAT)
     set({ seated: true })
   },
-  // 椅子の少し前（患者寄り）に立つ
+  // 椅子の近くの、立てる場所に立つ（前・右・左・後ろの順に、障害物や壁にめり込まない場所を選ぶ）
   stand: () => {
-    doctorBody.x = DOCTOR_SEAT.x + Math.sin(DOCTOR_SEAT.facing) * 0.55
-    doctorBody.z = DOCTOR_SEAT.z + Math.cos(DOCTOR_SEAT.facing) * 0.55
+    const f = DOCTOR_SEAT.facing
+    const fx = Math.sin(f)
+    const fz = Math.cos(f)
+    const spots = [
+      [fx, fz],
+      [fz, -fx],
+      [-fz, fx],
+      [-fx, -fz],
+    ]
+    for (const dist of [0.55, 0.8]) {
+      for (const [dx, dz] of spots) {
+        const x = DOCTOR_SEAT.x + dx * dist
+        const z = DOCTOR_SEAT.z + dz * dist
+        const clear = OBSTACLES.every(
+          (o) => Math.abs(x - o.x) >= o.w / 2 + BODY_RADIUS || Math.abs(z - o.z) >= o.d / 2 + BODY_RADIUS,
+        )
+        if (clear && canMoveTo(x, z, x, z, true)) {
+          doctorBody.x = x
+          doctorBody.z = z
+          usePc.setState({ open: false })
+          set({ seated: false })
+          return
+        }
+      }
+    }
+    doctorBody.x = DOCTOR_SEAT.x + fx * 0.55
+    doctorBody.z = DOCTOR_SEAT.z + fz * 0.55
     usePc.setState({ open: false })
     set({ seated: false })
   },

@@ -1,4 +1,4 @@
-import { useVisualStyle } from '../scene/visualStyle'
+import { ASSETS_ENABLED, useVisualStyle } from '../scene/visualStyle'
 import { usePc } from '../scene/doctorState'
 
 /** 画面の右上の小さなスイッチ：「見た目：素材／手作り」。選んだ値は保存される */
@@ -7,7 +7,7 @@ export function VisualStyleToggle() {
   const setStyle = useVisualStyle((s) => s.setStyle)
   const pcOpen = usePc((s) => s.open)
   // パソコンの画面にズームしているときは、閉じるボタンが右上にあるので出さない
-  if (pcOpen) return null
+  if (!ASSETS_ENABLED || pcOpen) return null
   return (
     <button
       type="button"

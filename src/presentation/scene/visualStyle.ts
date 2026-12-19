@@ -12,6 +12,15 @@ type VisualStyleState = {
   setStyle: (style: VisualStyle) => void
 }
 
+/** 素材の見た目は「怖い」ので既定では使わない。URL に ?assets=1 を付けた開発中だけ切り替えられる */
+export const ASSETS_ENABLED = (() => {
+  try {
+    return import.meta.env.DEV && new URLSearchParams(location.search).get('assets') === '1'
+  } catch {
+    return false
+  }
+})()
+
 export const useVisualStyle = create<VisualStyleState>()(
   persist(
     (set) => ({
@@ -20,6 +29,11 @@ export const useVisualStyle = create<VisualStyleState>()(
     }),
     {
       name: 'clinic-sim-visual-style',
+      // 保存してあった 'assets' は、?assets=1 のとき以外は無視して 'primitive' にする
+      merge: (saved, current) => ({
+        ...current,
+        style: ASSETS_ENABLED && (saved as { style?: VisualStyle } | undefined)?.style === 'assets' ? 'assets' : 'primitive',
+      }),
       // localStorage が使えない環境（プライベートウィンドウなど）でも落とさない
       storage: {
         getItem: (key) => {

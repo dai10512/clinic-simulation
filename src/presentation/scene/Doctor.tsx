@@ -2,6 +2,7 @@ import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { doctorBody } from './doctorState'
+import { Face } from './parts/Face'
 import { Human, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
 import { useVisualStyle } from './visualStyle'
@@ -108,6 +109,9 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
             <sphereGeometry args={[0.11, 24, 16]} />
             <meshStandardMaterial color={SKIN} />
           </mesh>
+          <group position={[0, 1.62, 0]}>
+            <Face r={0.11} calm />
+          </group>
           <mesh position={[0, 1.67, -0.02]} castShadow>
             <sphereGeometry args={[0.112, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
             <meshStandardMaterial color="#2a2a2a" />
@@ -190,6 +194,9 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
             <sphereGeometry args={[0.11, 24, 16]} />
             <meshStandardMaterial color={skin} />
           </mesh>
+          <group position={[0, seat + 0.74, -0.04]}>
+            <Face r={0.11} calm />
+          </group>
           {/* 髪 */}
           <mesh position={[0, seat + 0.79, -0.06]} castShadow>
             <sphereGeometry args={[0.112, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
