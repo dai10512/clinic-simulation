@@ -12,9 +12,13 @@ export type Waypoint = Spot & { wait?: number; door?: boolean; closeDoor?: boole
 /** 患者の段階：待合で待つ → 診察室に呼ばれて座る → 診察のあと会計して帰る */
 export type PatientStage = 'waiting' | 'called' | 'leaving'
 
-/** 診察室の患者の椅子（医師と向かい合う）と、歩いてもらうときの出発点（ここから +z へ 1.4m 歩いて戻る。椅子の東の通り道） */
+/**
+ * 診察室の患者の椅子（医師と向かい合う）と、歩いてもらうときの出発点。
+ * 歩く道は、丸椅子とドアの壁のあいだを東（+x）へ 1.4m 行って戻る。座った医師の正面 2.3m 先を横切るので、
+ * サイドバーに隠れず、足元も丸椅子の上から見える（前は医師の左真横を前後に歩き、サイドバーの裏に隠れていた）
+ */
 export const PATIENT_SEAT: Spot = { x: -1.7, z: 0.35, yaw: Math.PI }
-export const WALK_START: Spot = { x: -0.5, z: -0.4, yaw: 0 }
+export const WALK_START: Spot = { x: -2.4, z: 1.7, yaw: Math.PI / 2 }
 
 /** 玄関の外で姿を消す場所（ガラス戸の少し外） */
 const OUTSIDE: Spot = { x: -6, z: 9.5, yaw: 0 }
