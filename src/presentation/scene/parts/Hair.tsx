@@ -1,49 +1,49 @@
-/**
- * 手作りの人形の髪。頭（半径 r の球）の中心に置く。正面は +z。
- * 頭を包むなめらかなキャップ ＋ うしろのボリューム ＋ 前髪（平たい丸み）で、箱を使わない。
- * kind: 'bun' = うしろの低い位置でまとめたお団子（看護師）、'short' = 短髪（患者・医師）
- */
-export function Hair({ r, color, kind = 'short' }: { r: number; color: string; kind?: 'bun' | 'short' }) {
+type HairKind = 'bun' | 'short' | 'thinning'
+
+export function Hair({ r, color, kind = 'short' }: { r: number; color: string; kind?: HairKind }) {
   const mat = <meshStandardMaterial color={color} roughness={0.7} />
+  const thin = kind === 'thinning'
   const bun = kind === 'bun'
   return (
-    <group>
-      {/* 頭をおおうキャップ（上半分より少し下まで。ひたいは前髪で隠す） */}
-      <mesh position={[0, r * 0.01, -r * 0.05]} rotation={[-0.36, 0, 0]} castShadow>
-        <sphereGeometry args={[r * 1.07, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.47]} />
+    <group scale={[r, r * 1.035, r * 0.98]}>
+      {/* 閉じた楕円体を後ろにずらし、頭との交線を生え際にする。 */}
+      <mesh position={[0, 0.085, thin ? -0.17 : -0.13]} scale={[1.035, thin ? 0.956 : 1.01, 1.015]} castShadow>
+        <sphereGeometry args={[1, 32, 24]} />
         {mat}
       </mesh>
-      {/* うしろのボリューム（首すじの少し上まで） */}
-      <mesh position={[0, -r * 0.12, -r * 0.3]} scale={[1, 0.95, 0.85]} castShadow>
-        <sphereGeometry args={[r * 0.95, 24, 16]} />
+      <mesh position={[0, -0.15, -0.4]} scale={[0.91, bun ? 0.87 : 0.76, 0.78]} castShadow>
+        <sphereGeometry args={[1, 32, 24]} />
         {mat}
       </mesh>
-      {/* 前髪：ひたいの上を自然にかくす、平たい丸み。少し横に流す */}
-      {/* 頭の丸みにそわせる（前に出しすぎると帽子のつばに見える） */}
-      <mesh position={[r * 0.06, r * 0.6, r * 0.7]} rotation={[0.7, 0, -0.14]} scale={[0.95, 0.3, 0.35]} castShadow>
-        <sphereGeometry args={[r * 0.85, 24, 16]} />
-        {mat}
-      </mesh>
-      <mesh position={[-r * 0.52, r * 0.58, r * 0.54]} rotation={[0.4, -0.5, 0.65]} scale={[0.51, 0.26, 0.31]} castShadow>
-        <sphereGeometry args={[r, 20, 12]} />
-        {mat}
-      </mesh>
-      {/* 耳まわりの横髪 */}
-      {[-1, 1].map((sd) => (
-        <mesh key={sd} position={[sd * r * 0.88, r * 0.38, -r * 0.1]} scale={[0.34, 0.94, 1.04]} castShadow>
-          <sphereGeometry args={[r * 0.5, 24, 16]} />
+      {/* 分け目から左右に流す。頭の中心を軸に回して額に沿わせる。 */}
+      <group rotation={[-(thin ? 0.89 : 0.7), 0.23, -0.22, 'YXZ']}>
+        <mesh position={[0, 0, 0.89]} scale={[0.59, thin ? 0.155 : 0.235, thin ? 0.148 : 0.21]} castShadow>
+          <sphereGeometry args={[1, 32, 20]} />
           {mat}
         </mesh>
+      </group>
+      <group rotation={[-(thin ? 0.83 : 0.68), -0.71, 0.42, 'YXZ']}>
+        <mesh position={[0, 0, 0.93]} scale={[0.345, thin ? 0.14 : 0.21, thin ? 0.108 : 0.157]} castShadow>
+          <sphereGeometry args={[1, 24, 16]} />
+          {mat}
+        </mesh>
+      </group>
+      {[-1, 1].map((side) => (
+        <group key={side} rotation={[-0.36, side * 1.27, side * 0.18, 'YXZ']}>
+          <mesh position={[0, 0, 0.945]} scale={[0.225, thin ? 0.3 : 0.39, thin ? 0.09 : 0.135]} castShadow>
+            <sphereGeometry args={[1, 24, 16]} />
+            {mat}
+          </mesh>
+        </group>
       ))}
       {bun && (
         <>
-          {/* 低い位置のお団子とゴム */}
-          <mesh position={[0, -r * 0.28, -r * 1.02]} castShadow>
-            <sphereGeometry args={[r * 0.42, 24, 16]} />
+          <mesh position={[0, -0.38, -1.14]} castShadow>
+            <sphereGeometry args={[0.42, 24, 16]} />
             {mat}
           </mesh>
-          <mesh position={[0, -r * 0.12, -r * 0.92]} rotation={[Math.PI / 2.6, 0, 0]}>
-            <torusGeometry args={[r * 0.3, r * 0.05, 6, 16]} />
+          <mesh position={[0, -0.32, -1.02]} rotation={[Math.PI / 2.6, 0, 0]}>
+            <torusGeometry args={[0.39, 0.05, 8, 24]} />
             <meshStandardMaterial color="#8fc1d8" roughness={0.6} />
           </mesh>
         </>

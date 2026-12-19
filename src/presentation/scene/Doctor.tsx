@@ -111,13 +111,11 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
             />
           ))}
           <mesh position={[0, 1.5, 0]} castShadow>
-            <cylinderGeometry args={[0.05, 0.055, 0.14, 20]} />
+            <cylinderGeometry args={[0.038, 0.043, 0.095, 20]} />
             <meshStandardMaterial color={SKIN} roughness={0.8} />
           </mesh>
-          <group position={[0, 1.59, 0]}>
+          <group position={[0, 1.585, 0]}>
             <Face r={0.11} calm skin={SKIN} />
-          </group>
-          <group position={[0, 1.59, 0]}>
             <Hair r={0.11} color="#2a2a2a" />
           </group>
         </>
@@ -177,18 +175,12 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
       ))}
       {showHead && (
         <>
-          <mesh position={[0, seat + 0.59, -0.04]} castShadow>
-            <cylinderGeometry args={[0.05, 0.055, 0.14, 20]} />
+          <mesh position={[0, seat + 0.575, -0.04]} castShadow>
+            <cylinderGeometry args={[0.038, 0.043, 0.095, 20]} />
             <meshStandardMaterial color={skin} />
           </mesh>
-          <mesh position={[0, seat + 0.71, -0.04]} castShadow>
-            <sphereGeometry args={[0.11, 24, 16]} />
-            <meshStandardMaterial color={skin} />
-          </mesh>
-          <group position={[0, seat + 0.71, -0.04]}>
+          <group position={[0, seat + 0.684, -0.04]}>
             <Face r={0.11} calm skin={SKIN} />
-          </group>
-          <group position={[0, seat + 0.71, -0.04]}>
             <Hair r={0.11} color="#2a2a2a" />
           </group>
         </>

@@ -74,17 +74,11 @@ function NurseBody(props: ThreeElements['group']) {
         ))}
         {/* 頭・髪（後ろでまとめる） */}
         <mesh position={[0, 1.45, 0]}>
-          <cylinderGeometry args={[0.05, 0.055, 0.14, 20]} />
+          <cylinderGeometry args={[0.038, 0.043, 0.095, 20]} />
           <meshStandardMaterial color={SKIN} />
         </mesh>
-        <mesh position={[0, 1.59, 0]} castShadow>
-          <sphereGeometry args={[0.115, 24, 16]} />
-          <meshStandardMaterial color={SKIN} />
-        </mesh>
-        <group position={[0, 1.59, 0]}>
+        <group position={[0, 1.562, 0]}>
           <Face r={0.115} />
-        </group>
-        <group position={[0, 1.59, 0]}>
           <Hair r={0.115} color="#3a2a22" kind="bun" />
         </group>
       </group>

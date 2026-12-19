@@ -344,20 +344,13 @@ export function Patient({
             {/* 胴体 */}
             <Torso h={0.58} w={0.42} d={0.24} color={look.shirt} waist={1} position={[0, 1.2, 0]} />
             {/* 首と頭 */}
-            <mesh position={[0, 1.52, 0]} castShadow>
-              <cylinderGeometry args={[0.05, 0.05, 0.1, 20]} />
+            <mesh position={[0, 1.51, 0]} castShadow>
+              <cylinderGeometry args={[0.041, 0.045, 0.08, 20]} />
               <meshStandardMaterial color={look.skin} />
             </mesh>
-            <mesh position={[0, 1.65, 0]} castShadow>
-              <sphereGeometry args={[0.13, 24, 16]} />
-              <meshStandardMaterial color={look.skin} />
-            </mesh>
-            <group position={[0, 1.65, 0]}>
+            <group position={[0, 1.632, 0]}>
               <Face r={0.13} expression="neutral" skin={look.skin} brow={look.hair === GRAY_HAIR ? '#a9a9a9' : '#4a3a30'} />
-            </group>
-            {/* 髪（高齢の患者は白髪） */}
-            <group position={[0, 1.65, 0]}>
-              <Hair r={0.13} color={look.hair} kind={female ? 'bun' : 'short'} />
+              <Hair r={0.13} color={look.hair} kind={look.hair === GRAY_HAIR ? 'thinning' : female ? 'bun' : 'short'} />
             </group>
             <Arm x={-0.235} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
             <Arm x={0.235} look={look} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />

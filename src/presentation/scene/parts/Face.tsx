@@ -1,61 +1,58 @@
-/**
- * 手作りの人形のやさしい顔。頭（半径 r の球）の中心に置く。正面は +z。
- * 小さな黒い目・うすい眉・ほんのりほお・小さな口。こわく見えないよう、目は小さく、口は軽い笑みにする。
- */
 export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98', expression = 'gentle' }: { r: number; brow?: string; calm?: boolean; skin?: string; expression?: 'neutral' | 'gentle' }) {
   const neutral = expression === 'neutral'
-  const eyeX = r * 0.38
-  const eyeY = r * 0.06
-  const surf = (x: number, y: number) => Math.sqrt(Math.max(r * r - x * x - y * y, 0))
+  // 正面は +z。単位球の表面に沿わせてから頭全体を少し縦長にする。
+  const surface = (x: number, y: number) => Math.sqrt(1 - x * x - y * y)
+  const eyeX = 0.37
+  const eyeY = 0.055
+  const smile = neutral ? 0.24 : calm ? 0.32 : 0.46
   return (
-    <group>
-      {/* 鼻（小さなふくらみ） */}
-      <mesh position={[0, -r * 0.12, surf(0, -r * 0.12) + r * 0.02]} scale={[0.9, 1, 0.8]} castShadow>
-        <sphereGeometry args={[r * 0.12, 24, 16]} />
+    <group scale={[r, r * 1.035, r * 0.98]}>
+      <mesh castShadow>
+        <sphereGeometry args={[1, 32, 24]} />
         <meshStandardMaterial color={skin} roughness={0.8} />
       </mesh>
-      {/* 耳（横の小さなふくらみ。向きの目印にもなる） */}
-      {[-1, 1].map((sd) => (
-        <mesh key={`ear${sd}`} position={[sd * r * 0.97, -r * 0.02, -r * 0.05]} scale={[0.45, 1, 0.8]} castShadow>
-          <sphereGeometry args={[r * 0.2, 24, 16]} />
-          <meshStandardMaterial color={skin} roughness={0.8} />
-        </mesh>
-      ))}
-      {[-1, 1].map((sd) => (
-        <group key={sd}>
-          {/* 目 */}
-          <mesh position={[sd * eyeX, eyeY, surf(eyeX, eyeY) - 0.002]} scale={[1, 1.25, 0.5]}>
-            <sphereGeometry args={[r * 0.095, 24, 16]} />
-            <meshStandardMaterial color="#2a2220" roughness={0.5} />
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <mesh position={[side, eyeY, 0.035]} scale={[0.145, 0.195, 0.12]} castShadow>
+            <sphereGeometry args={[1, 24, 16]} />
+            <meshStandardMaterial color={skin} roughness={0.8} />
           </mesh>
-          {/* 眉 */}
+          <group position={[side * eyeX, eyeY, surface(eyeX, eyeY)]} rotation={[0, side * 0.38, 0]}>
+            <mesh scale={[0.106, neutral ? 0.13 : 0.14, 0.065]}>
+              <sphereGeometry args={[1, 24, 16]} />
+              <meshStandardMaterial color="#2a2220" roughness={0.5} />
+            </mesh>
+            <mesh position={[-0.028, 0.046, 0.058]}>
+              <sphereGeometry args={[0.029, 16, 12]} />
+              <meshBasicMaterial color="white" toneMapped={false} />
+            </mesh>
+          </group>
           <mesh
-            position={[sd * eyeX, eyeY + r * 0.27, surf(eyeX, eyeY + r * 0.27) - 0.001]}
-            rotation={[0, 0, sd * (neutral ? 0 : calm ? 0.05 : -0.08)]}
-            scale={[1, 0.28, 0.4]}
+            position={[side * eyeX, 0.318, surface(eyeX, 0.318)]}
+            rotation={[-0.33, side * 0.4, side * (neutral ? -0.04 : calm ? 0.05 : -0.08), 'YXZ']}
+            scale={[0.175, neutral ? 0.052 : 0.044, 0.036]}
           >
-            <sphereGeometry args={[r * 0.2, 16, 12]} />
+            <sphereGeometry args={[1, 24, 16]} />
             <meshStandardMaterial color={brow} roughness={0.9} />
           </mesh>
-          {/* ほお（やさしい表情のときだけ） */}
-          {!neutral && <mesh position={[sd * r * 0.6, -r * 0.2, surf(r * 0.6, -r * 0.2) - 0.004]} scale={[1, 0.7, 0.3]}>
-            <sphereGeometry args={[r * 0.17, 16, 12]} />
-            <meshStandardMaterial color="#e89a8c" roughness={1} transparent opacity={0.45} />
-          </mesh>}
+          {!neutral && (
+            <mesh position={[side * 0.58, -0.18, surface(0.58, -0.18)]} rotation={[0.18, side * 0.63, 0, 'YXZ']} scale={[0.15, 0.09, 0.024]}>
+              <sphereGeometry args={[1, 24, 16]} />
+              <meshStandardMaterial color="#e89a8c" roughness={1} transparent opacity={0.45} />
+            </mesh>
+          )}
         </group>
       ))}
-      {/* 口：neutral は平らな線、gentle は軽い笑み（弧） */}
-      {neutral ? (
-        <mesh position={[0, -r * 0.36, surf(0, -r * 0.36) - 0.001]} scale={[1, 0.18, 0.4]}>
-          <sphereGeometry args={[r * 0.17, 12, 8]} />
+      <mesh position={[0, -0.115, 0.995]} scale={[0.094, 0.084, 0.086]} castShadow>
+        <sphereGeometry args={[1, 24, 16]} />
+        <meshStandardMaterial color={skin} roughness={0.8} />
+      </mesh>
+      <group position={[0, -0.33, surface(0, 0.33) - 0.004]} rotation={[0.35, 0, 0]}>
+        <mesh rotation={[0, 0, Math.PI]} scale={[1, smile, 1]}>
+          <torusGeometry args={[0.15, 0.026, 12, 24, Math.PI]} />
           <meshStandardMaterial color="#9a5a4f" roughness={0.8} />
         </mesh>
-      ) : (
-        <mesh position={[0, -r * 0.32, surf(0, -r * 0.32) - 0.001]} rotation={[0, 0, Math.PI]} scale={[1, 0.45, 0.5]}>
-          <torusGeometry args={[r * 0.15, r * 0.028, 6, 14, Math.PI]} />
-          <meshStandardMaterial color="#9a5a4f" roughness={0.8} />
-        </mesh>
-      )}
+      </group>
     </group>
   )
 }
