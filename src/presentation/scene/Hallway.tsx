@@ -108,6 +108,16 @@ function ExamDoor() {
         labelY={open ? h + 0.1 : h + 0.1}
         onActivate={toggle}
       />
+      {/* 開いているときは、廊下側からも押せるよう、戸口の面にも的を置く */}
+      {open && (
+        <Hotspot
+          position={[EXAM_DOOR.x, 0, WALL_Z]}
+          size={[w, h, 0.2]}
+          label="クリックで閉める"
+          labelY={h + 0.1}
+          onActivate={toggle}
+        />
+      )}
       {/* 廊下側の部屋名 */}
       <Sign text="診察室" position={[EXAM_DOOR.x, 2.35, WALL_Z + 0.015]} width={0.6} height={0.18} />
     </group>
@@ -267,11 +277,6 @@ function Entrance() {
       {[-0.46, 0.46].map((dx) => (
         <Box key={`h${dx}`} p={[x + dx * 0.2, 1.0, z - 0.06]} s={[0.025, 0.4, 0.03]} c="#c0c0c0" />
       ))}
-      {/* 外の明るい面 */}
-      <mesh position={[x, 1.6, z + 1.2]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[7, 4]} />
-        <meshBasicMaterial color="#f2f8fc" />
-      </mesh>
       {/* 足ふきマット */}
       <Box p={[x, 0.008, z - 0.6]} s={[1.4, 0.016, 0.8]} c="#4a4a52" />
       <Box p={[x, 0.017, z - 0.6]} s={[1.2, 0.004, 0.6]} c="#5a6a78" />
