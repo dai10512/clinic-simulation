@@ -64,7 +64,7 @@ function DeskItems() {
       </group>
       {/* ペン立て */}
       <mesh position={[0.3, 0.05, 0.2]} castShadow>
-        <cylinderGeometry args={[0.035, 0.035, 0.1, 16]} />
+        <cylinderGeometry args={[0.035, 0.035, 0.1, 10]} />
         <meshStandardMaterial color="#5a6b7a" />
       </mesh>
       {[-0.012, 0.012].map((x) => (
@@ -73,7 +73,7 @@ function DeskItems() {
       {/* 手指消毒液（モニターの裏に隠れないよう、机の左奥の角に置く。上にポンプの頭） */}
       <group position={[-0.88, 0, -0.22]}>
         <mesh position={[0, 0.07, 0]} castShadow>
-          <cylinderGeometry args={[0.03, 0.03, 0.14, 12]} />
+          <cylinderGeometry args={[0.03, 0.03, 0.14, 10]} />
           <meshStandardMaterial color="#7fb8d8" />
         </mesh>
         <Box p={[0, 0.15, 0]} s={[0.02, 0.025, 0.02]} c="#f2f2f2" />
@@ -98,7 +98,7 @@ function Sink() {
       <Box p={[0, 1.55, -0.21]} s={[0.5, 0.6, 0.02]} c="#cfe3ec" />
       <Box p={[0.45, 1.3, -0.18]} s={[0.22, 0.3, 0.1]} c="#f5f5f5" />
       <mesh position={[-0.28, 0.95, 0.02]} castShadow>
-        <cylinderGeometry args={[0.03, 0.03, 0.16, 12]} />
+        <cylinderGeometry args={[0.03, 0.03, 0.16, 10]} />
         <meshStandardMaterial color="#7fb8d8" />
       </mesh>
     </group>
@@ -133,7 +133,7 @@ function WallClock() {
   return (
     <group position={[-1.2, 2.15, -2.48]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.16, 0.16, 0.03, 32]} />
+        <cylinderGeometry args={[0.16, 0.16, 0.03, 10]} />
         <meshStandardMaterial color="#fafafa" />
       </mesh>
       {/* 縁（時計らしく見えるよう、文字盤より少し大きい輪） */}
@@ -162,7 +162,7 @@ function WallClock() {
         <meshStandardMaterial color="#222" />
       </mesh>
       <mesh position={[0, 0, 0.026]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.008, 0.008, 0.006, 12]} />
+        <cylinderGeometry args={[0.008, 0.008, 0.006, 10]} />
         <meshStandardMaterial color="#222" />
       </mesh>
     </group>
@@ -186,18 +186,18 @@ function Smalls() {
   return (
     <group>
       <mesh position={[1.05, 0.17, -2.36]} castShadow>
-        <cylinderGeometry args={[0.13, 0.11, 0.34, 20]} />
+        <cylinderGeometry args={[0.13, 0.11, 0.34, 10]} />
         <meshStandardMaterial color="#8aa0b0" />
       </mesh>
       {/* 観葉植物（手前の右の角） */}
       <group position={[2.65, 0, 2.15]}>
         <mesh position={[0, 0.17, 0]} castShadow>
-          <cylinderGeometry args={[0.18, 0.14, 0.34, 20]} />
+          <cylinderGeometry args={[0.18, 0.14, 0.34, 10]} />
           <meshStandardMaterial color="#b5835a" />
         </mesh>
         {/* 土と、鉢から伸びる茂み（葉のかたまりを重ねて、鉢から浮かないようにする） */}
         <mesh position={[0, 0.33, 0]}>
-          <cylinderGeometry args={[0.165, 0.165, 0.01, 20]} />
+          <cylinderGeometry args={[0.165, 0.165, 0.01, 10]} />
           <meshStandardMaterial color="#4a3a2a" />
         </mesh>
         {(
@@ -209,7 +209,7 @@ function Smalls() {
           ] as const
         ).map(([x, y, z, r]) => (
           <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
-            <sphereGeometry args={[r, 16, 12]} />
+            <sphereGeometry args={[r, 12, 9]} />
             <meshStandardMaterial color="#3f7d4a" roughness={0.9} />
           </mesh>
         ))}

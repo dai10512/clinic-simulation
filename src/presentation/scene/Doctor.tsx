@@ -80,7 +80,7 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
       {/* 白衣のすそ（一人称では、目が箱の中に入ってしまうので出さない） */}
       {!lowerOnly && (
         <mesh position={[0, 0.84, 0]} scale={[0.43, 0.3, 0.26]} castShadow>
-          <sphereGeometry args={[0.5, 20, 14]} />
+          <sphereGeometry args={[0.5, 12, 9]} />
           <meshStandardMaterial color={COAT} roughness={0.85} />
         </mesh>
       )}
@@ -93,13 +93,13 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
       ))}
       {[-0.1, 0.1].map((x) => (
         <mesh key={`k${x}`} position={[x, 0.4, 0.005]} castShadow>
-          <sphereGeometry args={[0.068, 14, 10]} />
+          <sphereGeometry args={[0.068, 12, 9]} />
           <meshStandardMaterial color={PANTS} roughness={0.85} />
         </mesh>
       ))}
       {[-0.1, 0.1].map((x) => (
         <mesh key={x} position={[x, 0.38, 0]} castShadow>
-          <capsuleGeometry args={[0.07, 0.6, 6, 12]} />
+          <capsuleGeometry args={[0.07, 0.6, 3, 10]} />
           <meshStandardMaterial color={PANTS} roughness={0.85} />
         </mesh>
       ))}
@@ -121,7 +121,7 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
             />
           ))}
           <mesh position={[0, 1.5, 0]} castShadow>
-            <cylinderGeometry args={[0.05, 0.055, 0.14, 16]} />
+            <cylinderGeometry args={[0.05, 0.055, 0.14, 10]} />
             <meshStandardMaterial color={SKIN} roughness={0.8} />
           </mesh>
           <group position={[0, 1.59, 0]}>
@@ -162,23 +162,23 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
       {[-0.1, 0.1].map((x) => (
         <group key={x}>
           <mesh position={[x, seat, 0.02]} castShadow>
-            <sphereGeometry args={[0.08, 14, 10]} />
+            <sphereGeometry args={[0.08, 12, 9]} />
             <meshStandardMaterial color={pants} roughness={0.85} />
           </mesh>
           <mesh position={[x, seat, 0.21]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <capsuleGeometry args={[0.072, 0.26, 6, 14]} />
+            <capsuleGeometry args={[0.072, 0.26, 3, 10]} />
             <meshStandardMaterial color={pants} roughness={0.85} />
           </mesh>
           <mesh position={[x, seat, 0.42]} castShadow>
-            <sphereGeometry args={[0.068, 14, 10]} />
+            <sphereGeometry args={[0.068, 12, 9]} />
             <meshStandardMaterial color={pants} roughness={0.85} />
           </mesh>
           <mesh position={[x, seat / 2 - 0.02, 0.42]} castShadow>
-            <capsuleGeometry args={[0.058, seat - 0.2, 6, 14]} />
+            <capsuleGeometry args={[0.058, seat - 0.2, 3, 10]} />
             <meshStandardMaterial color={pants} roughness={0.85} />
           </mesh>
           <mesh position={[x, 0.04, 0.47]} scale={[0.11, 0.08, 0.26]} castShadow>
-            <sphereGeometry args={[0.5, 14, 10]} />
+            <sphereGeometry args={[0.5, 12, 9]} />
             <meshStandardMaterial color="#222" roughness={0.8} />
           </mesh>
         </group>
@@ -202,11 +202,11 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
       {showHead && (
         <>
           <mesh position={[0, seat + 0.59, -0.04]} castShadow>
-            <cylinderGeometry args={[0.05, 0.055, 0.14, 16]} />
+            <cylinderGeometry args={[0.05, 0.055, 0.14, 10]} />
             <meshStandardMaterial color={skin} />
           </mesh>
           <mesh position={[0, seat + 0.71, -0.04]} castShadow>
-            <sphereGeometry args={[0.11, 24, 16]} />
+            <sphereGeometry args={[0.11, 12, 9]} />
             <meshStandardMaterial color={skin} />
           </mesh>
           <group position={[0, seat + 0.71, -0.04]}>

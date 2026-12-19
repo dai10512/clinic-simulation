@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { LowPolyStyle } from './LowPolyStyle'
 import { OrbitControls } from '@react-three/drei'
 import { PerspectiveCamera, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -138,16 +139,19 @@ export function ClinicScene({ view }: { view: ViewMode }) {
 
   return (
     <Canvas shadows dpr={[1, 2]} gl={{ powerPreference: 'high-performance' }} camera={{ position: [4, 3.2, 5], fov: 60 }}>
-      <color attach="background" args={['#bcd8ec']} />
-      <ambientLight intensity={0.7} />
-      <hemisphereLight args={['#ffffff', '#c9b79c', 0.4]} />
+      {/* ローポリ調：明るい空色の背景、空の光を強く、日なたの光は暖色にする */}
+      <color attach="background" args={['#a8dcf5']} />
+      <ambientLight intensity={0.35} />
+      <hemisphereLight args={['#fffaf0', '#d8c7a8', 1.5]} />
       <directionalLight
         position={[1, 2.6, 0.5]}
-        intensity={1.2}
+        color="#fff1d6"
+        intensity={1.5}
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
+      <LowPolyStyle />
       {import.meta.env.DEV && <DevProbe />}
       <ExamRoom />
       <Furnishings />

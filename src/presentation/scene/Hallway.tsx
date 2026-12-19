@@ -142,7 +142,7 @@ function PlantPrimitive({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
       <mesh position={[0, 0.17, 0]}>
-        <cylinderGeometry args={[0.15, 0.12, 0.34, 16]} />
+        <cylinderGeometry args={[0.15, 0.12, 0.34, 10]} />
         <meshStandardMaterial color="#b5653d" />
       </mesh>
       {(
@@ -154,7 +154,7 @@ function PlantPrimitive({ position }: { position: [number, number, number] }) {
         ] as const
       ).map(([x, y, z, r], i) => (
         <mesh key={i} position={[x, y, z]}>
-          <sphereGeometry args={[r, 14, 10]} />
+          <sphereGeometry args={[r, 12, 9]} />
           <meshStandardMaterial color={PLANT_LEAF} />
         </mesh>
       ))}
@@ -214,14 +214,14 @@ function Reception() {
         <Box p={[0.5, 1.07, -0.05]} s={[0.22, 0.03, 0.3]} c="#f4f1e8" r={[0, -0.15, 0]} />
         {/* 呼び鈴 */}
         <mesh position={[0.9, 1.1, 0.15]}>
-          <cylinderGeometry args={[0.005, 0.07, 0.07, 20]} />
+          <cylinderGeometry args={[0.005, 0.07, 0.07, 10]} />
           <meshStandardMaterial color="#c9a227" metalness={0.7} roughness={0.3} />
         </mesh>
         <Box p={[0.9, 1.065, 0.15]} s={[0.16, 0.02, 0.16]} c="#555" />
         {/* 手指消毒のボトル（ラベルなし） */}
         <group position={[1.35, 1.05, 0.1]}>
           <mesh position={[0, 0.1, 0]}>
-            <cylinderGeometry args={[0.045, 0.045, 0.2, 16]} />
+            <cylinderGeometry args={[0.045, 0.045, 0.2, 10]} />
             <meshStandardMaterial color="#e8f2f6" transparent opacity={0.9} />
           </mesh>
           <Box p={[0, 0.22, 0]} s={[0.03, 0.04, 0.03]} c="#2f6f9a" />
@@ -321,7 +321,7 @@ function Handrail({ x0, x1, z, dir }: { x0: number; x1: number; z: number; dir: 
   return (
     <group>
       <mesh position={[cx, 0.9, z + dir * 0.06]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.025, 0.025, len, 12]} />
+        <cylinderGeometry args={[0.025, 0.025, len, 10]} />
         <meshStandardMaterial color="#d8d2c4" />
       </mesh>
       {[x0 + 0.1, cx, x1 - 0.1].map((x) => (

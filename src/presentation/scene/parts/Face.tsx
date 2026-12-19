@@ -11,13 +11,13 @@ export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98', expr
     <group>
       {/* 鼻（小さなふくらみ） */}
       <mesh position={[0, -r * 0.12, surf(0, -r * 0.12) + r * 0.02]} scale={[0.9, 1, 0.8]} castShadow>
-        <sphereGeometry args={[r * 0.12, 12, 10]} />
+        <sphereGeometry args={[r * 0.12, 12, 9]} />
         <meshStandardMaterial color={skin} roughness={0.8} />
       </mesh>
       {/* 耳（横の小さなふくらみ。向きの目印にもなる） */}
       {[-1, 1].map((sd) => (
         <mesh key={`ear${sd}`} position={[sd * r * 0.97, -r * 0.02, -r * 0.05]} scale={[0.45, 1, 0.8]} castShadow>
-          <sphereGeometry args={[r * 0.2, 12, 10]} />
+          <sphereGeometry args={[r * 0.2, 12, 9]} />
           <meshStandardMaterial color={skin} roughness={0.8} />
         </mesh>
       ))}
@@ -25,7 +25,7 @@ export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98', expr
         <group key={sd}>
           {/* 目 */}
           <mesh position={[sd * eyeX, eyeY, surf(eyeX, eyeY) - 0.002]} scale={[1, 1.25, 0.5]}>
-            <sphereGeometry args={[r * 0.095, 12, 10]} />
+            <sphereGeometry args={[r * 0.095, 12, 9]} />
             <meshStandardMaterial color="#2a2220" roughness={0.5} />
           </mesh>
           {/* 眉 */}

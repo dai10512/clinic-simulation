@@ -253,11 +253,11 @@ function Chair({
       </mesh>
       {/* 支柱と脚 */}
       <mesh position={[0, seatH / 2, 0]} castShadow>
-        <cylinderGeometry args={[0.03, 0.03, seatH, 12]} />
+        <cylinderGeometry args={[0.03, 0.03, seatH, 10]} />
         <meshStandardMaterial color="#444" />
       </mesh>
       <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.25, 0.25, 0.04, 16]} />
+        <cylinderGeometry args={[0.25, 0.25, 0.04, 10]} />
         <meshStandardMaterial color="#444" />
       </mesh>
     </group>
@@ -314,12 +314,12 @@ function Stool({ position, color }: { position: [number, number, number]; color:
     <group position={position}>
       {/* 座面（丸いクッション） */}
       <mesh position={[0, seatH, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.2, 0.2, 0.06, 24]} />
+        <cylinderGeometry args={[0.2, 0.2, 0.06, 10]} />
         <meshStandardMaterial color={color} />
       </mesh>
       {/* 支柱 */}
       <mesh position={[0, 0.25, 0]} castShadow>
-        <cylinderGeometry args={[0.03, 0.03, 0.4, 12]} />
+        <cylinderGeometry args={[0.03, 0.03, 0.4, 10]} />
         <meshStandardMaterial color="#444" />
       </mesh>
       {/* 5本脚とキャスター */}
