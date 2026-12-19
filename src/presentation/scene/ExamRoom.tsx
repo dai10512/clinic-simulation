@@ -268,14 +268,41 @@ function Chair({
 function ExamBed() {
   return (
     <group position={[2.58, 0, -1.35]}>
-      <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.8, 0.15, 1.9]} />
+      {/* 天板のクッション */}
+      <mesh position={[0, 0.58, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.72, 0.1, 1.86]} />
         <meshStandardMaterial color="#6fa3a0" />
       </mesh>
-      <mesh position={[0, 0.24, 0]} castShadow>
-        <boxGeometry args={[0.7, 0.48, 1.7]} />
-        <meshStandardMaterial color="#b8b8b8" />
+      {/* 上に敷く使い捨ての紙（中央の帯） */}
+      <mesh position={[0, 0.632, 0.05]} receiveShadow>
+        <boxGeometry args={[0.5, 0.004, 1.6]} />
+        <meshStandardMaterial color="#f4f4ef" />
       </mesh>
+      {/* 枕（北の端） */}
+      <mesh position={[0, 0.67, -0.74]} castShadow>
+        <boxGeometry args={[0.5, 0.08, 0.3]} />
+        <meshStandardMaterial color="#e9eef0" />
+      </mesh>
+      {/* 枠（金属）と4本脚。箱に見えないよう、下を空ける */}
+      <mesh position={[0, 0.5, 0]} castShadow>
+        <boxGeometry args={[0.76, 0.06, 1.9]} />
+        <meshStandardMaterial color="#c9cdd0" metalness={0.3} roughness={0.5} />
+      </mesh>
+      {[-1, 1].flatMap((sx) =>
+        [-1, 1].map((sz) => (
+          <mesh key={`${sx},${sz}`} position={[sx * 0.33, 0.24, sz * 0.88]} castShadow>
+            <boxGeometry args={[0.05, 0.48, 0.05]} />
+            <meshStandardMaterial color="#9ea4a8" metalness={0.3} roughness={0.5} />
+          </mesh>
+        )),
+      )}
+      {/* 脚をつなぐ下の棒 */}
+      {[-1, 1].map((sx) => (
+        <mesh key={sx} position={[sx * 0.33, 0.12, 0]}>
+          <boxGeometry args={[0.03, 0.03, 1.76]} />
+          <meshStandardMaterial color="#9ea4a8" metalness={0.3} roughness={0.5} />
+        </mesh>
+      ))}
     </group>
   )
 }
