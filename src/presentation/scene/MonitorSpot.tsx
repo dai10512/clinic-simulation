@@ -1,7 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { Html } from '@react-three/drei'
 import { useGame } from '../../application/gameStore'
 import { useDoctor, usePc } from './doctorState'
-import { MONITORS_BOX } from './pcLayout'
+import { ChartPanel } from '../ui/ChartPanel'
+import { EMR_MONITORS, MONITORS_BOX, SCREEN_PX } from './pcLayout'
 import { Hotspot } from './parts/Hotspot'
 
 /**
@@ -11,6 +13,7 @@ import { Hotspot } from './parts/Hotspot'
 export function MonitorSpot() {
   const open = usePc((s) => s.open)
   const inRoom = useGame((s) => s.phase) === 'room'
+  const patient = useGame((s) => s.caseData?.patient)
 
   // 診察室の画面を出たら、パソコンは必ず閉じる（閉じるボタンの出ない画面に取り残さない）
   useEffect(() => {
@@ -26,6 +29,21 @@ export function MonitorSpot() {
   const box = MONITORS_BOX
   return (
     <>
+      {open && inRoom && (
+        <>
+          <ScreenHtml monitor={EMR_MONITORS.main} className="pc-onscreen">
+            <ChartPanel />
+          </ScreenHtml>
+          {patient && (
+            <ScreenHtml monitor={EMR_MONITORS.sub} className="pc-sub">
+              <h3>患者情報</h3>
+              <div>年齢：{patient.age}歳</div>
+              <div>性別：{patient.sex}</div>
+              <div>主訴：「{patient.chiefComplaint}」</div>
+            </ScreenHtml>
+          )}
+        </>
+      )}
       {!open && inRoom && (
         <Hotspot
           position={[box.x, box.y - box.h / 2 - 0.02, box.z + 0.01]}
@@ -34,5 +52,28 @@ export function MonitorSpot() {
         />
       )}
     </>
+  )
+}
+
+type Monitor = (typeof EMR_MONITORS)['main']
+
+/**
+ * モニターの画面に HTML を貼る。画面の大きさ（px）を SCREEN_PX に決め、モニターの幅に合わせて縮める。
+ * drei の Html（transform）は 1px が世界の 1/40 の大きさになる（scale = 1 のとき）。
+ */
+function ScreenHtml({ monitor: m, className, children }: { monitor: Monitor; className: string; children: ReactNode }) {
+  const scale = ((m.w - 0.03) * 40) / SCREEN_PX.w
+  return (
+    <Html
+      transform
+      occlude="blending"
+      scale={scale}
+      position={[m.x + Math.sin(m.yaw) * 0.02, m.y, m.z + Math.cos(m.yaw) * 0.02]}
+      rotation={[0, m.yaw, 0]}
+    >
+      <div className={className} style={{ width: SCREEN_PX.w, height: SCREEN_PX.h }}>
+        {children}
+      </div>
+    </Html>
   )
 }

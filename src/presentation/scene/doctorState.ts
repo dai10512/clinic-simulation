@@ -6,7 +6,8 @@ import { create } from 'zustand'
  * 再描画させないように、ただのオブジェクトで持つ。
  */
 export const useDoctor = create<{ seated: boolean; sit: () => void; stand: () => void }>((set) => ({
-  seated: false,
+  // 始めは椅子に座っている
+  seated: true,
   // 座ったら椅子へ移り、患者のほうを向く
   sit: () => {
     Object.assign(doctorBody, DOCTOR_SEAT)
@@ -36,8 +37,8 @@ export const useDoor = create<{ open: boolean; toggle: () => void }>((set) => ({
 /** 医師の椅子：位置と、座ったときに向く角度（患者のほう） */
 export const DOCTOR_SEAT = { x: -0.6, z: -0.3, facing: Math.PI / 4 }
 
-/** 医師の体の位置（床の上の x・z）と、体の向き（ローカルの +z が正面になる回転）。始めは診察室の手前側に立ち、ドアのほうを向く */
-export const doctorBody = { x: -0.2, z: 1.5, facing: -1.0 }
+/** 医師の体の位置（床の上の x・z）と、体の向き（ローカルの +z が正面になる回転）。始めは椅子に座って、患者のほうを向く */
+export const doctorBody = { ...DOCTOR_SEAT }
 
 export const EYE_STANDING = 1.6
 export const EYE_SEATED = 1.2

@@ -387,37 +387,49 @@ kbd {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-/* ---- パソコンの画面（モニターにズームしたときのカルテ） ---- */
-.pc-screen {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  pointer-events: auto;
-}
-
-.pc-bezel {
-  pointer-events: auto;
-  width: min(640px, 78vw);
-  max-height: 62vh;
-  padding: 14px;
-  border-radius: 14px;
-  background: #15181b;
-  box-shadow: 0 0 0 2px #2c3136, 0 10px 40px rgba(0, 0, 0, 0.5);
-}
-
-.pc-content {
-  max-height: calc(62vh - 28px);
-  overflow-y: auto;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: #16343f;
-}
-
+/* ---- パソコン（モニターにズームしたとき） ---- */
+/* 閉じるボタンは、いつでも押せるよう画面の右上に固定する */
 .pc-close {
-  pointer-events: auto;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 50;
   font-size: 13px;
+}
+
+/* モニターの画面に貼るカルテ（3Dの中の HTML）。画面らしく、暗い青の地に明るい文字 */
+.pc-onscreen {
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 14px 18px;
+  background: #16343f;
+  color: #eaf4f6;
+  font-size: 14px;
+  line-height: 1.5;
+  user-select: none;
+}
+
+.pc-onscreen h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.pc-onscreen .muted {
+  color: #a9c1c8;
+}
+
+/* サブモニターの患者情報 */
+.pc-sub {
+  box-sizing: border-box;
+  padding: 14px 18px;
+  background: #1c3a55;
+  color: #eaf4f6;
+  font-size: 14px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+
+.pc-sub h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
 }

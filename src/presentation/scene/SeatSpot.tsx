@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useGame } from '../../application/gameStore'
 import { DOCTOR_SEAT, useDoctor, usePc } from './doctorState'
 import { MonitorSpot } from './MonitorSpot'
 import { Hotspot } from './parts/Hotspot'
@@ -10,6 +11,12 @@ import { Hotspot } from './parts/Hotspot'
 export function SeatSpot() {
   const seated = useDoctor((s) => s.seated)
   const sit = useDoctor((s) => s.sit)
+
+  // タイトルに戻ったら、また椅子に座った状態から始める
+  const phase = useGame((s) => s.phase)
+  useEffect(() => {
+    if (phase === 'title') useDoctor.getState().sit()
+  }, [phase])
 
   // E（またはスペース）で立ち上がる。一人称でも全体を見ているときでも、常に効くようここで受ける。
   // 日本語入力がオンでも効くよう、文字ではなくキーの位置（code）で見る
@@ -34,8 +41,18 @@ export function SeatSpot() {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
       useDoctor.getState().stand()
     }
+    // 右クリックでもパソコンを閉じる
+    const onContext = (ev: MouseEvent) => {
+      if (!usePc.getState().open) return
+      ev.preventDefault()
+      usePc.getState().setOpen(false)
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('contextmenu', onContext)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('contextmenu', onContext)
+    }
   }, [])
   return (
     <>
