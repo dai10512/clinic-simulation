@@ -1,3 +1,4 @@
+import { softBox } from './softBox'
 import { useMemo } from 'react'
 import { SplineCurve, Vector2 } from 'three'
 
@@ -39,9 +40,23 @@ export function Torso({
     return new SplineCurve(k).getPoints(24)
   }, [h, waist, w])
   return (
-    <mesh position={position} scale={[w, 1, d]} castShadow>
-      <latheGeometry args={[points, 32]} />
-      <meshStandardMaterial color={color} roughness={roughness} />
-    </mesh>
+    <group position={position}>
+      <mesh scale={[w, 1, d]} castShadow>
+        <latheGeometry args={[points, 32]} />
+        <meshStandardMaterial color={color} roughness={roughness} />
+      </mesh>
+      <mesh position={[0, h * 0.512, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.86, 1]}>
+        <torusGeometry args={[0.067, 0.011, 10, 32]} />
+        <meshStandardMaterial color={color} roughness={roughness} />
+      </mesh>
+      <group position={[-w * 0.21, h * 0.12, d * 0.425]} rotation={[0, -0.29, 0]}>
+        <mesh geometry={softBox([0.086, 0.094, 0.013])} castShadow>
+          <meshStandardMaterial color={color} roughness={roughness} />
+        </mesh>
+        <mesh position={[0, 0.042, 0.006]} geometry={softBox([0.088, 0.012, 0.009])}>
+          <meshStandardMaterial color={color} roughness={roughness} />
+        </mesh>
+      </group>
+    </group>
   )
 }

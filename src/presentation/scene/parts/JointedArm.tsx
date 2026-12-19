@@ -1,3 +1,4 @@
+import { Limb } from './Limb'
 import type { RefObject } from 'react'
 import type { Group } from 'three'
 
@@ -40,30 +41,17 @@ export function JointedArm({
   handRef?: Ref
 }) {
   const foreColor = longSleeve ? sleeve : skin
-  const rf = r * 0.88
+  const elbow = r * 0.91
   return (
     <group ref={shoulderRef} position={position} rotation={rotation}>
-      {/* 肩（三角筋） */}
-      <mesh position={[0, -r * 0.9, 0]} scale={[1, 1.7, 1.05]} castShadow>
-        <sphereGeometry args={[r * 1.08, 24, 16]} />
-        <meshStandardMaterial color={sleeve} roughness={0.85} />
-      </mesh>
-      {/* 上腕 */}
-      <mesh position={[0, -upperLen / 2, 0]} castShadow>
-        <capsuleGeometry args={[r, upperLen - 2 * r, 6, 16]} />
-        <meshStandardMaterial color={sleeve} roughness={0.85} />
-      </mesh>
+      <Limb length={longSleeve ? upperLen : upperLen * 0.58} top={r * 1.08} bottom={longSleeve ? elbow : r} color={sleeve} />
+      {!longSleeve && (
+        <group position={[0, -upperLen * 0.56, 0]}>
+          <Limb length={upperLen * 0.44} top={elbow} bottom={elbow} color={skin} />
+        </group>
+      )}
       <group ref={elbowRef} position={[0, -upperLen, 0]} rotation={elbowRotation}>
-        {/* ひじ */}
-        <mesh castShadow>
-          <sphereGeometry args={[r * 0.98, 24, 16]} />
-          <meshStandardMaterial color={foreColor} roughness={0.85} />
-        </mesh>
-        {/* 前腕（上腕より少し細い） */}
-        <mesh position={[0, -foreLen / 2, 0]} castShadow>
-          <capsuleGeometry args={[rf, foreLen - 2 * rf, 6, 16]} />
-          <meshStandardMaterial color={foreColor} roughness={0.85} />
-        </mesh>
+        <Limb length={foreLen - r * 0.25} top={elbow} bottom={r * 0.66} color={foreColor} />
         {/* 手首を支点に手を動かせる */}
         <group ref={handRef} position={[0, -foreLen, 0]}>
           {/* 手のひら（平たい丸み） */}
@@ -72,7 +60,7 @@ export function JointedArm({
             <meshStandardMaterial color={skin} roughness={0.8} />
           </mesh>
           {/* 親指 */}
-          <mesh position={[-side * r * 0.95, -r * 0.7, r * 0.2]} castShadow>
+          <mesh position={[-side * r * 0.75, -r * 0.76, r * 0.3]} scale={[1, 1.65, 1]} rotation={[0, 0, -side * 0.52]} castShadow>
             <sphereGeometry args={[r * 0.38, 16, 12]} />
             <meshStandardMaterial color={skin} roughness={0.8} />
           </mesh>

@@ -1,3 +1,4 @@
+import { Limb, Shoe } from './parts/Limb'
 import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
@@ -421,35 +422,10 @@ function Leg({ x, look, hipRef, kneeRef }: { x: number; look: Look; hipRef: Ref;
   // 股関節 → もも → ひざ（ふくらみ）→ すね → 足首 → くつ。ひざの group が kneeRef（膝蓋腱反射・座ったときの曲げ）
   return (
     <group ref={hipRef} position={[x, 0.85, 0]}>
-      <mesh castShadow>
-        <sphereGeometry args={[0.082, 24, 16]} />
-        <meshStandardMaterial color={look.pants} roughness={0.85} />
-      </mesh>
-      {/* もも */}
-      <mesh position={[0, -0.21, 0]} castShadow>
-        <capsuleGeometry args={[0.076, 0.28, 6, 16]} />
-        <meshStandardMaterial color={look.pants} roughness={0.85} />
-      </mesh>
+      <Limb length={0.42} top={0.082} bottom={0.066} color={look.pants} />
       <group ref={kneeRef} position={[0, -0.42, 0]}>
-        {/* ひざ */}
-        <mesh castShadow>
-          <sphereGeometry args={[0.07, 24, 16]} />
-          <meshStandardMaterial color={look.pants} roughness={0.85} />
-        </mesh>
-        {/* すね（少し細い） */}
-        <mesh position={[0, -0.19, 0]} castShadow>
-          <capsuleGeometry args={[0.06, 0.26, 6, 16]} />
-          <meshStandardMaterial color={look.pants} roughness={0.85} />
-        </mesh>
-        {/* 足首とくつ（丸いつま先） */}
-        <mesh position={[0, -0.37, 0]}>
-          <sphereGeometry args={[0.052, 16, 12]} />
-          <meshStandardMaterial color={look.pants} roughness={0.85} />
-        </mesh>
-        <mesh position={[0, -0.4, 0.05]} scale={[0.1, 0.07, 0.25]} castShadow>
-          <sphereGeometry args={[0.5, 24, 16]} />
-          <meshStandardMaterial color="#5a4332" roughness={0.8} />
-        </mesh>
+        <Limb length={0.37} top={0.066} bottom={0.047} color={look.pants} />
+        <Shoe position={[0, -0.4, 0.05]} size={[0.1, 0.07, 0.25]} color="#5a4332" />
       </group>
     </group>
   )

@@ -1,3 +1,4 @@
+import { Limb, Shoe } from './parts/Limb'
 import { Suspense, useRef } from 'react'
 import { useFrame, type ThreeElements } from '@react-three/fiber'
 import type { Group } from 'three'
@@ -40,39 +41,18 @@ function NurseBody(props: ThreeElements['group']) {
       {/* 脚：股関節 → もも → ひざ → すね → 足首 → くつ */}
       {[-0.09, 0.09].map((x) => (
         <group key={x} position={[x, 0.84, 0]}>
-          <mesh castShadow>
-            <sphereGeometry args={[0.075, 24, 16]} />
-            <meshStandardMaterial color={UNIFORM} roughness={0.85} />
-          </mesh>
-          <mesh position={[0, -0.2, 0]} castShadow>
-            <capsuleGeometry args={[0.07, 0.26, 6, 16]} />
-            <meshStandardMaterial color={UNIFORM} roughness={0.85} />
-          </mesh>
+          <Limb length={0.4} top={0.075} bottom={0.066} color={UNIFORM} />
           <group position={[0, -0.4, 0]}>
-            <mesh castShadow>
-              <sphereGeometry args={[0.064, 24, 16]} />
-              <meshStandardMaterial color={UNIFORM} roughness={0.85} />
-            </mesh>
-            <mesh position={[0, -0.19, 0]} castShadow>
-              <capsuleGeometry args={[0.055, 0.26, 6, 16]} />
-              <meshStandardMaterial color={UNIFORM} roughness={0.85} />
-            </mesh>
-            <mesh position={[0, -0.37, 0]}>
-              <sphereGeometry args={[0.048, 16, 12]} />
-              <meshStandardMaterial color={UNIFORM} roughness={0.85} />
-            </mesh>
-            <mesh position={[0, -0.4, 0.04]} scale={[0.1, 0.07, 0.24]} castShadow>
-              <sphereGeometry args={[0.5, 24, 16]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.8} />
-            </mesh>
+            <Limb length={0.37} top={0.066} bottom={0.047} color={UNIFORM} />
+            <Shoe position={[0, -0.4, 0.04]} size={[0.1, 0.07, 0.24]} color="#ffffff" />
           </group>
         </group>
       ))}
       <group ref={upper}>
         {/* 胴（白衣のチュニック） */}
         <Torso h={0.64} w={0.38} d={0.22} color={UNIFORM} position={[0, 1.1, 0]} />
-        {/* えり元は飾りなし（丸首の無地。首は胴の上の面から生える） */}
-        <mesh position={[0.1, 1.24, 0.1115]}>
+        {/* 胸元の名札 */}
+        <mesh position={[0.09, 1.24, 0.096]} rotation={[0, 0.32, 0]}>
           <boxGeometry args={[0.08, 0.04, 0.005]} />
           <meshStandardMaterial color="#ffffff" />
         </mesh>

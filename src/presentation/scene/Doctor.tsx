@@ -1,3 +1,5 @@
+import { softBox } from './parts/softBox'
+import { Limb, Shoe } from './parts/Limb'
 import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
@@ -86,22 +88,10 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
       )}
       {/* くつ */}
       {[-0.1, 0.1].map((x) => (
-        <mesh key={x} position={[x, 0.04, 0.04]} castShadow>
-          <boxGeometry args={[0.12, 0.08, 0.26]} />
-          <meshStandardMaterial color="#222" />
-        </mesh>
-      ))}
-      {[-0.1, 0.1].map((x) => (
-        <mesh key={`k${x}`} position={[x, 0.4, 0.005]} castShadow>
-          <sphereGeometry args={[0.068, 24, 16]} />
-          <meshStandardMaterial color={PANTS} roughness={0.85} />
-        </mesh>
-      ))}
-      {[-0.1, 0.1].map((x) => (
-        <mesh key={x} position={[x, 0.38, 0]} castShadow>
-          <capsuleGeometry args={[0.07, 0.6, 6, 16]} />
-          <meshStandardMaterial color={PANTS} roughness={0.85} />
-        </mesh>
+        <group key={x} position={[x, 0.74, 0]}>
+          <Limb length={0.67} top={0.074} bottom={0.052} color={PANTS} />
+          <Shoe position={[0, -0.7, 0.04]} size={[0.12, 0.08, 0.26]} color="#222" />
+        </group>
       ))}
       {!lowerOnly && (
         <>
@@ -147,8 +137,7 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
       {/* 胴（白衣） */}
       <Torso h={0.56} w={0.38} d={0.23} color={coat} position={[0, seat + 0.27, -0.05]} />
       {/* 白衣のすそ（ももの上にかかる） */}
-      <mesh position={[0, seat + 0.03, 0.08]} castShadow>
-        <boxGeometry args={[0.4, 0.06, 0.3]} />
+      <mesh position={[0, seat + 0.03, 0.08]} castShadow geometry={softBox([0.4, 0.06, 0.3])}>
         <meshStandardMaterial color={coat} />
       </mesh>
       {/* 聴診器（首にかける。一人称では目の真下に来て視界をふさぐので出さない） */}
@@ -161,26 +150,13 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
       {/* もも・ひざ・すね・くつ（ももは水平、すねは垂直） */}
       {[-0.1, 0.1].map((x) => (
         <group key={x}>
-          <mesh position={[x, seat, 0.02]} castShadow>
-            <sphereGeometry args={[0.08, 24, 16]} />
-            <meshStandardMaterial color={pants} roughness={0.85} />
-          </mesh>
-          <mesh position={[x, seat, 0.21]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <capsuleGeometry args={[0.072, 0.26, 6, 16]} />
-            <meshStandardMaterial color={pants} roughness={0.85} />
-          </mesh>
-          <mesh position={[x, seat, 0.42]} castShadow>
-            <sphereGeometry args={[0.068, 24, 16]} />
-            <meshStandardMaterial color={pants} roughness={0.85} />
-          </mesh>
-          <mesh position={[x, seat / 2 - 0.02, 0.42]} castShadow>
-            <capsuleGeometry args={[0.058, seat - 0.2, 6, 16]} />
-            <meshStandardMaterial color={pants} roughness={0.85} />
-          </mesh>
-          <mesh position={[x, 0.04, 0.47]} scale={[0.11, 0.08, 0.26]} castShadow>
-            <sphereGeometry args={[0.5, 24, 16]} />
-            <meshStandardMaterial color="#222" roughness={0.8} />
-          </mesh>
+          <group position={[x, seat, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+            <Limb length={0.4} top={0.08} bottom={0.068} color={pants} />
+          </group>
+          <group position={[x, seat, 0.42]}>
+            <Limb length={seat - 0.075} top={0.068} bottom={0.049} color={pants} />
+          </group>
+          <Shoe position={[x, 0.04, 0.47]} size={[0.11, 0.08, 0.26]} color="#222" />
         </group>
       ))}
       {/* 腕：前腕を もも の上に乗せ、手を膝のあたりに置く（一人称で下を見ると見える） */}

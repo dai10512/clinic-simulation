@@ -1,5 +1,6 @@
+import { softBox } from './parts/softBox'
 import { RoundedBox } from '@react-three/drei'
-import { BoxGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three'
+import { MeshBasicMaterial, MeshStandardMaterial } from 'three'
 import { DESK, EMR_MONITORS } from './layout'
 import { DOCTOR_SEAT } from './doctorState'
 import { PATIENT_SEAT } from './patientFlow'
@@ -83,20 +84,17 @@ function Window() {
         [0, WINDOW.top, WINDOW.width + 0.08, 0.06],
         [0, WINDOW.bottom, WINDOW.width + 0.08, 0.06],
       ].map(([dz, yy, w, t], i) => (
-        <mesh key={`h${i}`} position={[x - 0.03, yy, z + dz]}>
-          <boxGeometry args={[0.08, t, w]} />
+        <mesh key={`h${i}`} position={[x - 0.03, yy, z + dz]} geometry={softBox([0.08, t, w])}>
           <meshStandardMaterial color={frame} />
         </mesh>
       ))}
       {[-WINDOW.width / 2, 0, WINDOW.width / 2].map((dz, i) => (
-        <mesh key={`v${i}`} position={[x - 0.03, y, z + dz]}>
-          <boxGeometry args={[0.08, h, 0.05]} />
+        <mesh key={`v${i}`} position={[x - 0.03, y, z + dz]} geometry={softBox([0.08, h, 0.05])}>
           <meshStandardMaterial color={frame} />
         </mesh>
       ))}
       {/* 窓台 */}
-      <mesh position={[x - 0.1, WINDOW.bottom - 0.03, z]} receiveShadow>
-        <boxGeometry args={[0.2, 0.04, WINDOW.width + 0.2]} />
+      <mesh position={[x - 0.1, WINDOW.bottom - 0.03, z]} receiveShadow geometry={softBox([0.2, 0.04, WINDOW.width + 0.2])}>
         <meshStandardMaterial color={frame} />
       </mesh>
       {/* 外の景色：空と海 */}
@@ -154,10 +152,9 @@ const SCREEN_MAT = new MeshStandardMaterial({ color: '#0b1e3d', emissive: '#1d4f
 const SCREEN_PANE = new MeshBasicMaterial({ color: '#7fb0e8' })
 const BLACK_MAT = new MeshStandardMaterial({ color: '#222222' })
 const DARK_MAT = new MeshStandardMaterial({ color: '#2a2a2a' })
-const FRAME_BOX = new BoxGeometry(1, 1, 1)
 
 function B({ p, s, m, r }: { p: [number, number, number]; s: [number, number, number]; m: MeshStandardMaterial; r?: [number, number, number] }) {
-  return <mesh position={p} scale={s} rotation={r} geometry={FRAME_BOX} material={m} />
+  return <mesh position={p} rotation={r} geometry={softBox(s)} material={m} />
 }
 
 /** 電子カルテのモニター（院内の閉じた回線の端末用）。画面は +z 向き。幅 w・高さ h は layout.ts の EMR_MONITORS と同じ */
@@ -201,8 +198,7 @@ function Desk() {
   return (
     <group>
       <group position={[DESK.x, 0, DESK.z]} rotation={[0, DESK.yaw, 0]}>
-        <mesh position={[0, legH + 0.025, 0]} receiveShadow>
-          <boxGeometry args={[2.0, 0.05, 0.8]} />
+        <mesh position={[0, legH + 0.025, 0]} receiveShadow geometry={softBox([2.0, 0.05, 0.8])}>
           <meshStandardMaterial color="#e48a33" />
         </mesh>
         {legs.map(([x, z]) => (
@@ -243,13 +239,11 @@ function Chair({
   const seatH = 0.45
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, seatH, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.45, 0.06, 0.45]} />
+      <mesh position={[0, seatH, 0]} castShadow receiveShadow geometry={softBox([0.45, 0.06, 0.45])}>
         <meshStandardMaterial color={color} />
       </mesh>
       {/* 背もたれ（-z 側） */}
-      <mesh position={[0, seatH + 0.25, -0.2]} castShadow>
-        <boxGeometry args={[0.45, 0.45, 0.05]} />
+      <mesh position={[0, seatH + 0.25, -0.2]} castShadow geometry={softBox([0.45, 0.45, 0.05])}>
         <meshStandardMaterial color={color} />
       </mesh>
       {/* 支柱と脚 */}
@@ -274,8 +268,7 @@ function ExamBed() {
         <meshStandardMaterial color="#35caba" />
       </RoundedBox>
       {/* 上に敷く使い捨ての紙（中央の帯） */}
-      <mesh position={[0, 0.632, 0.05]} receiveShadow>
-        <boxGeometry args={[0.5, 0.004, 1.6]} />
+      <mesh position={[0, 0.632, 0.05]} receiveShadow geometry={softBox([0.5, 0.004, 1.6])}>
         <meshStandardMaterial color="#fff9ed" />
       </mesh>
       {/* 枕（北の端） */}
@@ -283,22 +276,19 @@ function ExamBed() {
         <meshStandardMaterial color="#c2f4ff" />
       </RoundedBox>
       {/* 枠（金属）と4本脚。箱に見えないよう、下を空ける */}
-      <mesh position={[0, 0.5, 0]} castShadow>
-        <boxGeometry args={[0.76, 0.06, 1.9]} />
+      <mesh position={[0, 0.5, 0]} castShadow geometry={softBox([0.76, 0.06, 1.9])}>
         <meshStandardMaterial color="#bfe3f4" metalness={0.05} roughness={0.5} />
       </mesh>
       {[-1, 1].flatMap((sx) =>
         [-1, 1].map((sz) => (
-          <mesh key={`${sx},${sz}`} position={[sx * 0.33, 0.24, sz * 0.88]} castShadow>
-            <boxGeometry args={[0.075, 0.48, 0.075]} />
+          <mesh key={`${sx},${sz}`} position={[sx * 0.33, 0.24, sz * 0.88]} castShadow geometry={softBox([0.075, 0.48, 0.075])}>
             <meshStandardMaterial color="#479ccb" metalness={0.05} roughness={0.5} />
           </mesh>
         )),
       )}
       {/* 脚をつなぐ下の棒 */}
       {[-1, 1].map((sx) => (
-        <mesh key={sx} position={[sx * 0.33, 0.12, 0]}>
-          <boxGeometry args={[0.03, 0.03, 1.76]} />
+        <mesh key={sx} position={[sx * 0.33, 0.12, 0]} geometry={softBox([0.03, 0.03, 1.76])}>
           <meshStandardMaterial color="#479ccb" metalness={0.05} roughness={0.5} />
         </mesh>
       ))}
@@ -326,8 +316,7 @@ function Stool({ position, color }: { position: [number, number, number]; color:
         const a = (i * 2 * Math.PI) / 5
         return (
           <group key={i} rotation={[0, a, 0]}>
-            <mesh position={[0.1, 0.06, 0]} rotation={[0, 0, -0.18]}>
-              <boxGeometry args={[0.22, 0.025, 0.04]} />
+            <mesh position={[0.1, 0.06, 0]} rotation={[0, 0, -0.18]} geometry={softBox([0.22, 0.025, 0.04])}>
               <meshStandardMaterial color="#444" />
             </mesh>
             <mesh position={[0.2, 0.025, 0]}>

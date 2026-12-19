@@ -1,21 +1,16 @@
+import { Foliage } from './parts/Foliage'
+import { softBox } from './parts/softBox'
 /**
  * 診察室の細かい備品（見た目だけ）。医学的な意味は持たせず、部屋らしさのために置く。
  * 位置を変えたら DoctorView の OBSTACLES も合わせる。
  */
-import { BoxGeometry, MeshStandardMaterial } from 'three'
+import { MeshStandardMaterial } from 'three'
 import { DESK } from './layout'
 
 const DESK_TOP = 0.75
 
 /** 同じ大きさの箱・同じ色の材質は使い回す（Box が何十個もあるので、GPU に送る数を減らす） */
-const boxGeometries = new Map<string, BoxGeometry>()
 const boxMaterials = new Map<string, MeshStandardMaterial>()
-function boxGeometry(s: [number, number, number]) {
-  const key = s.join(',')
-  let g = boxGeometries.get(key)
-  if (!g) boxGeometries.set(key, (g = new BoxGeometry(...s)))
-  return g
-}
 function boxMaterial(c: string) {
   let m = boxMaterials.get(c)
   if (!m) boxMaterials.set(c, (m = new MeshStandardMaterial({ color: c })))
@@ -29,7 +24,7 @@ function Box({ p, s, c, flat = false }: { p: [number, number, number]; s: [numbe
   return (
     <mesh
       position={p}
-      geometry={boxGeometry(s)}
+      geometry={softBox(s)}
       material={boxMaterial(c)}
       castShadow={!flat && Math.max(...s) >= SHADOW_MIN_SIZE}
       receiveShadow
@@ -89,7 +84,13 @@ function DeskItems() {
 function Sink() {
   return (
     <group position={[1.6, 0, -2.25]}>
-      <Box p={[0, 0.42, 0]} s={[0.7, 0.84, 0.45]} c="#fff9ed" />
+      <Box p={[0, 0.42, -0.02]} s={[0.7, 0.84, 0.41]} c="#fff9ed" />
+      {[-1, 1].map(side => (
+        <group key={side}>
+          <Box p={[side * 0.172, 0.43, 0.193]} s={[0.337, 0.75, 0.024]} c="#fff9ed" />
+          <Box p={[side * 0.048, 0.65, 0.213]} s={[0.018, 0.14, 0.024]} c="#99cde1" />
+        </group>
+      ))}
       <Box p={[0, 0.85, 0.02]} s={[0.5, 0.04, 0.32]} c="#cfd8dc" />
       {/* 蛇口 */}
       <Box p={[0, 0.98, -0.15]} s={[0.03, 0.22, 0.03]} c="#99cde1" />
@@ -195,32 +196,37 @@ function Smalls() {
           <cylinderGeometry args={[0.18, 0.14, 0.34, 20]} />
           <meshStandardMaterial color="#e48a33" />
         </mesh>
-        {/* 土と、鉢から伸びる茂み（葉のかたまりを重ねて、鉢から浮かないようにする） */}
-        <mesh position={[0, 0.33, 0]}>
-          <cylinderGeometry args={[0.165, 0.165, 0.01, 20]} />
-          <meshStandardMaterial color="#4a3a2a" />
-        </mesh>
-        {(
-          [
-            [0, 0.62, 0, 0.32],
-            [0.14, 0.5, 0.06, 0.2],
-            [-0.13, 0.52, -0.04, 0.2],
-            [0.03, 0.86, -0.05, 0.25],
-          ] as const
-        ).map(([x, y, z, r]) => (
-          <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
-            <sphereGeometry args={[r, 24, 16]} />
-            <meshStandardMaterial color={y > 0.8 ? '#77da80' : '#48bd80'} roughness={0.9} />
-          </mesh>
-        ))}
+        <Foliage radius={0.18} green="#48bd80" />
       </group>
       {/* 備品ワゴン（奥の壁、流しの隣） */}
       <group position={[0.6, 0, -2.28]}>
         {[0.25, 0.6, 0.9].map((y) => (
-          <Box key={y} p={[0, y, 0]} s={[0.5, 0.03, 0.4]} c="#e0e4e8" />
+          <group key={y} position={[0, y, 0]}>
+            <Box p={[0, 0, 0]} s={[0.5, 0.03, 0.4]} c="#e0e4e8" />
+            {[-1, 1].map(side => (
+              <group key={side}>
+                <Box p={[0, 0.024, side * 0.19]} s={[0.48, 0.032, 0.015]} c="#e0e4e8" />
+                <Box p={[side * 0.24, 0.024, 0]} s={[0.015, 0.032, 0.38]} c="#e0e4e8" />
+              </group>
+            ))}
+          </group>
         ))}
         {[-0.23, 0.23].flatMap((x) =>
-          [-0.18, 0.18].map((z) => <Box key={`${x}-${z}`} p={[x, 0.47, z]} s={[0.025, 0.9, 0.025]} c="#9aa" />),
+          [-0.18, 0.18].map((z) => (
+            <group key={`${x}-${z}`} position={[x, 0, z]}>
+              <mesh position={[0, 0.49, 0]} material={boxMaterial('#9aa')}>
+                <cylinderGeometry args={[0.015, 0.015, 0.88, 16]} />
+              </mesh>
+              <group position={[0, 0.036, -Math.sign(z) * 0.019]} rotation={[0, 0, Math.PI / 2]}>
+                <mesh material={boxMaterial('#3c4148')}>
+                  <cylinderGeometry args={[0.036, 0.036, 0.025, 20]} />
+                </mesh>
+                <mesh material={boxMaterial('#9aa')}>
+                  <cylinderGeometry args={[0.017, 0.017, 0.032, 16]} />
+                </mesh>
+              </group>
+            </group>
+          )),
         )}
         <Box p={[-0.1, 0.96, 0]} s={[0.18, 0.09, 0.14]} c="#369edb" />
         <Box p={[0.12, 0.65, 0.05]} s={[0.2, 0.07, 0.2]} c="#fff9ed" />

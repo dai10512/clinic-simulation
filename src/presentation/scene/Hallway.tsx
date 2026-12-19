@@ -1,7 +1,9 @@
+import { Foliage } from './parts/Foliage'
+import { softBox } from './parts/softBox'
 /** 診察室の外：廊下と受付・待合（間取りは layout.ts の ROOMS・OBSTACLES） */
 import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { BoxGeometry, MeshStandardMaterial, type Group } from 'three'
+import { MeshStandardMaterial, type Group } from 'three'
 import { DOOR, WALL_H, Wall, type Opening } from './ExamRoom'
 import { EXAM_DOOR, ROOMS } from './layout'
 import { Nurse } from './Nurse'
@@ -18,7 +20,6 @@ const { corridor, lobby } = ROOMS
 const WALL_Z = corridor.z0 // 診察室の手前の壁（廊下側から見る）
 
 /** 箱の形と色ごとの材質は、使い回す（描画の負担を減らす） */
-const UNIT_BOX = new BoxGeometry(1, 1, 1)
 const MATS = new Map<string, MeshStandardMaterial>()
 function mat(c: string) {
   let m = MATS.get(c)
@@ -40,7 +41,7 @@ function Box({
   c: string
   r?: [number, number, number]
 }) {
-  return <mesh position={p} rotation={r} scale={s} geometry={UNIT_BOX} material={mat(c)} receiveShadow={!flat} />
+  return <mesh position={p} rotation={r} geometry={softBox(s)} material={mat(c)} receiveShadow={!flat} />
 }
 
 /** 床・天井・天井の照明パネル（矩形 r を覆う） */
@@ -99,6 +100,10 @@ function ExamDoor() {
       <group ref={hinge} position={[HINGE_X, 0, WALL_Z]}>
         <Box flat p={[w / 2, h / 2, -0.02]} s={[w - 0.02, h - 0.01, 0.04]} c="#e48a33" />
         {/* 取っ手（両面） */}
+        <mesh position={[w - 0.08, 1, -0.02]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.032, 0.032, 0.08, 20]} />
+          <meshStandardMaterial color="#c0c0c0" />
+        </mesh>
         <Box p={[w - 0.12, 1.0, 0.03]} s={[0.12, 0.03, 0.04]} c="#c0c0c0" />
         <Box p={[w - 0.12, 1.0, -0.07]} s={[0.12, 0.03, 0.04]} c="#c0c0c0" />
       </group>
@@ -145,19 +150,7 @@ function PlantPrimitive({ position }: { position: [number, number, number] }) {
         <cylinderGeometry args={[0.15, 0.12, 0.34, 20]} />
         <meshStandardMaterial color="#e48a33" />
       </mesh>
-      {(
-        [
-          [0, 0.62, 0, 0.3],
-          [0.14, 0.55, 0.06, 0.18],
-          [-0.12, 0.6, -0.08, 0.2],
-          [0.02, 0.89, 0.04, 0.24],
-        ] as const
-      ).map(([x, y, z, r], i) => (
-        <mesh key={i} position={[x, y, z]}>
-          <sphereGeometry args={[r, 24, 16]} />
-          <meshStandardMaterial color={y > 0.8 ? '#77da80' : PLANT_LEAF} />
-        </mesh>
-      ))}
+      <Foliage radius={0.15} green={PLANT_LEAF} />
     </group>
   )
 }
