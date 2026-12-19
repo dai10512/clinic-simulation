@@ -26,3 +26,6 @@ dist-ssr
 # Playwright の結果
 test-results/
 playwright-report/
+
+# 確認用のスクリーンショット・一時ファイル（コミットしない）
+tmp/
