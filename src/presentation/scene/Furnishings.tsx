@@ -114,8 +114,35 @@ function WallClock() {
         <cylinderGeometry args={[0.16, 0.16, 0.03, 32]} />
         <meshStandardMaterial color="#fafafa" />
       </mesh>
-      <Box p={[0, 0.05, 0.02]} s={[0.012, 0.1, 0.005]} c="#222" />
-      <Box p={[0.04, 0, 0.02]} s={[0.08, 0.012, 0.005]} c="#222" />
+      {/* 縁（時計らしく見えるよう、文字盤より少し大きい輪） */}
+      <mesh position={[0, 0, 0.012]}>
+        <torusGeometry args={[0.162, 0.012, 8, 40]} />
+        <meshStandardMaterial color="#5a5f66" />
+      </mesh>
+      {/* 時の目盛り（12か所。3・6・9・12 は太く） */}
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2
+        const big = i % 3 === 0
+        return (
+          <mesh key={i} position={[Math.sin(a) * 0.13, Math.cos(a) * 0.13, 0.018]} rotation={[0, 0, -a]}>
+            <boxGeometry args={[big ? 0.012 : 0.006, big ? 0.03 : 0.018, 0.004]} />
+            <meshStandardMaterial color="#333" />
+          </mesh>
+        )
+      })}
+      {/* 針（10時10分ごろ）と中心 */}
+      <mesh position={[-0.03, 0.018, 0.022]} rotation={[0, 0, 1.05]}>
+        <boxGeometry args={[0.012, 0.075, 0.004]} />
+        <meshStandardMaterial color="#222" />
+      </mesh>
+      <mesh position={[0.045, 0.026, 0.024]} rotation={[0, 0, -1.05]}>
+        <boxGeometry args={[0.008, 0.105, 0.004]} />
+        <meshStandardMaterial color="#222" />
+      </mesh>
+      <mesh position={[0, 0, 0.026]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.008, 0.008, 0.006, 12]} />
+        <meshStandardMaterial color="#222" />
+      </mesh>
     </group>
   )
 }
@@ -146,10 +173,24 @@ function Smalls() {
           <cylinderGeometry args={[0.18, 0.14, 0.34, 20]} />
           <meshStandardMaterial color="#b5835a" />
         </mesh>
-        <mesh position={[0, 0.75, 0]} castShadow>
-          <sphereGeometry args={[0.32, 16, 12]} />
-          <meshStandardMaterial color="#3f7d4a" />
+        {/* 土と、鉢から伸びる茂み（葉のかたまりを重ねて、鉢から浮かないようにする） */}
+        <mesh position={[0, 0.33, 0]}>
+          <cylinderGeometry args={[0.165, 0.165, 0.01, 20]} />
+          <meshStandardMaterial color="#4a3a2a" />
         </mesh>
+        {(
+          [
+            [0, 0.62, 0, 0.3],
+            [0.14, 0.5, 0.06, 0.2],
+            [-0.13, 0.52, -0.04, 0.2],
+            [0.03, 0.88, -0.05, 0.2],
+          ] as const
+        ).map(([x, y, z, r]) => (
+          <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
+            <sphereGeometry args={[r, 16, 12]} />
+            <meshStandardMaterial color="#3f7d4a" roughness={0.9} />
+          </mesh>
+        ))}
       </group>
       {/* 備品ワゴン（奥の壁、流しの隣） */}
       <group position={[0.6, 0, -2.28]}>
