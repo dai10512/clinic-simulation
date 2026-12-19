@@ -180,7 +180,7 @@ button[aria-pressed='true'] {
 /* ---- 診察室の画面 ---- */
 .bubble-who {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #777;
 }
 
@@ -323,7 +323,7 @@ kbd {
 
 .next-action span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #ffe08a;
 }
 
@@ -853,7 +853,7 @@ button.advance {
   border-radius: 999px;
   background: #4a5568;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -872,7 +872,7 @@ button.advance {
   align-items: center;
   gap: 6px;
   color: #9fd8bf;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ref-placed button {
   padding: 0 6px;
@@ -947,7 +947,7 @@ button.advance {
 }
 .ref-next {
   color: #ffd166;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .ref-card.just-placed,
@@ -1090,7 +1090,7 @@ button.advance {
 .soap-later {
   margin: 0 0 6px;
   color: #8fa5ab;
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.8;
 }
 .soap-later b {
