@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera } from 'three'
 import { DOCTOR_SEAT, EYE_SEATED, EYE_STANDING, doctorBody, useDoctor, useDoor, usePc } from './doctorState'
-import { PC_EYE, PC_YAW } from './pcLayout'
+import { PC_YAW, pcEyeFor } from './pcLayout'
 import { canMoveTo, doorAt } from './layout'
 
 /** 一人称の視野（人の目に近づけて、全体を見るときより広くする） */
@@ -30,7 +30,7 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
  * 立ち上がる（E・スペース）キーは、全体を見ているときも効くよう SeatSpot 側で受ける。
  */
 export function DoctorView() {
-  const { camera, gl } = useThree()
+  const { camera, gl, size } = useThree()
   const seated = useDoctor((s) => s.seated)
   const pc = usePc((s) => s.open)
   const look = useRef({ yaw: doctorBody.facing - Math.PI, pitch: -0.15 })
@@ -193,9 +193,10 @@ export function DoctorView() {
       doctorBody.facing = yaw + Math.PI
     }
     // 立つ・座るで、目の高さと位置をなめらかに変える。歩いているときは体にぴったりついていく
-    const targetY = pc ? PC_EYE.y : seated ? EYE_SEATED : EYE_STANDING
-    const targetX = pc ? PC_EYE.x : doctorBody.x
-    const targetZ = pc ? PC_EYE.z : doctorBody.z
+    const pcEye = pcEyeFor(size.width, size.height)
+    const targetY = pc ? pcEye.y : seated ? EYE_SEATED : EYE_STANDING
+    const targetX = pc ? pcEye.x : doctorBody.x
+    const targetZ = pc ? pcEye.z : doctorBody.z
     eyeY.current += (targetY - eyeY.current) * k
     const eye = eyeXZ.current
     if (tr.left > 0) {

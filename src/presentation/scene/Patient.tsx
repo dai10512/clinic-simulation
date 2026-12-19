@@ -2,9 +2,9 @@ import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { openExamDoor } from './patientDoor'
-import { RoundedBox } from '@react-three/drei'
 import { Hair } from './parts/Hair'
 import { JointedArm } from './parts/JointedArm'
+import { Torso } from './parts/Torso'
 import { Face } from './parts/Face'
 import { Human, type HumanAnim, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
@@ -324,9 +324,7 @@ export function Patient({
         <group ref={upper} position={[0, 0.88, 0]}>
           <group position={[0, -0.88, 0]}>
             {/* 胴体 */}
-            <RoundedBox args={[0.42, 0.55, 0.23]} radius={0.07} smoothness={4} position={[0, 1.2, 0]} castShadow>
-              <meshStandardMaterial color={look.shirt} roughness={0.85} />
-            </RoundedBox>
+            <Torso h={0.58} w={0.42} d={0.24} color={look.shirt} position={[0, 1.2, 0]} />
             {/* 首と頭 */}
             <mesh position={[0, 1.52, 0]} castShadow>
               <cylinderGeometry args={[0.05, 0.05, 0.1, 12]} />
@@ -348,9 +346,10 @@ export function Patient({
           </group>
         </group>
         {/* 腰 */}
-        <RoundedBox args={[0.38, 0.14, 0.21]} radius={0.05} smoothness={4} position={[0, 0.88, 0]} castShadow>
+        <mesh position={[0, 0.9, 0]} scale={[0.4, 0.3, 0.23]} castShadow>
+          <sphereGeometry args={[0.5, 20, 14]} />
           <meshStandardMaterial color={look.pants} roughness={0.85} />
-        </RoundedBox>
+        </mesh>
         <Leg x={-0.1} look={look} hipRef={lHip} kneeRef={lKnee} />
         <Leg x={0.1} look={look} hipRef={rHip} kneeRef={rKnee} />
       </group>
@@ -402,23 +401,38 @@ function Arm({ x, look, shoulderRef, elbowRef, handRef }: { x: number; look: Loo
 }
 
 function Leg({ x, look, hipRef, kneeRef }: { x: number; look: Look; hipRef: Ref; kneeRef: Ref }) {
+  // 股関節 → もも → ひざ（ふくらみ）→ すね → 足首 → くつ。ひざの group が kneeRef（膝蓋腱反射・座ったときの曲げ）
   return (
     <group ref={hipRef} position={[x, 0.85, 0]}>
+      <mesh castShadow>
+        <sphereGeometry args={[0.082, 14, 10]} />
+        <meshStandardMaterial color={look.pants} roughness={0.85} />
+      </mesh>
       {/* もも */}
       <mesh position={[0, -0.21, 0]} castShadow>
-        <capsuleGeometry args={[0.075, 0.28, 6, 12]} />
-        <meshStandardMaterial color={look.pants} />
+        <capsuleGeometry args={[0.076, 0.28, 6, 14]} />
+        <meshStandardMaterial color={look.pants} roughness={0.85} />
       </mesh>
       <group ref={kneeRef} position={[0, -0.42, 0]}>
-        {/* すね */}
-        <mesh position={[0, -0.19, 0]} castShadow>
-          <capsuleGeometry args={[0.065, 0.26, 6, 12]} />
-          <meshStandardMaterial color={look.pants} />
+        {/* ひざ */}
+        <mesh castShadow>
+          <sphereGeometry args={[0.07, 14, 10]} />
+          <meshStandardMaterial color={look.pants} roughness={0.85} />
         </mesh>
-        {/* 足 */}
-        <RoundedBox args={[0.1, 0.07, 0.24]} radius={0.03} smoothness={3} position={[0, -0.4, 0.05]} castShadow>
+        {/* すね（少し細い） */}
+        <mesh position={[0, -0.19, 0]} castShadow>
+          <capsuleGeometry args={[0.06, 0.26, 6, 14]} />
+          <meshStandardMaterial color={look.pants} roughness={0.85} />
+        </mesh>
+        {/* 足首とくつ（丸いつま先） */}
+        <mesh position={[0, -0.37, 0]}>
+          <sphereGeometry args={[0.052, 10, 8]} />
+          <meshStandardMaterial color={look.pants} roughness={0.85} />
+        </mesh>
+        <mesh position={[0, -0.4, 0.05]} scale={[0.1, 0.07, 0.25]} castShadow>
+          <sphereGeometry args={[0.5, 14, 10]} />
           <meshStandardMaterial color="#5a4332" roughness={0.8} />
-        </RoundedBox>
+        </mesh>
       </group>
     </group>
   )

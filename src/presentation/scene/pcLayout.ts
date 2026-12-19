@@ -42,5 +42,27 @@ export const PC_EYE = {
 }
 export const PC_YAW = main.yaw
 
+/** サイドバー（幅 280 + 余白 16）の右端（px）。PC を開いたとき、モニターはこの右側の空きの中央に置く */
+const SIDEBAR_RIGHT = 296
+const TAN_HALF_FOV = Math.tan((35 * Math.PI) / 180)
+
+/**
+ * 画面の大きさ（px）に合わせた、PC を使うときの目の位置。
+ * モニターの幅を、空き領域（サイドバーの右）の 85% か、画面幅の 62% の小さいほうにし、
+ * 目を画面の幅の向きへ横にずらして、モニターを空き領域の中央に置く（向きと視野は変えない。HTML の画面はカメラの投影のずらしに従わないため）。
+ */
+export function pcEyeFor(width: number, height: number) {
+  const sidebar = Math.min(SIDEBAR_RIGHT, width * 0.4)
+  const px = Math.min(0.62 * width, 0.85 * (width - sidebar))
+  const d = (main.w * height) / (2 * TAN_HALF_FOV * px)
+  const shift = ((sidebar / 2) * 2 * d * TAN_HALF_FOV) / height
+  // 画面の幅の向きは (cos yaw, -sin yaw)。目を逆へ動かすと、モニターは右へずれて見える
+  return {
+    x: main.x + Math.sin(main.yaw) * d - Math.cos(main.yaw) * shift,
+    y: main.y,
+    z: main.z + Math.cos(main.yaw) * d + Math.sin(main.yaw) * shift,
+  }
+}
+
 /** 画面に出す HTML の大きさ（px）。モニターの縦横比に合わせる */
 export const SCREEN_PX = { w: 720, h: Math.round((720 * main.h) / main.w) }

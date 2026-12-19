@@ -2,6 +2,7 @@ import { BoxGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three'
 import { DESK, EMR_MONITORS } from './layout'
 import { DOCTOR_SEAT } from './doctorState'
 import { PATIENT_SEAT } from './patientFlow'
+import { SCREEN_PX } from './pcLayout'
 
 /** 診察室：床・4面の壁・天井・窓・ドア・机・椅子（医師用と患者用）。すべて箱と板で組んだ仮の形。 */
 
@@ -164,7 +165,7 @@ function Monitor({ x, z, yaw, w, h, y }: { x: number; z: number; yaw: number; w:
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
       <B p={[0, y, 0]} s={[w + 0.02, h + 0.02, 0.03]} m={BLACK_MAT} />
       <mesh position={[0, y, 0.0165]} material={SCREEN_MAT}>
-        <planeGeometry args={[w - 0.02, h - 0.02]} />
+        <planeGeometry args={[w - 0.02, ((w - 0.02) * SCREEN_PX.h) / SCREEN_PX.w]} />
       </mesh>
       {/* 画面の中の窓（中身は読めない模様だけ） */}
       <mesh position={[-w * 0.18, y + 0.02, 0.018]} material={SCREEN_PANE}>

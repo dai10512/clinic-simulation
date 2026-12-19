@@ -56,11 +56,10 @@ type Monitor = (typeof EMR_MONITORS)['main']
  * drei の Html（transform）は 1px が世界の 1/40 の大きさになる（scale = 1 のとき）。
  */
 function ScreenHtml({ monitor: m, className, children }: { monitor: Monitor; className: string; children: ReactNode }) {
-  const scale = ((m.w - 0.03) * 40) / SCREEN_PX.w
+  const scale = ((m.w - 0.02) * 40) / SCREEN_PX.w
   return (
     <Html
       transform
-      occlude="blending"
       zIndexRange={[10, 0]}
       scale={scale}
       position={[m.x + Math.sin(m.yaw) * 0.02, m.y, m.z + Math.cos(m.yaw) * 0.02]}
