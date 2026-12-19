@@ -11,6 +11,9 @@ export function ControlsHelp({ view }: { view: ViewMode }) {
     : view === 'overview'
       ? [
           ['ドラッグ', '部屋を回して見る'],
+          ['W A S D / 矢印', '前後・左右に動かす'],
+          ['R / F', '上げる・下げる'],
+          ['Shift ＋ ドラッグ', '画面に沿って動かす'],
           ['ホイール', '拡大・縮小'],
           ...(seated ? ([['E / スペース', '立ち上がる']] as [string, string][]) : []),
         ]

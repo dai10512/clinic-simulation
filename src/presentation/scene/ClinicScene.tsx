@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
-import { PerspectiveCamera } from 'three'
+import { PerspectiveCamera, Vector3 } from 'three'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useGame } from '../../application/gameStore'
 import type { Animation } from '../../domain/case'
 import { Doctor } from './Doctor'
@@ -50,7 +51,75 @@ function OverviewView() {
     }
     camera.position.set(2.5, 8, 4)
   }, [camera])
-  return <OrbitControls target={[-1, 0.9, 0]} maxPolarAngle={Math.PI / 2.05} minDistance={2} maxDistance={22} />
+
+  // 回す軸ごと、カメラを平行に動かす（前は部屋の中心を向いたままで、端のほうを見られなかった）
+  const controls = useRef<OrbitControlsImpl>(null)
+  const keys = useRef(new Set<string>())
+  useEffect(() => {
+    const typing = (e: KeyboardEvent) => e.target instanceof HTMLElement && e.target.closest('input, textarea, select') !== null
+    const down = (e: KeyboardEvent) => {
+      if (!typing(e) && PAN_KEYS.has(e.code)) {
+        keys.current.add(e.code)
+        e.preventDefault()
+      }
+    }
+    const up = (e: KeyboardEvent) => keys.current.delete(e.code)
+    const clear = () => keys.current.clear()
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', clear)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', clear)
+    }
+  }, [])
+  const forward = useRef(new Vector3())
+  const right = useRef(new Vector3())
+  const move = useRef(new Vector3())
+  useFrame((_, dt) => {
+    const c = controls.current
+    const k = keys.current
+    if (!c || k.size === 0) return
+    const f = forward.current.subVectors(c.target, camera.position).setY(0).normalize()
+    const r = right.current.set(-f.z, 0, f.x)
+    const m = move.current.set(0, 0, 0)
+    if (k.has('KeyW') || k.has('ArrowUp')) m.add(f)
+    if (k.has('KeyS') || k.has('ArrowDown')) m.sub(f)
+    if (k.has('KeyD') || k.has('ArrowRight')) m.add(r)
+    if (k.has('KeyA') || k.has('ArrowLeft')) m.sub(r)
+    if (m.lengthSq() > 0) m.normalize()
+    if (k.has('KeyR')) m.y += 1
+    if (k.has('KeyF')) m.y -= 1
+    m.multiplyScalar(PAN_SPEED * Math.min(dt, 0.1))
+    // 敷地の外や地面の下へ行きすぎないようにする
+    const t = c.target
+    m.x = clampStep(t.x, m.x, -16, 12)
+    m.z = clampStep(t.z, m.z, -8, 24)
+    m.y = clampStep(t.y, m.y, 0, 6)
+    t.add(m)
+    camera.position.add(m)
+    c.update()
+  })
+
+  return (
+    <OrbitControls
+      ref={controls}
+      target={[-1, 0.9, 0]}
+      maxPolarAngle={Math.PI / 2.05}
+      minDistance={2}
+      maxDistance={22}
+    />
+  )
+}
+
+const PAN_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
+/** 平行移動の速さ（m/秒） */
+const PAN_SPEED = 3
+
+/** v から step だけ動かしたとき、min..max をはみ出す分を削った step を返す */
+function clampStep(v: number, step: number, min: number, max: number) {
+  return Math.min(Math.max(v + step, min), max) - v
 }
 
 /** 開発時だけ：計測用に R3F の状態を window に出す */
