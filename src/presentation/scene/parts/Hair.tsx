@@ -19,7 +19,8 @@ export function Hair({ r, color, kind = 'short' }: { r: number; color: string; k
         {mat}
       </mesh>
       {/* 前髪：ひたいの上を自然にかくす、平たい丸み。少し横に流す */}
-      <mesh position={[r * 0.1, r * 0.62, r * 0.66]} rotation={[0.55, 0, -0.18]} scale={[1.05, 0.42, 0.55]} castShadow>
+      {/* 頭の丸みにそわせる（前に出しすぎると帽子のつばに見える） */}
+      <mesh position={[r * 0.06, r * 0.6, r * 0.7]} rotation={[0.7, 0, -0.14]} scale={[0.95, 0.3, 0.35]} castShadow>
         <sphereGeometry args={[r * 0.85, 24, 14]} />
         {mat}
       </mesh>

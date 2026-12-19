@@ -99,7 +99,7 @@ const SKINS = ['#e8c4a0', '#f0d2b4', '#d9ae88', '#c99a76']
 const SHIRTS = ['#7d9cc0', '#c27c7c', '#7fa88a', '#d2b265', '#9a86b8', '#d9d4c7', '#5f8f9a']
 const PANTS = ['#4a4a5a', '#5a4a3f', '#3e5063', '#6b6b6b', '#4f5d4a']
 const HAIRS = ['#2b2420', '#4a3426', '#6b5a48', '#1c1c1c']
-const GRAY_HAIR = '#d8d8d8'
+export const GRAY_HAIR = '#d8d8d8'
 
 /** 文字列から、安定した数を作る（FNV-1a） */
 function hash(s: string) {

@@ -11,7 +11,7 @@ import { Human, type HumanAnim, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
 import { applyBoneStaging } from './models/humanStaging'
 import { useVisualStyle } from './visualStyle'
-import { blockedByDoctor, isSeatedInRoom, type Look, type PatientStage, type Spot, type Waypoint } from './patientFlow'
+import { GRAY_HAIR, blockedByDoctor, isSeatedInRoom, type Look, type PatientStage, type Spot, type Waypoint } from './patientFlow'
 
 /**
  * 箱とカプセルで組んだ仮の患者の人形。ローカルの +z が正面。
@@ -352,7 +352,7 @@ export function Patient({
               <meshStandardMaterial color={look.skin} />
             </mesh>
             <group position={[0, 1.65, 0]}>
-              <Face r={0.13} expression="neutral" skin={look.skin} brow={look.hair === '#e8e8e8' ? '#a9a9a9' : '#4a3a30'} />
+              <Face r={0.13} expression="neutral" skin={look.skin} brow={look.hair === GRAY_HAIR ? '#a9a9a9' : '#4a3a30'} />
             </group>
             {/* 髪（高齢の患者は白髪） */}
             <group position={[0, 1.65, 0]}>
