@@ -8,10 +8,12 @@ import { Doctor } from './Doctor'
 import { DoctorView } from './DoctorView'
 import { ExamRoom } from './ExamRoom'
 import { Furnishings } from './Furnishings'
+import { Hallway } from './Hallway'
 import { Nurse } from './Nurse'
 import { SeatSpot } from './SeatSpot'
 import { useDoctor } from './doctorState'
-import { Patient, type Gait, type Pose, type SeatedAction, type Spot } from './Patient'
+import type { Gait, Pose, SeatedAction } from './Patient'
+import { WaitingPatients } from './WaitingPatients'
 
 export type ViewMode = 'doctor' | 'overview'
 
@@ -36,10 +38,6 @@ function toStaging(animation: Animation): Staging {
   }
 }
 
-/** 患者の椅子（医師と向かい合う）と、歩いてもらうときの出発点（医師の前を横切る線） */
-const PATIENT_SEAT: Spot = { x: 0.9, z: 0.6, yaw: -Math.PI / 2 }
-const WALK_START: Spot = { x: 1.6, z: -1.0, yaw: 0 }
-
 /** 「全体を見る」：部屋の外の斜め上から、部屋の中心を軸に回して見る */
 function OverviewView() {
   const camera = useThree((s) => s.camera)
@@ -50,7 +48,16 @@ function OverviewView() {
     }
     camera.position.set(4.5, 4.5, 5.5)
   }, [camera])
-  return <OrbitControls target={[0, 0.9, 0]} maxPolarAngle={Math.PI / 2.05} minDistance={2} maxDistance={14} />
+  return <OrbitControls target={[0, 0.9, 0]} maxPolarAngle={Math.PI / 2.05} minDistance={2} maxDistance={22} />
+}
+
+/** 開発時だけ：計測用に R3F の状態を window に出す */
+function DevProbe() {
+  const state = useThree()
+  useEffect(() => {
+    ;(window as unknown as { __r3f: typeof state }).__r3f = state
+  })
+  return null
 }
 
 export function ClinicScene({ view }: { view: ViewMode }) {
@@ -59,7 +66,7 @@ export function ClinicScene({ view }: { view: ViewMode }) {
   const seated = useDoctor((s) => s.seated)
 
   return (
-    <Canvas shadows camera={{ position: [4, 3.2, 5], fov: 60 }}>
+    <Canvas shadows dpr={[1, 2]} gl={{ powerPreference: 'high-performance' }} camera={{ position: [4, 3.2, 5], fov: 60 }}>
       <color attach="background" args={['#dfe6ea']} />
       <ambientLight intensity={0.7} />
       <hemisphereLight args={['#ffffff', '#c9b79c', 0.4]} />
@@ -70,11 +77,14 @@ export function ClinicScene({ view }: { view: ViewMode }) {
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
+      {import.meta.env.DEV && <DevProbe />}
       <ExamRoom />
       <Furnishings />
+      <Hallway />
       {/* 看護師：ベッドのそばで控え、患者のほうを向く */}
       <Nurse position={[-1.75, 0, 0.75]} rotation={[0, Math.PI * 0.6, 0]} />
-      <Patient seat={PATIENT_SEAT} walkStart={WALK_START} {...staging} />
+      {/* 患者：症例ごとに1人。待合で待ち、呼ばれたら診察室へ歩き、診察のあと会計して帰る */}
+      <WaitingPatients staging={staging} />
       {/* 医師（自分）：立って歩くか、自分の椅子に座る */}
       <Doctor seated={seated} firstPerson={view === 'doctor'} />
       <SeatSpot />

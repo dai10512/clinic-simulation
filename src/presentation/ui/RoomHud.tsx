@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { useGame, type RoomMode } from '../../application/gameStore'
+import { usePc } from '../scene/doctorState'
 
 const MODES: { value: RoomMode; label: string }[] = [
   { value: 'interview', label: '問診' },
@@ -11,6 +13,9 @@ export function RoomHud() {
   const mode = useGame((s) => s.mode)
   const setMode = useGame((s) => s.setMode)
   const bubble = useGame((s) => s.bubble)
+  const pc = usePc((s) => s.open)
+  // 診察室の画面を出るとき（判断へ進むなど）は、パソコンを閉じておく
+  useEffect(() => () => usePc.getState().setOpen(false), [])
 
   return (
     <>
@@ -19,19 +24,28 @@ export function RoomHud() {
           <span className="bubble-who">患者</span>「{bubble}」
         </div>
       )}
-      <MemoPanel />
-      <div className="panel">
-        {mode === 'interview' && <InterviewPanel />}
-        {mode === 'exam' && <ExamPanel />}
-        {mode === 'chart' && <ChartPanel />}
-      </div>
-      <nav className="mode-tabs" aria-label="診察室の操作">
-        {MODES.map((m) => (
-          <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
-            {m.label}
-          </button>
-        ))}
-      </nav>
+      {pc ? (
+        // パソコンを使っているあいだ：カルテは3Dのモニターの画面に出る（MonitorSpot）。ここには閉じるボタンだけ
+        <button type="button" className="pc-close" onClick={() => usePc.getState().setOpen(false)}>
+          パソコンを閉じる（Esc）
+        </button>
+      ) : (
+        <>
+          <MemoPanel />
+          <div className="panel">
+            {mode === 'interview' && <InterviewPanel />}
+            {mode === 'exam' && <ExamPanel />}
+            {mode === 'chart' && <ChartPanel />}
+          </div>
+          <nav className="mode-tabs" aria-label="診察室の操作">
+            {MODES.map((m) => (
+              <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
+                {m.label}
+              </button>
+            ))}
+          </nav>
+        </>
+      )}
     </>
   )
 }
@@ -77,7 +91,7 @@ function ExamPanel() {
 }
 
 /** 6. カルテ（S・O をメモから選ぶ。A・P は次の「判断」で選ぶ） */
-function ChartPanel() {
+export function ChartPanel() {
   const c = useGame((s) => s.caseData)
   const asked = useGame((s) => s.askedHistory)
   const done = useGame((s) => s.doneExams)
@@ -88,8 +102,14 @@ function ChartPanel() {
   if (!c) return null
 
   const memos = [
-    ...asked.map((id) => ({ id, text: c.history.find((h) => h.id === id)?.memo ?? id })),
-    ...done.map((id) => ({ id, text: c.exams.find((e) => e.id === id)?.finding ?? id })),
+    ...asked.map((id) => ({
+      id,
+      text: c.history.find((h) => h.id === id)?.memo ?? id,
+    })),
+    ...done.map((id) => ({
+      id,
+      text: c.exams.find((e) => e.id === id)?.finding ?? id,
+    })),
   ]
 
   return (

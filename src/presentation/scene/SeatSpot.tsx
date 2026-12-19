@@ -1,50 +1,56 @@
-import { useState } from 'react'
-import { Html } from '@react-three/drei'
-import { DOCTOR_SEAT, useDoctor } from './doctorState'
+import { useEffect } from 'react'
+import { DOCTOR_SEAT, useDoctor, usePc } from './doctorState'
+import { MonitorSpot } from './MonitorSpot'
+import { Hotspot } from './parts/Hotspot'
 
 /**
- * 医師の椅子の「座れる場所」。立っているときだけ反応する。
- * カーソルを当てると椅子のまわりが光り、指のカーソルと「ダブルクリックで座る」の札が出る。
+ * 医師の椅子の「座れる場所」。立っているときだけ出る。
+ * 床に緑の輪をうっすら出し、カーソルを当てると明るくして「クリックで座る」の札を出す。
  */
 export function SeatSpot() {
   const seated = useDoctor((s) => s.seated)
   const sit = useDoctor((s) => s.sit)
-  const [hover, setHover] = useState(false)
-  if (seated) return null
-  const leave = () => {
-    setHover(false)
-    document.body.style.cursor = ''
-  }
+
+  // E（またはスペース）で立ち上がる。一人称でも全体を見ているときでも、常に効くようここで受ける。
+  // 日本語入力がオンでも効くよう、文字ではなくキーの位置（code）で見る
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return
+      // Esc でパソコンを閉じる（入力欄にいても閉じてよい）
+      if (ev.code === 'Escape' && usePc.getState().open) {
+        usePc.getState().setOpen(false)
+        return
+      }
+      // パソコンを見ているあいだは、先に Esc で閉じてもらう（スペースが見落としで椅子を立たせないように）
+      if (usePc.getState().open) return
+      if (ev.code !== 'KeyE' && ev.code !== 'Space') return
+      if (!useDoctor.getState().seated) return
+      // 文字を打っている最中（入力欄）は奪わない
+      const t = ev.target as HTMLElement | null
+      if (t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT'))
+        return
+      ev.preventDefault()
+      // ボタンにフォーカスが残っていると、スペースを離したときにそのボタンが押されてしまう
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      useDoctor.getState().stand()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   return (
-    <group position={[DOCTOR_SEAT.x, 0, DOCTOR_SEAT.z]}>
-      {/* 当たり判定の見えない箱（椅子をおおう大きさ） */}
-      <mesh
-        position={[0, 0.5, 0]}
-        onPointerOver={(e) => {
-          e.stopPropagation()
-          setHover(true)
-          document.body.style.cursor = 'pointer'
-        }}
-        onPointerOut={leave}
-        onDoubleClick={(e) => {
-          e.stopPropagation()
-          leave()
-          sit()
-        }}
-      >
-        <boxGeometry args={[0.6, 1, 0.6]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
-      {/* 床の輪：いつもうっすら、カーソルを当てると明るく */}
-      <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.38, 0.45, 40]} />
-        <meshBasicMaterial color={hover ? '#4fd1a0' : '#6fc3a0'} transparent opacity={hover ? 0.95 : 0.35} />
-      </mesh>
-      {hover && (
-        <Html position={[0, 1.05, 0]} center zIndexRange={[10, 0]}>
-          <div className="seat-label">ダブルクリックで座る</div>
-        </Html>
+    <>
+      {/* 机のパソコン（ClinicScene に足さなくてよいよう、ここから出す） */}
+      <MonitorSpot />
+      {!seated && (
+        <Hotspot position={[DOCTOR_SEAT.x, 0, DOCTOR_SEAT.z]} size={[0.7, 1, 0.7]} onActivate={sit}>
+          {(hover) => (
+            <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.38, 0.45, 40]} />
+              <meshBasicMaterial color={hover ? '#4fd1a0' : '#6fc3a0'} transparent opacity={hover ? 0.95 : 0.35} />
+            </mesh>
+          )}
+        </Hotspot>
       )}
-    </group>
+    </>
   )
 }

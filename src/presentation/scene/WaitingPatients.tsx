@@ -1,0 +1,49 @@
+import { useMemo } from 'react'
+import { useGame } from '../../application/gameStore'
+import { Patient, type Gait, type Pose, type SeatedAction } from './Patient'
+import { PATIENT_SEAT, WALK_START, benchSeat, lookFor, routeLeave, routeToRoom, type PatientStage } from './patientFlow'
+
+type Staging = { pose: Pose; gait: Gait; tremor: boolean; action: SeatedAction }
+const NO_STAGING: Staging = { pose: 'sit', gait: 'none', tremor: false, action: 'none' }
+
+/**
+ * 症例ごとに1人、待合の長椅子に座っている。始めた症例の患者だけが診察室へ歩き、
+ * 診察が終わると受付で会計して帰る。ほかの患者は座ったまま。
+ * 最初の画面に戻ると、全員が長椅子に座り直す。
+ */
+export function WaitingPatients({ staging }: { staging: Staging }) {
+  const cases = useGame((s) => s.cases)
+  const current = useGame((s) => s.caseData)
+  const phase = useGame((s) => s.phase)
+
+  const patients = useMemo(
+    () =>
+      cases.map((c, i) => {
+        const seat = benchSeat(i)
+        return { id: c.id, seat, look: lookFor(c), routeIn: routeToRoom(seat), routeOut: routeLeave() }
+      }),
+    [cases],
+  )
+  const routeStage: PatientStage = phase === 'decision' || phase === 'result' ? 'leaving' : phase === 'room' ? 'called' : 'waiting'
+
+  return (
+    <>
+      {patients.map((p) => {
+        const mine = current?.id === p.id
+        return (
+          <Patient
+            key={p.id}
+            seat={PATIENT_SEAT}
+            walkStart={WALK_START}
+            bench={p.seat}
+            routeIn={p.routeIn}
+            routeOut={p.routeOut}
+            stage={mine ? routeStage : 'waiting'}
+            look={p.look}
+            {...(mine ? staging : NO_STAGING)}
+          />
+        )
+      })}
+    </>
+  )
+}

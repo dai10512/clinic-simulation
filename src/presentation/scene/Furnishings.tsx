@@ -2,26 +2,46 @@
  * 診察室の細かい備品（見た目だけ）。医学的な意味は持たせず、部屋らしさのために置く。
  * 位置を変えたら DoctorView の OBSTACLES も合わせる。
  */
+import { BoxGeometry, MeshStandardMaterial } from 'three'
+
 const DESK_TOP = 0.75
+
+/** 同じ大きさの箱・同じ色の材質は使い回す（Box が何十個もあるので、GPU に送る数を減らす） */
+const boxGeometries = new Map<string, BoxGeometry>()
+const boxMaterials = new Map<string, MeshStandardMaterial>()
+function boxGeometry(s: [number, number, number]) {
+  const key = s.join(',')
+  let g = boxGeometries.get(key)
+  if (!g) boxGeometries.set(key, (g = new BoxGeometry(...s)))
+  return g
+}
+function boxMaterial(c: string) {
+  let m = boxMaterials.get(c)
+  if (!m) boxMaterials.set(c, (m = new MeshStandardMaterial({ color: c })))
+  return m
+}
+/** これより小さい箱は、影を落としても見えないので影の描画から外す（描画回数を減らす） */
+const SHADOW_MIN_SIZE = 0.2
 
 function Box({ p, s, c }: { p: [number, number, number]; s: [number, number, number]; c: string }) {
   return (
-    <mesh position={p} castShadow receiveShadow>
-      <boxGeometry args={s} />
-      <meshStandardMaterial color={c} />
-    </mesh>
+    <mesh
+      position={p}
+      geometry={boxGeometry(s)}
+      material={boxMaterial(c)}
+      castShadow={Math.max(...s) >= SHADOW_MIN_SIZE}
+      receiveShadow
+    />
   )
 }
 
-/** 机の上：キーボード・書類・ペン立て・電話 */
+/** 机の上：書類・（キーボードとマウスは ExamRoom の Desk）ペン立て・電話 */
 function DeskItems() {
   return (
     <group position={[-0.6, DESK_TOP, -1.2]}>
-      <Box p={[0, 0.01, 0.1]} s={[0.42, 0.02, 0.14]} c="#2a2a2a" />
-      <Box p={[0.3, 0.01, 0.12]} s={[0.07, 0.02, 0.1]} c="#2a2a2a" />
       {/* 書類の束 */}
-      <Box p={[-0.48, 0.02, 0.05]} s={[0.22, 0.04, 0.3]} c="#f4f1e8" />
-      <Box p={[-0.47, 0.05, 0.06]} s={[0.22, 0.02, 0.3]} c="#e9e4d4" />
+      <Box p={[-0.45, 0.02, 0.22]} s={[0.22, 0.04, 0.25]} c="#f4f1e8" />
+      <Box p={[-0.44, 0.05, 0.22]} s={[0.22, 0.02, 0.25]} c="#e9e4d4" />
       {/* ペン立て */}
       <mesh position={[0.55, 0.05, -0.15]} castShadow>
         <cylinderGeometry args={[0.035, 0.035, 0.1, 16]} />

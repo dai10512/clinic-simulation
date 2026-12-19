@@ -1,6 +1,8 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
+import { openExamDoor } from './patientDoor'
+import type { Look, PatientStage, Spot, Waypoint } from './patientFlow'
 
 /**
  * 箱とカプセルで組んだ仮の患者の人形。ローカルの +z が正面。
@@ -10,23 +12,26 @@ export type Gait = 'none' | 'normal' | 'shuffling'
 export type Pose = 'stand' | 'sit'
 /** 座った姿勢で見せる診察の動き */
 export type SeatedAction = 'none' | 'armFlex' | 'kneeReflex'
-/** 床の上の場所と向き（ローカルの +z を向ける回転） */
-export type Spot = { x: number; z: number; yaw: number }
+export type { Spot } from './patientFlow'
 
 type Props = {
   /** 座る椅子。始めはここに座っている */
   seat: Spot
   /** 歩いてもらうときの出発点。ここから前へ往復する */
   walkStart: Spot
+  /** 呼ばれる前に座っている場所（待合の長椅子） */
+  bench: Spot
+  /** 呼ばれたとき、長椅子から診察室の椅子までの道すじ。診察のあと帰るときの道すじ */
+  routeIn: Waypoint[]
+  routeOut: Waypoint[]
+  /** 待つ・診察室にいる・帰る。待つに戻ると、長椅子に座り直す（次の来院） */
+  stage: PatientStage
+  look: Look
   pose?: Pose
   gait?: Gait
   tremor?: boolean
   action?: SeatedAction
 }
-
-const SKIN = '#e8c4a0'
-const SHIRT = '#7d9cc0'
-const PANTS = '#4a4a5a'
 
 /** 歩き方ごとの動きの大きさ（見た目のための仮の値） */
 const GAIT_PARAMS = {
@@ -35,6 +40,11 @@ const GAIT_PARAMS = {
 } as const
 /** 椅子と出発点のあいだを移るときの歩き（診察の所見ではない、ふつうの移動） */
 const TRANSIT = { cadence: 5, stride: 0.25, armLeft: 0.2, armRight: 0.2, speed: 0.45, lean: 0.05 }
+
+/** 待合から診察室・玄関へ歩くふつうの速さ（診察の所見ではない） */
+const FLOW = { cadence: 6, stride: 0.33, armLeft: 0.3, armRight: 0.3, speed: 0.9, lean: 0.03 }
+/** 道すじの点に着いたとみなす距離（点の手前で曲がり始めて、角をなめらかにする） */
+const REACH = 0.12
 
 /** 往復する距離（ローカルの前方向） */
 const WALK_RANGE = 1.4
@@ -58,7 +68,19 @@ function turnToward(a: number, b: number, step: number) {
  * 患者は椅子に座っているのが基本。歩いてもらうときは、立ち上がって出発点まで歩き、
  * 往復したあと、また椅子まで歩いて座る（場所が一瞬で切り替わらないように）。
  */
-export function Patient({ seat, walkStart, pose = 'sit', gait = 'none', tremor = false, action = 'none' }: Props) {
+export function Patient({
+  seat,
+  walkStart,
+  bench,
+  routeIn,
+  routeOut,
+  stage,
+  look,
+  pose = 'sit',
+  gait = 'none',
+  tremor = false,
+  action = 'none',
+}: Props) {
   const root = useRef<Group>(null)
   const body = useRef<Group>(null)
   const upper = useRef<Group>(null)
@@ -71,18 +93,88 @@ export function Patient({ seat, walkStart, pose = 'sit', gait = 'none', tremor =
   const rHip = useRef<Group>(null)
   const lKnee = useRef<Group>(null)
   const rKnee = useRef<Group>(null)
+  /** 毎フレーム立ち姿勢に戻す関節（配列を毎回作らない） */
+  const joints = useRef([lHip, rHip, lKnee, rKnee, lShoulder, rShoulder, lElbow, rElbow])
   /** いまの場所・向き・座り具合（0 = 立つ、1 = 座る）と、往復の進み */
-  const st = useRef({ x: seat.x, z: seat.z, yaw: seat.yaw, sit: 1, gaitOn: false, gaitDist: 0 })
-
+  const st = useRef({
+    x: bench.x,
+    z: bench.z,
+    yaw: bench.yaw,
+    sit: 1,
+    gaitOn: false,
+    gaitDist: 0,
+    /** bench → toRoom → inRoom → leaving → gone */
+    mode: 'bench' as 'bench' | 'toRoom' | 'inRoom' | 'leaving' | 'gone',
+    wait: 0,
+    waitYaw: 0,
+  })
+  /** これから通る道すじの点 */
+  const queue = useRef<Waypoint[]>([])
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime
     const m = st.current
-    const wantSeat = pose === 'sit' || gait === 'none'
-    const goal = wantSeat ? seat : walkStart
+
+    // 段階に合わせて、道すじを入れる。帰り始めるのは、椅子に着いてから
+    if (stage === 'waiting' && m.mode !== 'bench') {
+      // 次の来院：長椅子に座り直す
+      Object.assign(m, { x: bench.x, z: bench.z, yaw: bench.yaw, sit: 1, gaitOn: false, mode: 'bench', wait: 0 })
+      queue.current = []
+      root.current!.visible = true
+    } else if (stage === 'called' && m.mode === 'bench') {
+      m.mode = 'toRoom'
+      queue.current = routeIn.slice()
+    } else if (stage === 'leaving' && m.mode === 'toRoom' && queue.current.length === 0) {
+      m.mode = 'inRoom'
+    }
+    if (stage === 'leaving' && m.mode === 'inRoom' && m.sit >= 1) {
+      m.mode = 'leaving'
+      m.gaitOn = false
+      queue.current = routeOut.slice()
+    }
+    if (m.mode === 'leaving' && queue.current.length === 0 && m.wait <= 0) {
+      m.mode = 'gone'
+      root.current!.visible = false
+    }
+    if (m.mode === 'gone') return
+    if (m.mode === 'toRoom' && queue.current.length === 0 && stage === 'called') m.mode = 'inRoom'
+
+    const inRoom = m.mode === 'inRoom'
+    const home = m.mode === 'bench' ? bench : seat
+    const wantSeat = !inRoom || pose === 'sit' || gait === 'none'
+    const goal = wantSeat ? home : walkStart
     let stride: typeof TRANSIT | null = null
 
     if (wantSeat) m.gaitOn = false
-    if (m.gaitOn) {
+    const via = queue.current[0]
+    if (m.wait > 0) {
+      // 受付で会計：その場で立ち止まり、受付のほうを向く
+      m.wait -= delta
+      m.yaw = turnToward(m.yaw, m.waitYaw, TURN_SPEED * delta)
+    } else if (via) {
+      // 道すじの点を順にたどる。待つ点以外は止まらず、点の手前から次へ曲がる
+      const dx = via.x - m.x
+      const dz = via.z - m.z
+      const dist = Math.hypot(dx, dz)
+      if (m.sit > 0) {
+        m.sit = Math.max(0, m.sit - delta * SIT_SPEED)
+      } else if (dist < (via.wait ? 0.03 : REACH)) {
+        queue.current.shift()
+        if (via.door) openExamDoor()
+        if (via.wait) {
+          m.wait = via.wait
+          m.waitYaw = via.yaw
+        }
+      } else {
+        const want = Math.atan2(dx, dz)
+        m.yaw = turnToward(m.yaw, want, TURN_SPEED * delta)
+        // 向きが大きくずれているあいだは、その場で向きを変える（横滑りしない）
+        const align = Math.max(0, Math.cos(want - m.yaw))
+        const step = Math.min(dist, FLOW.speed * delta * align * align)
+        m.x += (dx / dist) * step
+        m.z += (dz / dist) * step
+        stride = FLOW
+      }
+    } else if (m.gaitOn) {
       // 出発点から前へ進み、端で向きを変えて戻る
       const p = GAIT_PARAMS[gait as 'normal' | 'shuffling']
       stride = p
@@ -123,7 +215,7 @@ export function Patient({ seat, walkStart, pose = 'sit', gait = 'none', tremor =
     }
 
     // いったん立った姿勢に戻してから、座り具合と動きを重ねる
-    for (const g of [lHip, rHip, lKnee, rKnee, lShoulder, rShoulder, lElbow, rElbow]) g.current!.rotation.x = 0
+    for (const g of joints.current) g.current!.rotation.x = 0
     root.current!.position.set(m.x, 0, m.z)
     root.current!.rotation.y = m.yaw
     const s = m.sit
@@ -166,7 +258,7 @@ export function Patient({ seat, walkStart, pose = 'sit', gait = 'none', tremor =
   })
 
   return (
-    <group ref={root}>
+    <group ref={root} scale={look.scale}>
       <group ref={body}>
         {/* 上半身（前かがみの角度を付けるため腰を支点にする） */}
         <group ref={upper} position={[0, 0.88, 0]}>
@@ -174,33 +266,33 @@ export function Patient({ seat, walkStart, pose = 'sit', gait = 'none', tremor =
             {/* 胴体 */}
             <mesh position={[0, 1.2, 0]} castShadow>
               <boxGeometry args={[0.42, 0.55, 0.22]} />
-              <meshStandardMaterial color={SHIRT} />
+              <meshStandardMaterial color={look.shirt} />
             </mesh>
             {/* 首と頭 */}
             <mesh position={[0, 1.52, 0]} castShadow>
               <cylinderGeometry args={[0.05, 0.05, 0.1, 12]} />
-              <meshStandardMaterial color={SKIN} />
+              <meshStandardMaterial color={look.skin} />
             </mesh>
             <mesh position={[0, 1.68, 0]} castShadow>
               <sphereGeometry args={[0.13, 24, 16]} />
-              <meshStandardMaterial color={SKIN} />
+              <meshStandardMaterial color={look.skin} />
             </mesh>
-            {/* 白髪（70代の仮の目印） */}
+            {/* 髪（高齢の患者は白髪） */}
             <mesh position={[0, 1.73, -0.02]} castShadow>
               <sphereGeometry args={[0.135, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2.2]} />
-              <meshStandardMaterial color="#d8d8d8" />
+              <meshStandardMaterial color={look.hair} />
             </mesh>
-            <Arm x={-0.27} shoulderRef={lShoulder} elbowRef={lElbow} />
-            <Arm x={0.27} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />
+            <Arm x={-0.27} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
+            <Arm x={0.27} look={look} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />
           </group>
         </group>
         {/* 腰 */}
         <mesh position={[0, 0.88, 0]} castShadow>
           <boxGeometry args={[0.38, 0.12, 0.2]} />
-          <meshStandardMaterial color={PANTS} />
+          <meshStandardMaterial color={look.pants} />
         </mesh>
-        <Leg x={-0.1} hipRef={lHip} kneeRef={lKnee} />
-        <Leg x={0.1} hipRef={rHip} kneeRef={rKnee} />
+        <Leg x={-0.1} look={look} hipRef={lHip} kneeRef={lKnee} />
+        <Leg x={0.1} look={look} hipRef={rHip} kneeRef={rKnee} />
       </group>
     </group>
   )
@@ -208,25 +300,25 @@ export function Patient({ seat, walkStart, pose = 'sit', gait = 'none', tremor =
 
 type Ref = React.RefObject<Group | null>
 
-function Arm({ x, shoulderRef, elbowRef, handRef }: { x: number; shoulderRef: Ref; elbowRef: Ref; handRef?: Ref }) {
+function Arm({ x, look, shoulderRef, elbowRef, handRef }: { x: number; look: Look; shoulderRef: Ref; elbowRef: Ref; handRef?: Ref }) {
   return (
     <group ref={shoulderRef} position={[x, 1.42, 0]}>
       {/* 上腕 */}
       <mesh position={[0, -0.14, 0]} castShadow>
         <capsuleGeometry args={[0.055, 0.18, 6, 12]} />
-        <meshStandardMaterial color={SHIRT} />
+        <meshStandardMaterial color={look.shirt} />
       </mesh>
       <group ref={elbowRef} position={[0, -0.28, 0]}>
         {/* 前腕 */}
         <mesh position={[0, -0.11, 0]} castShadow>
           <capsuleGeometry args={[0.05, 0.16, 6, 12]} />
-          <meshStandardMaterial color={SHIRT} />
+          <meshStandardMaterial color={look.shirt} />
         </mesh>
         {/* 手首を支点に手を動かせるようにする */}
         <group ref={handRef} position={[0, -0.24, 0]}>
           <mesh position={[0, -0.04, 0]} castShadow>
             <sphereGeometry args={[0.055, 16, 12]} />
-            <meshStandardMaterial color={SKIN} />
+            <meshStandardMaterial color={look.skin} />
           </mesh>
         </group>
       </group>
@@ -234,19 +326,19 @@ function Arm({ x, shoulderRef, elbowRef, handRef }: { x: number; shoulderRef: Re
   )
 }
 
-function Leg({ x, hipRef, kneeRef }: { x: number; hipRef: Ref; kneeRef: Ref }) {
+function Leg({ x, look, hipRef, kneeRef }: { x: number; look: Look; hipRef: Ref; kneeRef: Ref }) {
   return (
     <group ref={hipRef} position={[x, 0.85, 0]}>
       {/* もも */}
       <mesh position={[0, -0.21, 0]} castShadow>
         <capsuleGeometry args={[0.075, 0.28, 6, 12]} />
-        <meshStandardMaterial color={PANTS} />
+        <meshStandardMaterial color={look.pants} />
       </mesh>
       <group ref={kneeRef} position={[0, -0.42, 0]}>
         {/* すね */}
         <mesh position={[0, -0.19, 0]} castShadow>
           <capsuleGeometry args={[0.065, 0.26, 6, 12]} />
-          <meshStandardMaterial color={PANTS} />
+          <meshStandardMaterial color={look.pants} />
         </mesh>
         {/* 足 */}
         <mesh position={[0, -0.4, 0.05]} castShadow>

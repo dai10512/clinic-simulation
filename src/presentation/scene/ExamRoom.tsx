@@ -1,8 +1,11 @@
+import { BoxGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three'
+import { EMR_MONITORS } from './layout'
+
 /** 診察室：床・4面の壁・天井・窓・ドア・机・椅子（医師用と患者用）。すべて箱と板で組んだ仮の形。 */
 
 const ROOM_W = 6
 const ROOM_D = 5
-const WALL_H = 2.8
+export const WALL_H = 2.8
 
 function Floor() {
   return (
@@ -13,13 +16,13 @@ function Floor() {
   )
 }
 
-type Opening = { center: number; width: number; bottom: number; top: number }
+export type Opening = { center: number; width: number; bottom: number; top: number }
 
 /**
  * 内側だけに面を向けた壁。外側からは透けるので、「全体を見る」の視点でも中が見える。
  * 開口部（窓・ドア）があれば、その周りを4枚に分けて貼る。
  */
-function Wall({
+export function Wall({
   length,
   position,
   rotationY,
@@ -42,7 +45,7 @@ function Wall({
     pieces.push({ x: (-length / 2 + left) / 2, y: WALL_H / 2, w: left + length / 2, h: WALL_H })
     pieces.push({ x: (right + length / 2) / 2, y: WALL_H / 2, w: length / 2 - right, h: WALL_H })
     if (bottom > 0) pieces.push({ x: center, y: bottom / 2, w: width, h: bottom })
-    pieces.push({ x: center, y: (top + WALL_H) / 2, w: width, h: WALL_H - top })
+    if (top < WALL_H - 0.001) pieces.push({ x: center, y: (top + WALL_H) / 2, w: width, h: WALL_H - top })
   }
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -107,42 +110,9 @@ function Window() {
   )
 }
 
-/** ドア：手前の壁（z = +2.5）の左寄り */
+/** ドアの開口部：手前の壁（z = +2.5）の左寄り。ドア本体は Hallway.tsx（開け閉めできる）。部屋の内側から見たとき x は反転する */
 const DOOR_X = -1.6
-const DOOR: Opening = { center: -DOOR_X, width: 0.9, bottom: 0, top: 2.05 }
-function Door() {
-  const z = ROOM_D / 2
-  return (
-    <group position={[DOOR_X, 0, z]}>
-      {/* ドアの板（少し奥に引っ込める） */}
-      <mesh position={[0, DOOR.top / 2, 0.02]} castShadow>
-        <boxGeometry args={[DOOR.width - 0.02, DOOR.top - 0.01, 0.04]} />
-        <meshStandardMaterial color="#b08a62" />
-      </mesh>
-      {/* 枠 */}
-      {[-DOOR.width / 2 - 0.03, DOOR.width / 2 + 0.03].map((x) => (
-        <mesh key={x} position={[x, DOOR.top / 2, -0.01]}>
-          <boxGeometry args={[0.06, DOOR.top + 0.06, 0.08]} />
-          <meshStandardMaterial color="#e8e8e8" />
-        </mesh>
-      ))}
-      <mesh position={[0, DOOR.top + 0.03, -0.01]}>
-        <boxGeometry args={[DOOR.width + 0.12, 0.06, 0.08]} />
-        <meshStandardMaterial color="#e8e8e8" />
-      </mesh>
-      {/* 取っ手 */}
-      <mesh position={[DOOR.width / 2 - 0.1, 1.0, -0.03]}>
-        <boxGeometry args={[0.12, 0.03, 0.04]} />
-        <meshStandardMaterial color="#c0c0c0" metalness={0.6} roughness={0.3} />
-      </mesh>
-      {/* 部屋の名前の札 */}
-      <mesh position={[0, 2.25, -0.01]}>
-        <boxGeometry args={[0.5, 0.14, 0.02]} />
-        <meshStandardMaterial color="#2f6f55" />
-      </mesh>
-    </group>
-  )
-}
+export const DOOR: Opening = { center: -DOOR_X, width: 0.9, bottom: 0, top: 2.05 }
 
 /** 天井と照明パネル（下からだけ見える） */
 function Ceiling() {
@@ -170,41 +140,86 @@ function Walls() {
       <Wall length={ROOM_D} position={[-ROOM_W / 2, 0, 0]} rotationY={Math.PI / 2} color="#eef3f2" />
       <Wall length={ROOM_D} position={[ROOM_W / 2, 0, 0]} rotationY={-Math.PI / 2} color="#eef3f2" opening={WINDOW} />
       <Window />
-      <Door />
       <Ceiling />
     </group>
   )
 }
 
+/** 画面の発光（電源の入った液晶）。同じ材質を使い回す */
+const SCREEN_MAT = new MeshStandardMaterial({ color: '#0b1e3d', emissive: '#1d4f9a', emissiveIntensity: 0.9 })
+const SCREEN_PANE = new MeshBasicMaterial({ color: '#7fb0e8' })
+const BLACK_MAT = new MeshStandardMaterial({ color: '#222222' })
+const DARK_MAT = new MeshStandardMaterial({ color: '#2a2a2a' })
+const FRAME_BOX = new BoxGeometry(1, 1, 1)
+
+function B({ p, s, m, r }: { p: [number, number, number]; s: [number, number, number]; m: MeshStandardMaterial; r?: [number, number, number] }) {
+  return <mesh position={p} scale={s} rotation={r} geometry={FRAME_BOX} material={m} />
+}
+
+/** 電子カルテのモニター（院内の閉じた回線の端末用）。画面は +z 向き。幅 w・高さ h は layout.ts の EMR_MONITORS と同じ */
+function Monitor({ x, yaw, w, h, y }: { x: number; yaw: number; w: number; h: number; y: number }) {
+  return (
+    <group position={[x, 0, EMR_LOCAL_Z]} rotation={[0, yaw, 0]}>
+      <B p={[0, y, 0]} s={[w + 0.02, h + 0.02, 0.03]} m={BLACK_MAT} />
+      <mesh position={[0, y, 0.0165]} material={SCREEN_MAT}>
+        <planeGeometry args={[w - 0.02, h - 0.02]} />
+      </mesh>
+      {/* 画面の中の窓（中身は読めない模様だけ） */}
+      <mesh position={[-w * 0.18, y + 0.02, 0.018]} material={SCREEN_PANE}>
+        <planeGeometry args={[w * 0.5, h * 0.55]} />
+      </mesh>
+      <mesh position={[w * 0.28, y + 0.02, 0.018]} material={SCREEN_PANE}>
+        <planeGeometry args={[w * 0.25, h * 0.55]} />
+      </mesh>
+      {/* スタンド */}
+      <B p={[0, y - h / 2 - 0.04, -0.02]} s={[0.05, 0.08, 0.04]} m={DARK_MAT} />
+      <B p={[0, 0.0 + 0.01 + (y - h / 2 - 0.08), -0.01]} s={[0.2, 0.012, 0.14]} m={DARK_MAT} />
+    </group>
+  )
+}
+
+const EMR_LOCAL_Z = -0.18
+
 function Desk({ position }: { position: [number, number, number] }) {
   const legH = 0.7
+  const top = legH + 0.05
   const legs: [number, number][] = [
     [-0.65, -0.3],
     [0.65, -0.3],
     [-0.65, 0.3],
     [0.65, 0.3],
   ]
+  // 机の天板（0.75）からの高さ。画面の中心は layout.ts の EMR_MONITORS.y（世界の高さ）と合わせる
+  const sy = EMR_MONITORS.main.y - top
   return (
     <group position={position}>
-      <mesh position={[0, legH + 0.025, 0]} castShadow receiveShadow>
+      <mesh position={[0, legH + 0.025, 0]} receiveShadow>
         <boxGeometry args={[1.4, 0.05, 0.7]} />
         <meshStandardMaterial color="#8a6a4a" />
       </mesh>
       {legs.map(([x, z]) => (
-        <mesh key={`${x}-${z}`} position={[x, legH / 2, z]} castShadow>
-          <boxGeometry args={[0.05, legH, 0.05]} />
-          <meshStandardMaterial color="#555" />
-        </mesh>
+        <B key={`${x}-${z}`} p={[x, legH / 2, z]} s={[0.05, legH, 0.05]} m={DARK_MAT} />
       ))}
-      {/* 机の上のモニター（カルテ用の仮の形） */}
-      <mesh position={[0, legH + 0.3, -0.2]} castShadow>
-        <boxGeometry args={[0.6, 0.38, 0.04]} />
-        <meshStandardMaterial color="#222" />
-      </mesh>
-      <mesh position={[0, legH + 0.08, -0.2]} castShadow>
-        <boxGeometry args={[0.08, 0.12, 0.08]} />
-        <meshStandardMaterial color="#333" />
-      </mesh>
+      <group position={[0, top, 0]}>
+        {/* 電子カルテ：左がメイン、右がサブ。医師のほうへ少し向ける */}
+        <Monitor x={EMR_MONITORS.main.x - position[0]} yaw={EMR_MONITORS.main.yaw} w={EMR_MONITORS.main.w} h={EMR_MONITORS.main.h} y={sy} />
+        <Monitor x={EMR_MONITORS.sub.x - position[0]} yaw={EMR_MONITORS.sub.yaw} w={EMR_MONITORS.sub.w} h={EMR_MONITORS.sub.h} y={sy} />
+        {/* キーボードとマウス */}
+        <B p={[-0.02, 0.01, 0.14]} s={[0.4, 0.02, 0.13]} m={DARK_MAT} />
+        <B p={[0.3, 0.01, 0.15]} s={[0.06, 0.02, 0.1]} m={DARK_MAT} />
+        {/* インターネット用の小さなノートPC（飾り）。左の端 */}
+        <group position={[-0.56, 0, -0.02]} rotation={[0, 0.5, 0]}>
+          <B p={[0, 0.008, 0]} s={[0.28, 0.016, 0.2]} m={DARK_MAT} />
+          <group position={[0, 0.016, -0.1]} rotation={[-0.3, 0, 0]}>
+            <B p={[0, 0.09, 0]} s={[0.28, 0.18, 0.01]} m={BLACK_MAT} />
+            <mesh position={[0, 0.09, 0.0055]} material={SCREEN_MAT}>
+              <planeGeometry args={[0.25, 0.15]} />
+            </mesh>
+          </group>
+        </group>
+      </group>
+      {/* 小型のデスクトップ本体（机の右下） */}
+      <B p={[0.5, 0.21, -0.1]} s={[0.2, 0.42, 0.4]} m={BLACK_MAT} />
     </group>
   )
 }

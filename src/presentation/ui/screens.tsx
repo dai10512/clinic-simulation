@@ -121,7 +121,10 @@ export function ResultScreen() {
     <div className="overlay">
       <div className="card wide scroll">
         <h2>
-          答え合わせ <span className="score">{r.score} / {r.maxScore} 点（仮の点数）</span>
+          答え合わせ{' '}
+          <span className="score">
+            {r.score} / {r.maxScore} 点（仮の点数）
+          </span>
         </h2>
 
         <h3>{r.assessmentCorrect ? '✅' : '❌'} 考えられること</h3>
