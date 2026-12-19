@@ -19,7 +19,8 @@ function App() {
           shadow-mapSize-height={1024}
         />
         <ExamRoom />
-        <Patient position={[0.9, 0, 0.6]} rotation={[0, -Math.PI / 2, 0]} />
+        {/* 患者は椅子の手前（医師側）に立ち、医師のほうを向く */}
+        <Patient position={[0.3, 0, 0.6]} rotation={[0, -Math.PI / 2, 0]} />
         <OrbitControls target={[0, 0.9, 0]} maxPolarAngle={Math.PI / 2.05} minDistance={2} maxDistance={12} />
       </Canvas>
       <h1 className="title">
