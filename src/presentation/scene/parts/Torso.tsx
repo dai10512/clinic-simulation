@@ -3,7 +3,7 @@ import { SplineCurve, Vector2 } from 'three'
 
 /**
  * やわらかい胴体：腰がやや細く、胸〜肩にかけて広がり、肩の線は丸い。箱は使わない。
- * 原点が中心。高さ h（-h/2 〜 +h/2）、幅 w（肩の最大幅）、奥行き d。上は首の太さにすぼまる。
+ * 原点が中心。高さ h（-h/2 〜 +0.56h：首のつけねへ僧帽筋のなだらかな坂）、幅 w（肩の最大幅）、奥行き d。上は首の太さにすぼまる。
  */
 export function Torso({
   h,
@@ -31,9 +31,10 @@ export function Torso({
       new Vector2(r * waist, -h * 0.3),
       new Vector2(r * 0.95, h * 0.12),
       new Vector2(r, h * 0.36),
-      new Vector2(r * 0.86, h * 0.47),
-      new Vector2(r * 0.42, h * 0.5 - 0.004),
-      new Vector2(0.07 / Math.max(w, 0.1), h / 2),
+      new Vector2(r * 0.9, h * 0.45),
+      new Vector2(r * 0.62, h * 0.5),
+      new Vector2(r * 0.4, h * 0.535),
+      new Vector2(0.078 / Math.max(w, 0.1), h * 0.56),
     ]
     return new SplineCurve(k).getPoints(28)
   }, [h, waist, w])

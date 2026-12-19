@@ -324,21 +324,21 @@ export function Patient({
         <group ref={upper} position={[0, 0.88, 0]}>
           <group position={[0, -0.88, 0]}>
             {/* 胴体 */}
-            <Torso h={0.58} w={0.42} d={0.24} color={look.shirt} position={[0, 1.2, 0]} />
+            <Torso h={0.58} w={0.42} d={0.24} color={look.shirt} waist={1} position={[0, 1.2, 0]} />
             {/* 首と頭 */}
             <mesh position={[0, 1.52, 0]} castShadow>
               <cylinderGeometry args={[0.05, 0.05, 0.1, 12]} />
               <meshStandardMaterial color={look.skin} />
             </mesh>
-            <mesh position={[0, 1.68, 0]} castShadow>
+            <mesh position={[0, 1.65, 0]} castShadow>
               <sphereGeometry args={[0.13, 24, 16]} />
               <meshStandardMaterial color={look.skin} />
             </mesh>
-            <group position={[0, 1.68, 0]}>
+            <group position={[0, 1.65, 0]}>
               <Face r={0.13} expression="neutral" skin={look.skin} brow={look.hair === '#e8e8e8' ? '#a9a9a9' : '#4a3a30'} />
             </group>
             {/* 髪（高齢の患者は白髪） */}
-            <group position={[0, 1.68, 0]}>
+            <group position={[0, 1.65, 0]}>
               <Hair r={0.13} color={look.hair} kind={female ? 'bun' : 'short'} />
             </group>
             <Arm x={-0.27} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
@@ -346,7 +346,7 @@ export function Patient({
           </group>
         </group>
         {/* 腰 */}
-        <mesh position={[0, 0.9, 0]} scale={[0.4, 0.3, 0.23]} castShadow>
+        <mesh position={[0, 0.9, 0]} scale={[0.38, 0.3, 0.22]} castShadow>
           <sphereGeometry args={[0.5, 20, 14]} />
           <meshStandardMaterial color={look.pants} roughness={0.85} />
         </mesh>

@@ -73,8 +73,8 @@ function NurseBody(props: ThreeElements['group']) {
         {/* 胴（白衣のチュニック） */}
         <Torso h={0.64} w={0.38} d={0.22} color={UNIFORM} position={[0, 1.1, 0]} />
         {/* えり元：首のつけねに沿った、うすい青緑の細い輪（胴の上の面にぴったり） */}
-        <mesh position={[0, 1.412, 0.005]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.066, 0.009, 8, 28]} />
+        <mesh position={[0, 1.447, 0.003]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.077, 0.008, 8, 28]} />
           <meshStandardMaterial color={TRIM} roughness={0.85} />
         </mesh>
         <mesh position={[0.1, 1.24, 0.1115]}>
@@ -102,14 +102,14 @@ function NurseBody(props: ThreeElements['group']) {
           <cylinderGeometry args={[0.05, 0.055, 0.14, 16]} />
           <meshStandardMaterial color={SKIN} />
         </mesh>
-        <mesh position={[0, 1.62, 0]} castShadow>
+        <mesh position={[0, 1.59, 0]} castShadow>
           <sphereGeometry args={[0.115, 24, 16]} />
           <meshStandardMaterial color={SKIN} />
         </mesh>
-        <group position={[0, 1.62, 0]}>
+        <group position={[0, 1.59, 0]}>
           <Face r={0.115} />
         </group>
-        <group position={[0, 1.62, 0]}>
+        <group position={[0, 1.59, 0]}>
           <Hair r={0.115} color="#3a2a22" kind="bun" />
         </group>
       </group>
