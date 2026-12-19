@@ -24,6 +24,10 @@ type State = {
   soapO: string[]
   assessmentId: string | null
   decisionId: string | null
+  /** 直近に振り分けたメモ（ドロップ直後の反応用）。n は操作のたびに増える */
+  flash: { id: string; section: 'S' | 'O'; n: number } | null
+  /** カルテの初回ガイドを閉じたか（端末に覚えておく） */
+  tutorialSeen: boolean
 
   /** 起動時に一度だけ呼び、症例の一覧を読み込む */
   init: (repo: CaseRepository) => void
@@ -35,6 +39,7 @@ type State = {
   toggleSoap: (section: 'S' | 'O', id: string) => void
   /** メモを S か O に入れる（もう一方に入っていれば移す）。null は振り分けを外す */
   placeSoap: (section: 'S' | 'O' | null, id: string) => void
+  dismissTutorial: () => void
   goDecision: () => void
   backToRoom: () => void
   setAssessment: (id: string) => void
@@ -54,15 +59,25 @@ const initialProgress = {
   soapO: [],
   assessmentId: null,
   decisionId: null,
+  flash: null as State['flash'],
+}
+
+const TUTORIAL_KEY = 'clinic-sim:chart-tutorial-seen'
+const readTutorialSeen = () => {
+  try {
+    return globalThis.localStorage?.getItem(TUTORIAL_KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
 const addOnce = (list: string[], id: string) => (list.includes(id) ? list : [...list, id])
-const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
 
 export const useGame = create<State>((set, get) => ({
   cases: [],
   caseData: null,
   ...initialProgress,
+  tutorialSeen: readTutorialSeen(),
 
   init: (repo) => set({ cases: repo.list() }),
 
@@ -82,8 +97,12 @@ export const useGame = create<State>((set, get) => ({
     set((s) => ({ doneExams: addOnce(s.doneExams, examId), animation: item.animation, bubble: null }))
   },
 
-  toggleSoap: (section, id) =>
-    set((s) => (section === 'S' ? { soapS: toggle(s.soapS, id) } : { soapO: toggle(s.soapO, id) })),
+  // 1つのメモは S か O の片方だけ。すでにその欄にあればチェックを外す、もう一方にあれば移す
+  toggleSoap: (section, id) => {
+    const s = get()
+    const inSection = (section === 'S' ? s.soapS : s.soapO).includes(id)
+    get().placeSoap(inSection ? null : section, id)
+  },
 
   placeSoap: (section, id) =>
     set((s) => {
@@ -91,8 +110,18 @@ export const useGame = create<State>((set, get) => ({
       const soapO = s.soapO.filter((x) => x !== id)
       if (section === 'S') soapS.push(id)
       if (section === 'O') soapO.push(id)
-      return { soapS, soapO }
+      const flash = section ? { id, section, n: (s.flash?.n ?? 0) + 1 } : s.flash
+      return { soapS, soapO, flash }
     }),
+
+  dismissTutorial: () => {
+    try {
+      globalThis.localStorage?.setItem(TUTORIAL_KEY, '1')
+    } catch {
+      // 保存できなくても、この画面を開いているあいだは出さない
+    }
+    set({ tutorialSeen: true })
+  },
 
   goDecision: () => set({ phase: 'decision', bubble: null, animation: 'none' }),
   backToRoom: () => set({ phase: 'room', mode: 'chart' }),

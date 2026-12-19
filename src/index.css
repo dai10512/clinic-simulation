@@ -876,3 +876,463 @@ button.advance {
   outline: 2px dashed #ffd166;
   background: rgba(255, 209, 102, 0.12);
 }
+
+/* ================= カルテの初心者向けの直し ================= */
+
+/* サイドバー：見出しは1行、ボタンは2行目。たたむボタン */
+.sb-head h1 {
+  flex: 1;
+  white-space: nowrap;
+}
+.sb-tools-row {
+  justify-content: flex-start;
+}
+.sb-tools {
+  flex-wrap: wrap;
+}
+.sb-collapse {
+  padding: 2px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sidebar.collapsed {
+  bottom: auto;
+  width: 260px;
+}
+.sidebar.collapsed .sb-collapse {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.app.sb-off .overlay {
+  padding-left: 0;
+}
+.app.sb-off .subtitle {
+  left: 16px;
+}
+
+/* パソコン中のサイドバーの先頭：いまの段階 */
+.pc-stage {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(47, 111, 85, 0.45);
+  font-size: 15px;
+}
+.pc-stage b {
+  margin-left: 4px;
+  color: #ffe08a;
+}
+.pc-stage-no {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  color: #2f6f55;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 見返しのカード：次の1枚を目立たせる・置いた直後の反応 */
+.ref-card.next {
+  outline: 2px solid #ffd166;
+  background: rgba(255, 209, 102, 0.14) !important;
+}
+.ref-next {
+  color: #ffd166;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ref-card.just-placed,
+.soap-box li.just-placed {
+  animation: placed-pop 0.9s ease-out;
+}
+.soap-box.just-dropped {
+  animation: box-flash 0.9s ease-out;
+}
+@keyframes placed-pop {
+  0% {
+    transform: scale(1.04);
+    background: #ffd166;
+    color: #1f2328;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes box-flash {
+  0% {
+    box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.9);
+    background: rgba(255, 209, 102, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 209, 102, 0);
+  }
+}
+
+/* 初回の案内（操作をふさがないよう、画面の下に置く） */
+.tutorial {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  z-index: 90;
+  width: min(520px, calc(100vw - 340px));
+  transform: translateX(-30%);
+  padding: 14px 18px;
+  border: 2px solid #ffd166;
+  border-radius: 12px;
+  background: rgba(20, 24, 28, 0.96);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+.tutorial h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.tutorial ol {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.tutorial li b:first-child {
+  color: #ffd166;
+}
+.tutorial button {
+  padding: 8px 16px;
+}
+
+/* 判断へ進む：大きな主ボタンと、画面内の確認 */
+.proceed-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.pc-onscreen .proceed-btn {
+  padding: 8px 12px;
+  font-size: 16px;
+}
+.proceed-btn.in-step {
+  margin-top: 6px;
+}
+.proceed-confirm {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 2px solid #ffd166;
+  border-radius: 10px;
+  background: rgba(58, 53, 32, 0.9);
+}
+.proceed-confirm p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.proceed-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+.proceed-confirm-actions button {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.pc-onscreen .proceed-confirm-actions button {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+/* カルテ：進み具合・S/O の説明・A/P は控えめ・チェックボックス */
+.chart-progress {
+  margin: 0 0 6px;
+}
+.chart-progress-text {
+  font-size: 18px;
+}
+.chart-progress-text b {
+  color: #ffd166;
+  font-size: 22px;
+}
+.all-done {
+  font-size: 14px;
+  color: #9fd8bf;
+}
+.chart-progress-bar {
+  height: 10px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.chart-progress-bar div {
+  height: 100%;
+  border-radius: 999px;
+  background: #6fc3a0;
+  transition: width 0.3s;
+}
+.box-hint {
+  margin: 0 0 3px;
+  color: #ffe08a;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pc-onscreen .box-hint {
+  font-size: 12px;
+}
+.soap-later {
+  margin: 0 0 6px;
+  color: #8fa5ab;
+  font-size: 11px;
+  opacity: 0.8;
+}
+.soap-later b {
+  display: inline-block;
+  width: 1.3em;
+  border-radius: 3px;
+  background: #3b4a4f;
+  text-align: center;
+}
+.soap-alt {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.soap-alt summary {
+  cursor: pointer;
+  color: #a9c1c8;
+  padding: 2px 0;
+}
+.chk {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+.chk input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  cursor: pointer;
+}
+.pc-onscreen .soap-table td:not(:first-child),
+.pc-onscreen .soap-table th:not(:first-child) {
+  width: 3em;
+}
+
+/* 判断：書いたカルテの要約と、カード風の選択肢 */
+.soap-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+}
+.soap-summary h4 {
+  margin: 0 0 2px;
+  font-size: 12px;
+}
+.soap-summary ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.soap-summary .empty {
+  margin: 0;
+  color: #9aa;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  padding: 12px 14px;
+  border: 2px solid #4a5058;
+  border-radius: 10px;
+  background: #2b2f35;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.choice input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #2fa36b;
+}
+.choice:hover {
+  border-color: #6fc3a0;
+}
+.choice.selected {
+  border-color: #6fc3a0;
+  background: #2f6f55;
+}
+
+/* 答え合わせ：ボタンはスクロールせずに見える */
+.card.result-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.result-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.result-actions {
+  flex: none;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #444;
+}
+.result-actions button {
+  padding: 10px 18px;
+  font-size: 15px;
+}
+
+/* ================= ぬるっと動く（短く・控えめに） ================= */
+:root {
+  --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+/* ボタン：触ったとき・押したとき */
+button {
+  transition:
+    background-color 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out),
+    transform 0.12s var(--ease-out),
+    opacity 0.18s var(--ease-out);
+}
+button:not(:disabled):hover {
+  border-color: #b5c2c9;
+  background-color: #373d45;
+}
+button.primary:not(:disabled):hover {
+  background-color: #378464;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* サイドバー・各画面は、出るときだけ軽くスライド／フェード（レイアウトは動かさない） */
+.sidebar {
+  animation: sb-in 0.26s var(--ease-out);
+}
+@keyframes sb-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.overlay {
+  animation: fade-in 0.22s var(--ease-out);
+}
+.overlay > .card {
+  animation: card-in 0.3s var(--ease-out);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+/* 段の開け閉め：高さ＋透明度（grid の 0fr→1fr で、内容の高さにぴったり合わせる） */
+.step-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.26s var(--ease-out),
+    opacity 0.2s var(--ease-out),
+    visibility 0s linear 0.26s;
+}
+.step-collapse.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.step-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.step,
+.step-head,
+.step .dot,
+.chev {
+  transition:
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out);
+}
+
+/* 終わった段の ✓ はポンと出る */
+.dot-check {
+  animation: check-pop 0.32s var(--ease-out);
+}
+@keyframes check-pop {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 初回の案内：ふわっと出る（位置は変えない） */
+.tutorial {
+  animation: tutorial-in 0.3s var(--ease-out);
+}
+@keyframes tutorial-in {
+  from {
+    opacity: 0;
+    transform: translateX(-30%) translateY(10px) scale(0.97);
+  }
+}
+
+/* 進み具合の棒・見返しカードの状態 */
+.chart-progress-bar div {
+  transition: width 0.32s var(--ease-out);
+}
+.ref-card,
+.soap-box,
+.choice,
+.proceed-btn {
+  transition:
+    background-color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    outline-color 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out),
+    transform 0.12s var(--ease-out);
+}
+.proceed-confirm {
+  animation: card-in 0.22s var(--ease-out);
+}
+.soap-box li,
+.soap-summary li {
+  animation: fade-in 0.2s var(--ease-out);
+}
+
+/* 動きを減らす設定のときは、ほぼ止める */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

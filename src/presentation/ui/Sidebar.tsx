@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
+import { create } from 'zustand'
 import { useGame, type RoomMode } from '../../application/gameStore'
 import { guideFor, STEPS } from '../../application/guide'
 import { useDoctor, usePc } from '../scene/doctorState'
 import type { ViewMode } from '../scene/ClinicScene'
 import { useRoof } from '../scene/roofState'
 import { ControlsHelp } from './ControlsHelp'
+import { ProceedButton, useJustPlaced, useUnsortedCount } from './ProceedButton'
 import { StandToggle } from './StandToggle'
 
 export const DISCLAIMER = '学習用の簡略化で、医療行為の判断には使わないでください'
+
+/** サイドバーをたたんでいるか（3D の画面を広く見たいとき用） */
+export const useSidebarCollapsed = create<{ collapsed: boolean; toggle: () => void }>((set) => ({
+  collapsed: false,
+  toggle: () => set((s) => ({ collapsed: !s.collapsed })),
+}))
 
 /** 段階 → 診察室の mode（問診・診察・カルテの3つだけ対応） */
 const STEP_MODE: Record<number, RoomMode> = {
@@ -23,14 +31,40 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
   const pc = usePc((s) => s.open)
   const roofOpen = useRoof((s) => s.open)
   const toggleRoof = useRoof((s) => s.toggle)
+  const collapsed = useSidebarCollapsed((s) => s.collapsed)
+  const toggleCollapsed = useSidebarCollapsed((s) => s.toggle)
+
+  // タイトル画面では、中身が空なので出さない（注意書きはタイトルのカードにある）
+  if (phase === 'title') return null
+
+  if (collapsed) {
+    return (
+      <>
+        <aside key="collapsed" className="sidebar collapsed" aria-label="サイドバー（たたんでいます）">
+          <button type="button" className="sb-collapse" aria-expanded={false} onClick={toggleCollapsed}>
+            ☰ メニューを開く
+          </button>
+          <p className="disclaimer">
+            <span className="dev-badge">開発版（サンプル）</span>
+            {DISCLAIMER}
+          </p>
+        </aside>
+        <StandToggle view={view} />
+      </>
+    )
+  }
 
   // パソコンを使っているあいだは、サイドバーを「カルテを書くときの見返し」にする
   if (pc) {
     return (
-      <aside className="sidebar pc-ref" aria-label="見返し">
+      <aside key="pc" className="sidebar pc-ref" aria-label="見返し">
         <header className="sb-head">
           <h1>カルテを書く：見返し</h1>
+          <button type="button" className="sb-collapse" aria-expanded onClick={toggleCollapsed} title="サイドバーをたたむ">
+            ◀
+          </button>
         </header>
+        <PcStage />
         <Reference />
         <p className="disclaimer">
           <span className="dev-badge">開発版（サンプル）</span>
@@ -42,9 +76,14 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
 
   return (
     <>
-      <aside className="sidebar" aria-label="サイドバー">
+      <aside key="main" className="sidebar" aria-label="サイドバー">
         <header className="sb-head">
           <h1>脳神経内科（架空）</h1>
+          <button type="button" className="sb-collapse" aria-expanded onClick={toggleCollapsed} title="サイドバーをたたむ">
+            ◀
+          </button>
+        </header>
+        <div className="sb-head sb-tools-row">
           <div className="sb-tools">
             <button type="button" aria-expanded={help} title="操作方法" onClick={() => setHelp(!help)}>
               ？
@@ -58,7 +97,7 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
                   usePc.getState().setOpen(true)
                 }}
               >
-                💻 カルテ
+                💻 パソコンでカルテを書く
               </button>
             )}
             {view === 'overview' && (
@@ -79,8 +118,8 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
               </button>
             </div>
           )}
-        </header>
-        {phase !== 'title' && <Stepper />}
+        </div>
+        <Stepper />
         <p className="disclaimer">
           <span className="dev-badge">開発版（サンプル）</span>
           {DISCLAIMER}
@@ -91,12 +130,28 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
   )
 }
 
+/** パソコンを使っているあいだ、サイドバーの上に出し続ける「いまの段階」 */
+function PcStage() {
+  const { total, sorted } = useUnsortedCount()
+  return (
+    <p className="pc-stage" role="status">
+      <span className="pc-stage-no">4</span> カルテ{' '}
+      <b>
+        {sorted}/{total}
+      </b>
+    </p>
+  )
+}
+
 /** これまでに分かったこと（読むだけ）。症例データとストアの値だけを使う */
 function Reference() {
   const { caseData: c, askedHistory: asked, doneExams: done, soapS, soapO, placeSoap } = useGame()
+  const just = useJustPlaced()
   if (!c) return <div className="sb-body" />
   const qs = c.history.filter((h) => asked.includes(h.id)).map((h) => ({ id: h.id, q: h.label, a: h.answer }))
   const es = c.exams.filter((e) => done.includes(e.id)).map((e) => ({ id: e.id, q: e.label, a: e.finding }))
+  const isPlaced = (id: string) => soapS.includes(id) || soapO.includes(id)
+  const nextId = [...qs, ...es].find((m) => !isPlaced(m.id))?.id
   const card = (m: { id: string; q: string; a: string }) => {
     const where = soapS.includes(m.id) ? 'S' : soapO.includes(m.id) ? 'O' : null
     return (
@@ -104,12 +159,13 @@ function Reference() {
         key={m.id}
         draggable
         data-card-id={m.id}
-        className={`ref-card${where ? ' placed' : ''}`}
+        className={`ref-card${where ? ' placed' : ''}${m.id === nextId ? ' next' : ''}${just?.id === m.id ? ' just-placed' : ''}`}
         onDragStart={(e) => {
           e.dataTransfer.setData('text/plain', m.id)
           e.dataTransfer.effectAllowed = 'move'
         }}
       >
+        {m.id === nextId && <span className="ref-next">👉 次はこのカード</span>}
         <span className="ref-q">{m.q}</span>
         <span className="ref-a">{m.a}</span>
         {where && (
@@ -125,7 +181,9 @@ function Reference() {
   }
   return (
     <section className="sb-body ref" aria-label="これまでに分かったこと">
-      <p className="muted">カードを、画面の S（患者の話）か O（診察で見たこと）へドラッグして、カルテに入れます。</p>
+      <p className="muted">
+        カードを、画面の <b>S</b>（患者さんが話したこと）か <b>O</b>（診察で分かったこと）へドラッグして、カルテに入れます。
+      </p>
       <h3>問診（患者さんの答え）</h3>
       {qs.length === 0 ? <p className="muted">まだ聞いていません</p> : <ul className="ref-list">{qs.map(card)}</ul>}
       <h3>診察で分かったこと</h3>
@@ -264,8 +322,7 @@ function Stepper() {
       return (
         <>
           <p className="muted">
-            集めたメモを、S（患者の話）と
-            O（診察で見たこと）に振り分けて、カルテにまとめます。問診・診察の途中でも、パソコンで書けます。
+            集めたメモを、S（患者さんが話したこと）と O（診察で分かったこと）に振り分けて、カルテにまとめます。問診・診察の途中でも、パソコンで書けます。
           </p>
           <p className="status">
             S {soapS.length}件・O {soapO.length}件 振り分け済み（メモ {asked.length + done.length}個中 {sorted}個）
@@ -279,8 +336,9 @@ function Stepper() {
               usePc.getState().setOpen(true)
             }}
           >
-            パソコンを開く
+            パソコンでカルテを書く
           </button>
+          {phase === 'room' && <ProceedButton className="in-step" />}
         </>
       )
     if (i === 4)
@@ -288,9 +346,7 @@ function Stepper() {
         <>
           <p className="muted">カルテをもとに、「考えられること（A）」と「次にすること（P）」を選びます。</p>
           {phase === 'room' && (
-            <button type="button" className="primary" onClick={s.goDecision}>
-              判断へ進む
-            </button>
+            <ProceedButton className="in-step" />
           )}
           {phase === 'decision' && (
             <p className="status">
@@ -329,8 +385,11 @@ function Stepper() {
                 <span className="chev">{isOpen ? '▾' : '▸'}</span>
               </button>
               {i === current && <p className="next-action">{next}</p>}
-              {isOpen && state !== 'todo' && <div className="step-body">{body(i)}</div>}
-              {isOpen && state === 'todo' && <div className="step-body">{body(i)}</div>}
+              <div className={`step-collapse${isOpen ? ' open' : ''}`} aria-hidden={!isOpen}>
+                <div className="step-collapse-inner">
+                  <div className="step-body">{body(i)}</div>
+                </div>
+              </div>
             </li>
           )
         })}

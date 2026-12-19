@@ -66,24 +66,42 @@ export function DecisionScreen() {
   const setDecision = useGame((s) => s.setDecision)
   const submit = useGame((s) => s.submit)
   const backToRoom = useGame((s) => s.backToRoom)
+  const soapS = useGame((s) => s.soapS)
+  const soapO = useGame((s) => s.soapO)
   if (!c) return null
+  const memoText = (id: string) =>
+    c.history.find((h) => h.id === id)?.memo ?? c.exams.find((e) => e.id === id)?.finding ?? id
   return (
     <div className="overlay">
-      <div className="card wide">
+      <div className="card wide scroll">
         <h2>判断</h2>
+        <div className="soap-summary" aria-label="書いたカルテ（S・O）">
+          <div>
+            <h4>
+              <b>S</b> 患者さんが話したこと
+            </h4>
+            {soapS.length === 0 ? <p className="empty">なし</p> : <ul>{soapS.map((id) => <li key={id}>{memoText(id)}</li>)}</ul>}
+          </div>
+          <div>
+            <h4>
+              <b>O</b> 診察で分かったこと
+            </h4>
+            {soapO.length === 0 ? <p className="empty">なし</p> : <ul>{soapO.map((id) => <li key={id}>{memoText(id)}</li>)}</ul>}
+          </div>
+        </div>
         <p className="decision-intro">カルテの S・O をもとに、次の順で2つ選びます。選び終わったら「答え合わせ」を押します。</p>
         <fieldset>
           <legend>① 考えられること（A）</legend>
           <p className="muted">集めた情報から、いちばんありそうなものを1つ選びます。</p>
           {c.assessment.map((a) => (
-            <label key={a.id} className="choice">
+            <label key={a.id} className={`choice${assessmentId === a.id ? ' selected' : ''}`}>
               <input
                 type="radio"
                 name="assessment"
                 checked={assessmentId === a.id}
                 onChange={() => setAssessment(a.id)}
               />
-              {a.label}
+              <span>{a.label}</span>
             </label>
           ))}
         </fieldset>
@@ -91,9 +109,9 @@ export function DecisionScreen() {
           <legend>② 次にすること（P）</legend>
           <p className="muted">この患者さんへの、これからの進め方を1つ選びます。</p>
           {c.decision.map((d) => (
-            <label key={d.id} className="choice">
+            <label key={d.id} className={`choice${decisionId === d.id ? ' selected' : ''}`}>
               <input type="radio" name="decision" checked={decisionId === d.id} onChange={() => setDecision(d.id)} />
-              {d.label}
+              <span>{d.label}</span>
             </label>
           ))}
         </fieldset>
@@ -125,7 +143,8 @@ export function ResultScreen() {
 
   return (
     <div className="overlay">
-      <div className="card wide scroll">
+      <div className="card wide result-card">
+        <div className="result-body">
         <h2>
           答え合わせ{' '}
           <span className="score">
@@ -195,8 +214,9 @@ export function ResultScreen() {
             <li key={`oe-${id}`}>O には入れないもの：{labelOf(id)}</li>
           ))}
         </ul>
+        </div>
 
-        <div className="actions">
+        <div className="actions result-actions">
           <button type="button" onClick={s.backToTitle}>
             タイトルへ
           </button>

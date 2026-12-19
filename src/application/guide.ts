@@ -45,7 +45,7 @@ export function guideFor(g: GuideInput): Guide {
       }
       const unsorted = g.memoCount - g.sortedCount
       if (unsorted > 0) {
-        return { current: 3, next: `PC でカルテを書きましょう（メモをあと${unsorted}個振り分け）` }
+        return { current: 3, next: `パソコンでカルテを書きましょう（メモをあと${unsorted}個振り分け）` }
       }
       return { current: 3, next: '判断へ進みましょう（カルテの「判断へ進む」）' }
     }

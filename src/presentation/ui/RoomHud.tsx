@@ -12,6 +12,7 @@ export function RoomHud() {
   return (
     <>
       {bubble && !pc && <Subtitle key={bubble} text={bubble} />}
+      {pc && <ChartTutorial />}
       {pc && (
         // パソコンを使っているあいだ：カルテは3Dのモニターの画面に出る（MonitorSpot）。ここには閉じるボタンだけ
         <button type="button" className="pc-close" onClick={() => usePc.getState().setOpen(false)}>
@@ -19,6 +20,32 @@ export function RoomHud() {
         </button>
       )}
     </>
+  )
+}
+
+/** カルテを初めて開いたときだけ出す、3つの手順の案内。閉じたら、二度と出さない（画面は操作をふさがない） */
+function ChartTutorial() {
+  const seen = useGame((s) => s.tutorialSeen)
+  const dismiss = useGame((s) => s.dismissTutorial)
+  if (seen) return null
+  return (
+    <div className="tutorial" role="dialog" aria-label="カルテの書き方">
+      <h2>カルテの書き方（3ステップ）</h2>
+      <ol>
+        <li>
+          <b>①</b> 左のメモカードを選ぶ
+        </li>
+        <li>
+          <b>②</b> 患者さんが話したことは <b>S</b> へ、診察で分かったことは <b>O</b> へ、カードをドラッグ
+        </li>
+        <li>
+          <b>③</b> 終わったら「判断へ進む」を押す
+        </li>
+      </ol>
+      <button type="button" className="primary" onClick={dismiss}>
+        わかった（もう表示しない）
+      </button>
+    </div>
   )
 }
 
