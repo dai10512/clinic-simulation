@@ -4,6 +4,7 @@ import type { Group } from 'three'
 import { openExamDoor } from './patientDoor'
 import { RoundedBox } from '@react-three/drei'
 import { Hair } from './parts/Hair'
+import { JointedArm } from './parts/JointedArm'
 import { Face } from './parts/Face'
 import { Human, type HumanAnim, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
@@ -382,28 +383,21 @@ export function Patient({
 type Ref = React.RefObject<Group | null>
 
 function Arm({ x, look, shoulderRef, elbowRef, handRef }: { x: number; look: Look; shoulderRef: Ref; elbowRef: Ref; handRef?: Ref }) {
+  // 長そでのシャツ。肩 → 上腕 → ひじ → 前腕 → 手（ふるえは手首の handRef、肘の動きは elbowRef）
   return (
-    <group ref={shoulderRef} position={[x, 1.42, 0]}>
-      {/* 上腕 */}
-      <mesh position={[0, -0.14, 0]} castShadow>
-        <capsuleGeometry args={[0.055, 0.18, 6, 12]} />
-        <meshStandardMaterial color={look.shirt} />
-      </mesh>
-      <group ref={elbowRef} position={[0, -0.28, 0]}>
-        {/* 前腕 */}
-        <mesh position={[0, -0.11, 0]} castShadow>
-          <capsuleGeometry args={[0.05, 0.16, 6, 12]} />
-          <meshStandardMaterial color={look.shirt} />
-        </mesh>
-        {/* 手首を支点に手を動かせるようにする */}
-        <group ref={handRef} position={[0, -0.24, 0]}>
-          <mesh position={[0, -0.04, 0]} castShadow>
-            <sphereGeometry args={[0.055, 16, 12]} />
-            <meshStandardMaterial color={look.skin} />
-          </mesh>
-        </group>
-      </group>
-    </group>
+    <JointedArm
+      side={x > 0 ? 1 : -1}
+      sleeve={look.shirt}
+      skin={look.skin}
+      longSleeve
+      r={0.052}
+      upperLen={0.28}
+      foreLen={0.24}
+      position={[x, 1.42, 0]}
+      shoulderRef={shoulderRef}
+      elbowRef={elbowRef}
+      handRef={handRef}
+    />
   )
 }
 

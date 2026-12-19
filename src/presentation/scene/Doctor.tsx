@@ -4,6 +4,7 @@ import type { Group } from 'three'
 import { doctorBody } from './doctorState'
 import { RoundedBox } from '@react-three/drei'
 import { Hair } from './parts/Hair'
+import { JointedArm } from './parts/JointedArm'
 import { Face } from './parts/Face'
 import { Human, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
@@ -119,16 +120,21 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
       ))}
       {!lowerOnly && (
         <>
-          {[-0.26, 0.26].map((x) => (
-            <mesh key={x} position={[x, 1.2, 0]} castShadow>
-              <capsuleGeometry args={[0.05, 0.46, 6, 12]} />
-              <meshStandardMaterial color={COAT} roughness={0.85} />
-            </mesh>
+          {[-1, 1].map((sd) => (
+            <JointedArm
+              key={sd}
+              side={sd as 1 | -1}
+              sleeve={COAT}
+              skin={SKIN}
+              longSleeve
+              r={0.05}
+              upperLen={0.28}
+              foreLen={0.25}
+              position={[sd * 0.255, 1.46, 0]}
+              rotation={[0, 0, sd * 0.06]}
+              elbowRotation={[-0.2, 0, 0]}
+            />
           ))}
-          <mesh position={[0, 1.62, 0]} castShadow>
-            <sphereGeometry args={[0.11, 24, 16]} />
-            <meshStandardMaterial color={SKIN} />
-          </mesh>
           <mesh position={[0, 1.5, 0]} castShadow>
             <cylinderGeometry args={[0.05, 0.055, 0.14, 16]} />
             <meshStandardMaterial color={SKIN} roughness={0.8} />
@@ -193,23 +199,19 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
       ))}
       {/* 腕：前腕を もも の上に乗せ、手を膝のあたりに置く（一人称で下を見ると見える） */}
       {[-0.21, 0.21].map((x) => (
-        <group key={x} position={[x, seat + 0.48, -0.05]} rotation={[-0.3, 0, x > 0 ? 0.06 : -0.06]}>
-          <mesh position={[0, -0.13, 0]} castShadow>
-            <capsuleGeometry args={[0.045, 0.18, 6, 12]} />
-            <meshStandardMaterial color={coat} />
-          </mesh>
-          <group position={[0, -0.27, 0]} rotation={[-1.15, 0, x > 0 ? -0.5 : 0.5]}>
-            <mesh position={[0, -0.12, 0]} castShadow>
-              <capsuleGeometry args={[0.04, 0.17, 6, 12]} />
-              <meshStandardMaterial color={coat} />
-            </mesh>
-            {/* 手（指をそろえて少し平たく） */}
-            <mesh position={[0, -0.27, 0.01]} castShadow>
-              <boxGeometry args={[0.075, 0.1, 0.035]} />
-              <meshStandardMaterial color={skin} />
-            </mesh>
-          </group>
-        </group>
+        <JointedArm
+          key={x}
+          side={x > 0 ? 1 : -1}
+          sleeve={coat}
+          skin={skin}
+          longSleeve
+          r={0.045}
+          upperLen={0.27}
+          foreLen={0.25}
+          position={[x, seat + 0.48, -0.05]}
+          rotation={[-0.3, 0, x > 0 ? 0.06 : -0.06]}
+          elbowRotation={[-1.15, 0, x > 0 ? -0.5 : 0.5]}
+        />
       ))}
       {showHead && (
         <>

@@ -3,6 +3,7 @@ import { useFrame, type ThreeElements } from '@react-three/fiber'
 import { Shape, Vector2, type Group } from 'three'
 import { RoundedBox } from '@react-three/drei'
 import { Hair } from './parts/Hair'
+import { JointedArm } from './parts/JointedArm'
 import { Face } from './parts/Face'
 import { Human } from './models/Human'
 import { useVisualStyle } from './visualStyle'
@@ -71,18 +72,21 @@ function NurseBody(props: ThreeElements['group']) {
           <boxGeometry args={[0.08, 0.04, 0.005]} />
           <meshStandardMaterial color="#ffffff" />
         </mesh>
-        {/* 腕：前で手を重ねる */}
-        {[-0.24, 0.24].map((x) => (
-          <group key={x} position={[x, 1.36, 0]} rotation={[-0.35, 0, x > 0 ? 0.15 : -0.15]}>
-            <mesh position={[0, -0.2, 0]} castShadow>
-              <capsuleGeometry args={[0.05, 0.3, 6, 12]} />
-              <meshStandardMaterial color={UNIFORM} />
-            </mesh>
-            <mesh position={[x > 0 ? -0.05 : 0.05, -0.42, 0.04]} castShadow>
-              <sphereGeometry args={[0.05, 12, 10]} />
-              <meshStandardMaterial color={SKIN} />
-            </mesh>
-          </group>
+        {/* 腕：前で手を重ねる（半そでなので前腕は肌） */}
+        {[-1, 1].map((sd) => (
+          <JointedArm
+            key={sd}
+            side={sd as 1 | -1}
+            sleeve={UNIFORM}
+            skin={SKIN}
+            longSleeve={false}
+            r={0.048}
+            upperLen={0.26}
+            foreLen={0.23}
+            position={[sd * 0.235, 1.36, 0]}
+            rotation={[-0.2, 0, sd * 0.12]}
+            elbowRotation={[-1.0, sd * 0.25, 0]}
+          />
         ))}
         {/* 頭・髪（後ろでまとめる） */}
         <mesh position={[0, 1.45, 0]}>
