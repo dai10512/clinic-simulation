@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '../../application/gameStore'
 import { usePc } from '../scene/doctorState'
+import { DISCLAIMER } from './Sidebar'
 
 /** 3. 診察室の画面：3D の下端に患者の字幕と、パソコンの閉じるボタン。操作・メモは左のサイドバー（Sidebar） */
 export function RoomHud() {
@@ -42,6 +43,8 @@ function ChartTutorial() {
           <b>③</b> 終わったら「判断へ進む」を押す
         </li>
       </ol>
+      {/* 狭い画面では、この案内がサイドバーの注意書きに重なるので、ここにも出す */}
+      <p className="tutorial-note">{DISCLAIMER}</p>
       <button type="button" className="primary" onClick={dismiss}>
         わかった（もう表示しない）
       </button>

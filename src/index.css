@@ -1369,3 +1369,10 @@ button:not(:disabled):active {
     transform: translateY(10px) scale(0.97);
   }
 }
+
+/* 案内の中の注意書き（サイドバーの注意書きに重なっても、常に読めるように） */
+.tutorial-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #ffd166;
+}
