@@ -41,28 +41,28 @@ function NurseBody(props: ThreeElements['group']) {
       {[-0.09, 0.09].map((x) => (
         <group key={x} position={[x, 0.84, 0]}>
           <mesh castShadow>
-            <sphereGeometry args={[0.075, 12, 9]} />
+            <sphereGeometry args={[0.075, 24, 16]} />
             <meshStandardMaterial color={UNIFORM} roughness={0.85} />
           </mesh>
           <mesh position={[0, -0.2, 0]} castShadow>
-            <capsuleGeometry args={[0.07, 0.26, 3, 10]} />
+            <capsuleGeometry args={[0.07, 0.26, 6, 16]} />
             <meshStandardMaterial color={UNIFORM} roughness={0.85} />
           </mesh>
           <group position={[0, -0.4, 0]}>
             <mesh castShadow>
-              <sphereGeometry args={[0.064, 12, 9]} />
+              <sphereGeometry args={[0.064, 24, 16]} />
               <meshStandardMaterial color={UNIFORM} roughness={0.85} />
             </mesh>
             <mesh position={[0, -0.19, 0]} castShadow>
-              <capsuleGeometry args={[0.055, 0.26, 3, 10]} />
+              <capsuleGeometry args={[0.055, 0.26, 6, 16]} />
               <meshStandardMaterial color={UNIFORM} roughness={0.85} />
             </mesh>
             <mesh position={[0, -0.37, 0]}>
-              <sphereGeometry args={[0.048, 10, 8]} />
+              <sphereGeometry args={[0.048, 16, 12]} />
               <meshStandardMaterial color={UNIFORM} roughness={0.85} />
             </mesh>
             <mesh position={[0, -0.4, 0.04]} scale={[0.1, 0.07, 0.24]} castShadow>
-              <sphereGeometry args={[0.5, 12, 9]} />
+              <sphereGeometry args={[0.5, 24, 16]} />
               <meshStandardMaterial color="#ffffff" roughness={0.8} />
             </mesh>
           </group>
@@ -94,11 +94,11 @@ function NurseBody(props: ThreeElements['group']) {
         ))}
         {/* 頭・髪（後ろでまとめる） */}
         <mesh position={[0, 1.45, 0]}>
-          <cylinderGeometry args={[0.05, 0.055, 0.14, 10]} />
+          <cylinderGeometry args={[0.05, 0.055, 0.14, 20]} />
           <meshStandardMaterial color={SKIN} />
         </mesh>
         <mesh position={[0, 1.59, 0]} castShadow>
-          <sphereGeometry args={[0.115, 12, 9]} />
+          <sphereGeometry args={[0.115, 24, 16]} />
           <meshStandardMaterial color={SKIN} />
         </mesh>
         <group position={[0, 1.59, 0]}>

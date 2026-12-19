@@ -344,11 +344,11 @@ export function Patient({
             <Torso h={0.58} w={0.42} d={0.24} color={look.shirt} waist={1} position={[0, 1.2, 0]} />
             {/* 首と頭 */}
             <mesh position={[0, 1.52, 0]} castShadow>
-              <cylinderGeometry args={[0.05, 0.05, 0.1, 10]} />
+              <cylinderGeometry args={[0.05, 0.05, 0.1, 20]} />
               <meshStandardMaterial color={look.skin} />
             </mesh>
             <mesh position={[0, 1.65, 0]} castShadow>
-              <sphereGeometry args={[0.13, 12, 9]} />
+              <sphereGeometry args={[0.13, 24, 16]} />
               <meshStandardMaterial color={look.skin} />
             </mesh>
             <group position={[0, 1.65, 0]}>
@@ -364,7 +364,7 @@ export function Patient({
         </group>
         {/* 腰 */}
         <mesh position={[0, 0.9, 0]} scale={[0.38, 0.3, 0.22]} castShadow>
-          <sphereGeometry args={[0.5, 12, 9]} />
+          <sphereGeometry args={[0.5, 24, 16]} />
           <meshStandardMaterial color={look.pants} roughness={0.85} />
         </mesh>
         <Leg x={-0.1} look={look} hipRef={lHip} kneeRef={lKnee} />
@@ -422,32 +422,32 @@ function Leg({ x, look, hipRef, kneeRef }: { x: number; look: Look; hipRef: Ref;
   return (
     <group ref={hipRef} position={[x, 0.85, 0]}>
       <mesh castShadow>
-        <sphereGeometry args={[0.082, 12, 9]} />
+        <sphereGeometry args={[0.082, 24, 16]} />
         <meshStandardMaterial color={look.pants} roughness={0.85} />
       </mesh>
       {/* もも */}
       <mesh position={[0, -0.21, 0]} castShadow>
-        <capsuleGeometry args={[0.076, 0.28, 3, 10]} />
+        <capsuleGeometry args={[0.076, 0.28, 6, 16]} />
         <meshStandardMaterial color={look.pants} roughness={0.85} />
       </mesh>
       <group ref={kneeRef} position={[0, -0.42, 0]}>
         {/* ひざ */}
         <mesh castShadow>
-          <sphereGeometry args={[0.07, 12, 9]} />
+          <sphereGeometry args={[0.07, 24, 16]} />
           <meshStandardMaterial color={look.pants} roughness={0.85} />
         </mesh>
         {/* すね（少し細い） */}
         <mesh position={[0, -0.19, 0]} castShadow>
-          <capsuleGeometry args={[0.06, 0.26, 3, 10]} />
+          <capsuleGeometry args={[0.06, 0.26, 6, 16]} />
           <meshStandardMaterial color={look.pants} roughness={0.85} />
         </mesh>
         {/* 足首とくつ（丸いつま先） */}
         <mesh position={[0, -0.37, 0]}>
-          <sphereGeometry args={[0.052, 10, 8]} />
+          <sphereGeometry args={[0.052, 16, 12]} />
           <meshStandardMaterial color={look.pants} roughness={0.85} />
         </mesh>
         <mesh position={[0, -0.4, 0.05]} scale={[0.1, 0.07, 0.25]} castShadow>
-          <sphereGeometry args={[0.5, 12, 9]} />
+          <sphereGeometry args={[0.5, 24, 16]} />
           <meshStandardMaterial color="#5a4332" roughness={0.8} />
         </mesh>
       </group>

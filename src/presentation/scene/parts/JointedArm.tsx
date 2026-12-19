@@ -45,35 +45,35 @@ export function JointedArm({
     <group ref={shoulderRef} position={position} rotation={rotation}>
       {/* 肩（三角筋） */}
       <mesh position={[0, -r * 0.9, 0]} scale={[1, 1.7, 1.05]} castShadow>
-        <sphereGeometry args={[r * 1.08, 12, 9]} />
+        <sphereGeometry args={[r * 1.08, 24, 16]} />
         <meshStandardMaterial color={sleeve} roughness={0.85} />
       </mesh>
       {/* 上腕 */}
       <mesh position={[0, -upperLen / 2, 0]} castShadow>
-        <capsuleGeometry args={[r, upperLen - 2 * r, 3, 10]} />
+        <capsuleGeometry args={[r, upperLen - 2 * r, 6, 16]} />
         <meshStandardMaterial color={sleeve} roughness={0.85} />
       </mesh>
       <group ref={elbowRef} position={[0, -upperLen, 0]} rotation={elbowRotation}>
         {/* ひじ */}
         <mesh castShadow>
-          <sphereGeometry args={[r * 0.98, 12, 9]} />
+          <sphereGeometry args={[r * 0.98, 24, 16]} />
           <meshStandardMaterial color={foreColor} roughness={0.85} />
         </mesh>
         {/* 前腕（上腕より少し細い） */}
         <mesh position={[0, -foreLen / 2, 0]} castShadow>
-          <capsuleGeometry args={[rf, foreLen - 2 * rf, 3, 10]} />
+          <capsuleGeometry args={[rf, foreLen - 2 * rf, 6, 16]} />
           <meshStandardMaterial color={foreColor} roughness={0.85} />
         </mesh>
         {/* 手首を支点に手を動かせる */}
         <group ref={handRef} position={[0, -foreLen, 0]}>
           {/* 手のひら（平たい丸み） */}
           <mesh position={[0, -r * 0.95, 0]} scale={[1, 1.25, 0.6]} castShadow>
-            <sphereGeometry args={[r * 0.95, 12, 9]} />
+            <sphereGeometry args={[r * 0.95, 24, 16]} />
             <meshStandardMaterial color={skin} roughness={0.8} />
           </mesh>
           {/* 親指 */}
           <mesh position={[-side * r * 0.95, -r * 0.7, r * 0.2]} castShadow>
-            <sphereGeometry args={[r * 0.38, 10, 8]} />
+            <sphereGeometry args={[r * 0.38, 16, 12]} />
             <meshStandardMaterial color={skin} roughness={0.8} />
           </mesh>
         </group>

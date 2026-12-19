@@ -11,13 +11,13 @@ export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98', expr
     <group>
       {/* 鼻（小さなふくらみ） */}
       <mesh position={[0, -r * 0.12, surf(0, -r * 0.12) + r * 0.02]} scale={[0.9, 1, 0.8]} castShadow>
-        <sphereGeometry args={[r * 0.12, 12, 9]} />
+        <sphereGeometry args={[r * 0.12, 24, 16]} />
         <meshStandardMaterial color={skin} roughness={0.8} />
       </mesh>
       {/* 耳（横の小さなふくらみ。向きの目印にもなる） */}
       {[-1, 1].map((sd) => (
         <mesh key={`ear${sd}`} position={[sd * r * 0.97, -r * 0.02, -r * 0.05]} scale={[0.45, 1, 0.8]} castShadow>
-          <sphereGeometry args={[r * 0.2, 12, 9]} />
+          <sphereGeometry args={[r * 0.2, 24, 16]} />
           <meshStandardMaterial color={skin} roughness={0.8} />
         </mesh>
       ))}
@@ -25,7 +25,7 @@ export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98', expr
         <group key={sd}>
           {/* 目 */}
           <mesh position={[sd * eyeX, eyeY, surf(eyeX, eyeY) - 0.002]} scale={[1, 1.25, 0.5]}>
-            <sphereGeometry args={[r * 0.095, 12, 9]} />
+            <sphereGeometry args={[r * 0.095, 24, 16]} />
             <meshStandardMaterial color="#2a2220" roughness={0.5} />
           </mesh>
           {/* 眉 */}
@@ -34,12 +34,12 @@ export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98', expr
             rotation={[0, 0, sd * (neutral ? 0 : calm ? 0.05 : -0.08)]}
             scale={[1, 0.28, 0.4]}
           >
-            <sphereGeometry args={[r * 0.2, 10, 8]} />
+            <sphereGeometry args={[r * 0.2, 16, 12]} />
             <meshStandardMaterial color={brow} roughness={0.9} />
           </mesh>
           {/* ほお（やさしい表情のときだけ） */}
           {!neutral && <mesh position={[sd * r * 0.6, -r * 0.2, surf(r * 0.6, -r * 0.2) - 0.004]} scale={[1, 0.7, 0.3]}>
-            <sphereGeometry args={[r * 0.17, 10, 8]} />
+            <sphereGeometry args={[r * 0.17, 16, 12]} />
             <meshStandardMaterial color="#e89a8c" roughness={1} transparent opacity={0.45} />
           </mesh>}
         </group>

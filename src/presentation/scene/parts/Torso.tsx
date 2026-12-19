@@ -36,11 +36,11 @@ export function Torso({
       new Vector2(r * 0.34, h * 0.52),
       new Vector2(0.044 / Math.max(w, 0.1), h * 0.54),
     ]
-    return new SplineCurve(k).getPoints(10)
+    return new SplineCurve(k).getPoints(24)
   }, [h, waist, w])
   return (
     <mesh position={position} scale={[w, 1, d]} castShadow>
-      <latheGeometry args={[points, 12]} />
+      <latheGeometry args={[points, 32]} />
       <meshStandardMaterial color={color} roughness={roughness} />
     </mesh>
   )

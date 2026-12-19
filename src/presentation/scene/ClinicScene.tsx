@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { LowPolyStyle } from './LowPolyStyle'
 import { OrbitControls } from '@react-three/drei'
 import { PerspectiveCamera, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -152,7 +151,6 @@ export function ClinicScene({ view }: { view: ViewMode }) {
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <LowPolyStyle />
       {import.meta.env.DEV && <DevProbe />}
       <ExamRoom />
       <Furnishings />

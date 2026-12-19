@@ -27,7 +27,7 @@ import { Sign } from './parts/Sign'
 // ── 共有のジオメトリと素材 ──
 const BOX = new BoxGeometry(1, 1, 1)
 const PLANE = new PlaneGeometry(1, 1)
-const SPHERE = new SphereGeometry(1, 12, 9)
+const SPHERE = new SphereGeometry(1, 24, 16)
 const CYL = new CylinderGeometry(0.5, 0.5, 1, 10)
 const WHEEL = new TorusGeometry(0.28, 0.025, 6, 16)
 const HOOP = new TorusGeometry(0.4, 0.02, 6, 14, Math.PI)

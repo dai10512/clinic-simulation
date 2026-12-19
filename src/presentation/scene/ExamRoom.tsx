@@ -254,11 +254,11 @@ function Chair({
       </mesh>
       {/* 支柱と脚 */}
       <mesh position={[0, seatH / 2, 0]} castShadow>
-        <cylinderGeometry args={[0.03, 0.03, seatH, 10]} />
+        <cylinderGeometry args={[0.03, 0.03, seatH, 20]} />
         <meshStandardMaterial color="#444" />
       </mesh>
       <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.25, 0.25, 0.04, 10]} />
+        <cylinderGeometry args={[0.25, 0.25, 0.04, 20]} />
         <meshStandardMaterial color="#444" />
       </mesh>
     </group>
@@ -270,7 +270,7 @@ function ExamBed() {
   return (
     <group position={[2.58, 0, -1.35]}>
       {/* 天板のクッション */}
-      <RoundedBox args={[0.72, 0.1, 1.86]} radius={0.035} smoothness={1} position={[0, 0.58, 0]} castShadow receiveShadow>
+      <RoundedBox args={[0.72, 0.1, 1.86]} radius={0.035} smoothness={4} position={[0, 0.58, 0]} castShadow receiveShadow>
         <meshStandardMaterial color="#35caba" />
       </RoundedBox>
       {/* 上に敷く使い捨ての紙（中央の帯） */}
@@ -279,7 +279,7 @@ function ExamBed() {
         <meshStandardMaterial color="#fff9ed" />
       </mesh>
       {/* 枕（北の端） */}
-      <RoundedBox args={[0.5, 0.08, 0.3]} radius={0.038} smoothness={1} position={[0, 0.67, -0.74]} castShadow>
+      <RoundedBox args={[0.5, 0.08, 0.3]} radius={0.038} smoothness={4} position={[0, 0.67, -0.74]} castShadow>
         <meshStandardMaterial color="#c2f4ff" />
       </RoundedBox>
       {/* 枠（金属）と4本脚。箱に見えないよう、下を空ける */}
@@ -313,12 +313,12 @@ function Stool({ position, color }: { position: [number, number, number]; color:
     <group position={position}>
       {/* 座面（丸いクッション） */}
       <mesh position={[0, seatH, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.2, 0.2, 0.06, 10]} />
+        <cylinderGeometry args={[0.2, 0.2, 0.06, 20]} />
         <meshStandardMaterial color={color} />
       </mesh>
       {/* 支柱 */}
       <mesh position={[0, 0.25, 0]} castShadow>
-        <cylinderGeometry args={[0.03, 0.03, 0.4, 10]} />
+        <cylinderGeometry args={[0.03, 0.03, 0.4, 20]} />
         <meshStandardMaterial color="#444" />
       </mesh>
       {/* 5本脚とキャスター */}

@@ -10,24 +10,24 @@ export function Hair({ r, color, kind = 'short' }: { r: number; color: string; k
     <group>
       {/* 頭をおおうキャップ（上半分より少し下まで。ひたいは前髪で隠す） */}
       <mesh position={[0, r * 0.03, -r * 0.05]} castShadow>
-        <sphereGeometry args={[r * 1.07, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.36]} />
+        <sphereGeometry args={[r * 1.07, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.36]} />
         {mat}
       </mesh>
       {/* うしろのボリューム（首すじの少し上まで） */}
       <mesh position={[0, -r * 0.12, -r * 0.3]} scale={[1, 0.95, 0.85]} castShadow>
-        <sphereGeometry args={[r * 0.95, 12, 9]} />
+        <sphereGeometry args={[r * 0.95, 24, 16]} />
         {mat}
       </mesh>
       {/* 前髪：ひたいの上を自然にかくす、平たい丸み。少し横に流す */}
       {/* 頭の丸みにそわせる（前に出しすぎると帽子のつばに見える） */}
       <mesh position={[r * 0.06, r * 0.6, r * 0.7]} rotation={[0.7, 0, -0.14]} scale={[0.95, 0.3, 0.35]} castShadow>
-        <sphereGeometry args={[r * 0.85, 12, 9]} />
+        <sphereGeometry args={[r * 0.85, 24, 16]} />
         {mat}
       </mesh>
       {/* 耳まわりの横髪 */}
       {[-1, 1].map((sd) => (
         <mesh key={sd} position={[sd * r * 0.88, r * 0.38, -r * 0.1]} scale={[0.3, 0.7, 0.8]} castShadow>
-          <sphereGeometry args={[r * 0.5, 12, 9]} />
+          <sphereGeometry args={[r * 0.5, 24, 16]} />
           {mat}
         </mesh>
       ))}
@@ -35,7 +35,7 @@ export function Hair({ r, color, kind = 'short' }: { r: number; color: string; k
         <>
           {/* 低い位置のお団子とゴム */}
           <mesh position={[0, -r * 0.28, -r * 1.02]} castShadow>
-            <sphereGeometry args={[r * 0.42, 12, 9]} />
+            <sphereGeometry args={[r * 0.42, 24, 16]} />
             {mat}
           </mesh>
           <mesh position={[0, -r * 0.12, -r * 0.92]} rotation={[Math.PI / 2.6, 0, 0]}>
