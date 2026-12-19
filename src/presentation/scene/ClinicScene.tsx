@@ -68,7 +68,7 @@ export function ClinicScene({ view }: { view: ViewMode }) {
 
   return (
     <Canvas shadows dpr={[1, 2]} gl={{ powerPreference: 'high-performance' }} camera={{ position: [4, 3.2, 5], fov: 60 }}>
-      <color attach="background" args={['#dfe6ea']} />
+      <color attach="background" args={['#bcd8ec']} />
       <ambientLight intensity={0.7} />
       <hemisphereLight args={['#ffffff', '#c9b79c', 0.4]} />
       <directionalLight
