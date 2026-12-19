@@ -138,16 +138,17 @@ export function ClinicScene({ view }: { view: ViewMode }) {
   const seated = useDoctor((s) => s.seated)
 
   return (
-    <Canvas shadows dpr={[1, 2]} gl={{ powerPreference: 'high-performance' }} camera={{ position: [4, 3.2, 5], fov: 60 }}>
+    <Canvas flat shadows dpr={[1, 2]} gl={{ powerPreference: 'high-performance' }} camera={{ position: [4, 3.2, 5], fov: 60 }}>
       {/* ローポリ調：明るい空色の背景、空の光を強く、日なたの光は暖色にする */}
-      <color attach="background" args={['#a8dcf5']} />
-      <ambientLight intensity={0.35} />
-      <hemisphereLight args={['#fffaf0', '#d8c7a8', 1.5]} />
+      <color attach="background" args={['#9ee4ff']} />
+      <ambientLight intensity={0.95} />
+      <hemisphereLight args={['#fffaff', '#d9eeff', 1.9]} />
       <directionalLight
         position={[1, 2.6, 0.5]}
-        color="#fff1d6"
-        intensity={1.5}
+        color="#fff1cd"
+        intensity={1.25}
         castShadow
+        shadow-intensity={0.38}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />

@@ -27,7 +27,7 @@ import { Sign } from './parts/Sign'
 // ── 共有のジオメトリと素材 ──
 const BOX = new BoxGeometry(1, 1, 1)
 const PLANE = new PlaneGeometry(1, 1)
-const SPHERE = new SphereGeometry(1, 14, 10)
+const SPHERE = new SphereGeometry(1, 12, 9)
 const CYL = new CylinderGeometry(0.5, 0.5, 1, 10)
 const WHEEL = new TorusGeometry(0.28, 0.025, 6, 16)
 const HOOP = new TorusGeometry(0.4, 0.02, 6, 14, Math.PI)
@@ -36,15 +36,15 @@ const std = (color: string, extra: MeshStandardMaterialParameters = {}) =>
   new MeshStandardMaterial({ color, ...extra })
 const WHITE = std('#ffffff') // 色は items の c で決める
 const M = {
-  lawn: std('#86b56f'),
+  lawn: std('#88dc77'),
   road: std('#55585e'),
   curb: std('#c9c4b8'),
-  ext: std('#ebe5d6'),
+  ext: std('#fff9ed'),
   canopy: std('#4a5560'),
   post: std('#8d8f94'),
-  bedEdge: std('#8a6a4a'),
+  bedEdge: std('#e48a33'),
   dark: std('#2c3a46'),
-  hill: std('#a5c99a'),
+  hill: std('#afea88'),
   lampHead: std('#fff2c0', { emissive: '#ffe9a0', emissiveIntensity: 1.3 }),
   line: std('#f4f4f0'),
 }
@@ -194,8 +194,8 @@ const at = (ox: number, oz: number, yaw: number, lx: number, lz: number, y: numb
 ]
 
 /** 生け垣（境界の内側に厚さ0.5で立てる）。建物と接する所までつなぐ */
-const HEDGE_C = '#3f7a45'
-const WALL_C = '#cfc9bb'
+const HEDGE_C = '#33b575'
+const WALL_C = '#ffebc4'
 const HEDGES: Item[] = [
   { p: [-14, 0.45, 13.25], s: [0.5, 0.9, 13.5], c: HEDGE_C }, // 西
   { p: [8, 0.45, 13.75], s: [0.5, 0.9, 12.5], c: HEDGE_C }, // 東
@@ -212,32 +212,32 @@ const HEDGES: Item[] = [
 ]
 
 const TREES: [number, number][] = [[-8.6, 8.6], [-12.6, 17.6]]
-const TREE_TRUNKS: Item[] = TREES.map(([x, z]) => ({ p: [x, 1.0, z], s: [0.3, 2.0, 0.3], c: '#6b4a2f' }))
+const TREE_TRUNKS: Item[] = TREES.map(([x, z]) => ({ p: [x, 1.0, z], s: [0.3, 2.0, 0.3], c: '#c97b35' }))
 const TREE_CROWNS: Item[] = TREES.flatMap(([x, z], i) => [
-  { p: [x, 3.2, z] as V3, s: [1.7, 1.3, 1.7] as V3, c: ['#4f8f4a', '#5a9a52', '#468746'][i % 3] },
-  { p: [x + 0.4, 4.0, z - 0.2] as V3, s: [1.1, 1.0, 1.1] as V3, c: ['#5fa056', '#4f8f4a', '#69a85c'][i % 3] },
+  { p: [x, 3.2, z] as V3, s: [1.7, 1.3, 1.7] as V3, c: ['#48bd80', '#55cb86', '#30ae80'][i % 3] },
+  { p: [x + 0.4, 4.0, z - 0.2] as V3, s: [1.1, 1.0, 1.1] as V3, c: ['#72d986', '#48bd80', '#8bdd78'][i % 3] },
 ])
 const SHRUBS: Item[] = [[-8.5, 7.0], [-7.8, 7.0], [-4.2, 7.0], [-3.6, 7.0], [-13.3, 10], [-13.3, 12], [-13.3, 19.2], [-12.0, 19.3], [-9.8, 19.3]].map(([x, z], i) => ({
   p: [x, 0.3, z] as V3,
   s: [0.42, 0.34, 0.42] as V3,
-  c: ['#3f7d4a', '#4c8c52', '#357040'][i % 3],
+  c: ['#48bd80', '#68d87b', '#32ae76'][i % 3],
 }))
 
 /** 玄関わきのプランター（花つきの低い箱）。木の箱＋緑 */
 const PLANTERS: Item[] = [
-  { p: [-7.4, 0.25, 7.25], s: [0.7, 0.5, 0.45], c: '#8a6a4a' },
-  { p: [-4.6, 0.25, 7.25], s: [0.7, 0.5, 0.45], c: '#8a6a4a' },
+  { p: [-7.4, 0.25, 7.25], s: [0.7, 0.5, 0.45], c: '#e48a33' },
+  { p: [-4.6, 0.25, 7.25], s: [0.7, 0.5, 0.45], c: '#e48a33' },
 ]
 const PLANTER_TOPS: Item[] = [
-  { p: [-7.4, 0.58, 7.25], s: [0.36, 0.2, 0.26], c: '#4f8f4a' },
-  { p: [-4.6, 0.58, 7.25], s: [0.36, 0.2, 0.26], c: '#5a9a52' },
+  { p: [-7.4, 0.58, 7.25], s: [0.36, 0.2, 0.26], c: '#48bd80' },
+  { p: [-4.6, 0.58, 7.25], s: [0.36, 0.2, 0.26], c: '#55cb86' },
 ]
 
 /** 車：軽自動車の大きさ（1.48×3.4）。ローカルの +z が前 */
 const CARS: { x: number; z: number; yaw: number; c: string }[] = [
   { x: -0.35, z: 11.05, yaw: Math.PI, c: '#f2f2ee' },
   { x: 4.65, z: 11.05, yaw: Math.PI, c: '#7fa6c8' },
-  { x: -1.35, z: 17.75, yaw: 0, c: '#b84a4a' },
+  { x: -1.35, z: 17.75, yaw: 0, c: '#ff5042' },
   { x: 6.15, z: 17.75, yaw: 0, c: '#c8ccd0' },
 ]
 const carPart = (car: (typeof CARS)[number], lx: number, lz: number, y: number, s: V3, c?: string): Item => ({
@@ -272,7 +272,7 @@ const HOOPS: Item[] = [9.9, 10.5, 11.1, 11.7, 12.3].map((z) => ({ p: [RACK_X, 0,
 const BIKE_Z = [10.2, 11.7]
 const BIKE_WHEELS: Item[] = BIKE_Z.flatMap((z) => [-0.4, 0.4].map((dx) => ({ p: [RACK_X + dx, 0.28, z] as V3 })))
 const BIKE_FRAME: Item[] = BIKE_Z.flatMap((z, i) => [
-  { p: [RACK_X, 0.5, z] as V3, s: [0.85, 0.04, 0.04] as V3, c: ['#c0504d', '#3f6fa0'][i] },
+  { p: [RACK_X, 0.5, z] as V3, s: [0.85, 0.04, 0.04] as V3, c: ['#ff5042', '#126ca7'][i] },
   { p: [RACK_X - 0.4, 0.62, z] as V3, s: [0.05, 0.04, 0.4] as V3, c: '#333333' }, // ハンドル
   { p: [RACK_X + 0.38, 0.72, z] as V3, s: [0.18, 0.04, 0.1] as V3, c: '#333333' }, // サドル
   { p: [RACK_X + 0.25, 0.6, z] as V3, s: [0.04, 0.24, 0.04] as V3, c: '#888888' },
@@ -281,7 +281,7 @@ const BIKE_FRAME: Item[] = BIKE_Z.flatMap((z, i) => [
 const HILLS: Item[] = [[-40, 55], [-15, 62], [15, 58], [42, 52], [-62, 30], [62, 28]].map(([x, z], i) => ({
   p: [x, -2.5, z] as V3,
   s: [[26, 9, 14], [22, 7, 12], [30, 10, 14], [24, 8, 12], [18, 8, 12], [20, 9, 12]][i] as V3,
-  c: ['#a5c99a', '#9cc091', '#b0d0a4'][i % 3],
+  c: ['#afea88', '#9de580', '#b4ee93'][i % 3],
 }))
 const ROAD_DASHES: Item[] = Array.from({ length: 14 }, (_, i) => ({ p: [-34 + i * 5, 0.012, 24.5] as V3, s: [2.2, 0.01, 0.15] as V3 }))
 
@@ -354,7 +354,7 @@ function Signs() {
           <group key={ry}>
             <Sign text="脳神経内科" position={[-4.2, 2.8, z]} rotationY={ry} width={1.4} height={0.3} />
             <Sign text="クリニック" position={[-4.2, 2.48, z]} rotationY={ry} width={1.4} height={0.3} />
-            <Sign text="診療 9-12 / 15-18" position={[-4.2, 2.1, z]} rotationY={ry} width={1.4} height={0.16} bg="#e8e2d2" fg="#2f4a3c" />
+            <Sign text="診療 9-12 / 15-18" position={[-4.2, 2.1, z]} rotationY={ry} width={1.4} height={0.16} bg="#ffe3ac" fg="#2f4a3c" />
             <Sign text="（架空）　Ｐ" position={[-4.2, 1.82, z]} rotationY={ry} width={1.4} height={0.18} bg="#1f5fa8" />
           </group>
         )
@@ -372,7 +372,7 @@ export function Outdoors() {
   return (
     <group>
       {/* 空の色と、遠くの丘 */}
-      <color attach="background" args={['#bfe0f4']} />
+      <color attach="background" args={['#9ee4ff']} />
       <Instanced geometry={SPHERE} material={WHITE} items={HILLS} />
       {/* 地面：芝、道、道の中央線 */}
       <Flat x={-3} z={8} w={110} d={110} y={-0.03} material={M.lawn} />

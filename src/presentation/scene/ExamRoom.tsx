@@ -1,3 +1,4 @@
+import { RoundedBox } from '@react-three/drei'
 import { BoxGeometry, MeshBasicMaterial, MeshStandardMaterial } from 'three'
 import { DESK, EMR_MONITORS } from './layout'
 import { DOCTOR_SEAT } from './doctorState'
@@ -14,7 +15,7 @@ function Floor() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[ROOM_W, ROOM_D]} />
-      <meshStandardMaterial color="#c9b79c" />
+      <meshStandardMaterial color="#ffdfaa" />
     </mesh>
   )
 }
@@ -29,7 +30,7 @@ export function Wall({
   length,
   position,
   rotationY,
-  color = '#f4f1ea',
+  color = '#fff9ed',
   opening,
 }: {
   length: number
@@ -61,7 +62,7 @@ export function Wall({
       {/* 幅木 */}
       <mesh position={[0, 0.05, 0.005]}>
         <planeGeometry args={[length, 0.1]} />
-        <meshStandardMaterial color="#9a8f80" />
+        <meshStandardMaterial color="#82bed6" />
       </mesh>
     </group>
   )
@@ -70,7 +71,7 @@ export function Wall({
 /** 窓：右の壁（x = +3）。外に空と海を置く */
 const WINDOW: Opening = { center: 0.2, width: 1.8, bottom: 0.9, top: 2.1 }
 function Window() {
-  const frame = '#e8e8e8'
+  const frame = '#fff9ed'
   const z = WINDOW.center
   const y = (WINDOW.bottom + WINDOW.top) / 2
   const h = WINDOW.top - WINDOW.bottom
@@ -101,11 +102,11 @@ function Window() {
       {/* 外の景色：空と海 */}
       <mesh position={[x + 1.5, 2.2, z]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[8, 3]} />
-        <meshBasicMaterial color="#9fd3f0" />
+        <meshBasicMaterial color="#9ee4ff" />
       </mesh>
       <mesh position={[x + 1.49, 0.6, z]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[8, 1.4]} />
-        <meshBasicMaterial color="#2f8fb8" />
+        <meshBasicMaterial color="#39c9e7" />
       </mesh>
       {/* 窓から入る光 */}
       <pointLight position={[x - 0.5, y, z]} intensity={1.5} distance={4} color="#fff6e0" />
@@ -140,8 +141,8 @@ function Walls() {
     <group>
       <Wall length={ROOM_W} position={[0, 0, -ROOM_D / 2]} rotationY={0} />
       <Wall length={ROOM_W} position={[0, 0, ROOM_D / 2]} rotationY={Math.PI} opening={DOOR} />
-      <Wall length={ROOM_D} position={[-ROOM_W / 2, 0, 0]} rotationY={Math.PI / 2} color="#eef3f2" />
-      <Wall length={ROOM_D} position={[ROOM_W / 2, 0, 0]} rotationY={-Math.PI / 2} color="#eef3f2" opening={WINDOW} />
+      <Wall length={ROOM_D} position={[-ROOM_W / 2, 0, 0]} rotationY={Math.PI / 2} color="#fffcef" />
+      <Wall length={ROOM_D} position={[ROOM_W / 2, 0, 0]} rotationY={-Math.PI / 2} color="#fffcef" opening={WINDOW} />
       <Window />
       <Ceiling />
     </group>
@@ -202,7 +203,7 @@ function Desk() {
       <group position={[DESK.x, 0, DESK.z]} rotation={[0, DESK.yaw, 0]}>
         <mesh position={[0, legH + 0.025, 0]} receiveShadow>
           <boxGeometry args={[2.0, 0.05, 0.8]} />
-          <meshStandardMaterial color="#8a6a4a" />
+          <meshStandardMaterial color="#e48a33" />
         </mesh>
         {legs.map(([x, z]) => (
           <B key={`${x}-${z}`} p={[x, legH / 2, z]} s={[0.05, legH, 0.05]} m={DARK_MAT} />
@@ -269,30 +270,28 @@ function ExamBed() {
   return (
     <group position={[2.58, 0, -1.35]}>
       {/* 天板のクッション */}
-      <mesh position={[0, 0.58, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.72, 0.1, 1.86]} />
-        <meshStandardMaterial color="#6fa3a0" />
-      </mesh>
+      <RoundedBox args={[0.72, 0.1, 1.86]} radius={0.035} smoothness={1} position={[0, 0.58, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#35caba" />
+      </RoundedBox>
       {/* 上に敷く使い捨ての紙（中央の帯） */}
       <mesh position={[0, 0.632, 0.05]} receiveShadow>
         <boxGeometry args={[0.5, 0.004, 1.6]} />
-        <meshStandardMaterial color="#f4f4ef" />
+        <meshStandardMaterial color="#fff9ed" />
       </mesh>
       {/* 枕（北の端） */}
-      <mesh position={[0, 0.67, -0.74]} castShadow>
-        <boxGeometry args={[0.5, 0.08, 0.3]} />
-        <meshStandardMaterial color="#e9eef0" />
-      </mesh>
+      <RoundedBox args={[0.5, 0.08, 0.3]} radius={0.038} smoothness={1} position={[0, 0.67, -0.74]} castShadow>
+        <meshStandardMaterial color="#c2f4ff" />
+      </RoundedBox>
       {/* 枠（金属）と4本脚。箱に見えないよう、下を空ける */}
       <mesh position={[0, 0.5, 0]} castShadow>
         <boxGeometry args={[0.76, 0.06, 1.9]} />
-        <meshStandardMaterial color="#c9cdd0" metalness={0.3} roughness={0.5} />
+        <meshStandardMaterial color="#bfe3f4" metalness={0.05} roughness={0.5} />
       </mesh>
       {[-1, 1].flatMap((sx) =>
         [-1, 1].map((sz) => (
           <mesh key={`${sx},${sz}`} position={[sx * 0.33, 0.24, sz * 0.88]} castShadow>
-            <boxGeometry args={[0.05, 0.48, 0.05]} />
-            <meshStandardMaterial color="#9ea4a8" metalness={0.3} roughness={0.5} />
+            <boxGeometry args={[0.075, 0.48, 0.075]} />
+            <meshStandardMaterial color="#479ccb" metalness={0.05} roughness={0.5} />
           </mesh>
         )),
       )}
@@ -300,7 +299,7 @@ function ExamBed() {
       {[-1, 1].map((sx) => (
         <mesh key={sx} position={[sx * 0.33, 0.12, 0]}>
           <boxGeometry args={[0.03, 0.03, 1.76]} />
-          <meshStandardMaterial color="#9ea4a8" metalness={0.3} roughness={0.5} />
+          <meshStandardMaterial color="#479ccb" metalness={0.05} roughness={0.5} />
         </mesh>
       ))}
     </group>
@@ -349,9 +348,9 @@ export function ExamRoom() {
       <Walls />
       <Desk />
       {/* 医師の椅子：患者と向かい合う（机は右手＝西） */}
-      <Chair position={[DOCTOR_SEAT.x, 0, DOCTOR_SEAT.z]} rotationY={DOCTOR_SEAT.facing} color="#2f4f6f" />
+      <Chair position={[DOCTOR_SEAT.x, 0, DOCTOR_SEAT.z]} rotationY={DOCTOR_SEAT.facing} color="#126ca7" />
       {/* 患者の丸椅子：ドアを入ってすぐ、医師と向かい合う */}
-      <Stool position={[PATIENT_SEAT.x, 0, PATIENT_SEAT.z]} color="#7a8a4a" />
+      <Stool position={[PATIENT_SEAT.x, 0, PATIENT_SEAT.z]} color="#48bd80" />
       <ExamBed />
     </group>
   )

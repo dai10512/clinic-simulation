@@ -8,7 +8,7 @@ import { Face } from './parts/Face'
 import { Human } from './models/Human'
 import { useVisualStyle } from './visualStyle'
 
-const UNIFORM = '#f2f6fa'
+const UNIFORM = '#91e4fc'
 const SKIN = '#e6bc98'
 
 /**

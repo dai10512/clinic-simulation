@@ -10,8 +10,8 @@ import { Human, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
 import { useVisualStyle } from './visualStyle'
 
-const COAT = '#f7f7f7'
-const PANTS = '#3b4a5a'
+const COAT = '#fff9ed'
+const PANTS = '#126ca7'
 const SKIN = '#e0b48f'
 
 /**
@@ -63,7 +63,7 @@ function DoctorAsset({ seated }: { seated: boolean }) {
   })
   return (
     <group ref={sitGroup}>
-      <Human ref={human} role="doctor" height={1.7} anim="idle" colors={{ shirt: '#f7f7f7' }} />
+      <Human ref={human} role="doctor" height={1.7} anim="idle" colors={{ shirt: '#fff9ed' }} />
     </group>
   )
 }

@@ -85,7 +85,7 @@ function ExamDoor() {
   })
   const w = EXAM_DOOR.width
   const h = EXAM_DOOR.height
-  const frame = '#e8e8e8'
+  const frame = '#fff9ed'
   return (
     <group>
       {/* 枠 */}
@@ -97,7 +97,7 @@ function ExamDoor() {
       </group>
       {/* ドアの板：蝶番まわりに回る */}
       <group ref={hinge} position={[HINGE_X, 0, WALL_Z]}>
-        <Box flat p={[w / 2, h / 2, -0.02]} s={[w - 0.02, h - 0.01, 0.04]} c="#b08a62" />
+        <Box flat p={[w / 2, h / 2, -0.02]} s={[w - 0.02, h - 0.01, 0.04]} c="#e48a33" />
         {/* 取っ手（両面） */}
         <Box p={[w - 0.12, 1.0, 0.03]} s={[0.12, 0.03, 0.04]} c="#c0c0c0" />
         <Box p={[w - 0.12, 1.0, -0.07]} s={[0.12, 0.03, 0.04]} c="#c0c0c0" />
@@ -126,7 +126,7 @@ function ExamDoor() {
   )
 }
 
-const PLANT_LEAF = '#3f7d4a'
+const PLANT_LEAF = '#48bd80'
 function Plant({ position }: { position: [number, number, number] }) {
   const asset = useVisualStyle((v) => v.style) === 'assets'
   if (!asset) return <PlantPrimitive position={position} />
@@ -143,19 +143,19 @@ function PlantPrimitive({ position }: { position: [number, number, number] }) {
     <group position={position}>
       <mesh position={[0, 0.17, 0]}>
         <cylinderGeometry args={[0.15, 0.12, 0.34, 10]} />
-        <meshStandardMaterial color="#b5653d" />
+        <meshStandardMaterial color="#e48a33" />
       </mesh>
       {(
         [
-          [0, 0.7, 0, 0.26],
+          [0, 0.62, 0, 0.3],
           [0.14, 0.55, 0.06, 0.18],
           [-0.12, 0.6, -0.08, 0.2],
-          [0.02, 0.95, 0.04, 0.18],
+          [0.02, 0.89, 0.04, 0.24],
         ] as const
       ).map(([x, y, z, r], i) => (
         <mesh key={i} position={[x, y, z]}>
           <sphereGeometry args={[r, 12, 9]} />
-          <meshStandardMaterial color={PLANT_LEAF} />
+          <meshStandardMaterial color={y > 0.8 ? '#77da80' : PLANT_LEAF} />
         </mesh>
       ))}
     </group>
@@ -175,7 +175,7 @@ function Bench(props: { position: [number, number, number]; width: number; color
     </Suspense>
   )
 }
-function BenchPrimitive({ position, width, color = '#4e7a8c' }: { position: [number, number, number]; width: number; color?: string }) {
+function BenchPrimitive({ position, width, color = '#168ac2' }: { position: [number, number, number]; width: number; color?: string }) {
   const legs = [-width / 2 + 0.1, width / 2 - 0.1]
   return (
     <group position={position}>
@@ -194,24 +194,24 @@ function Reception() {
     <group>
       {/* カウンター（x -7.6..-4.4, z -1.3..-0.7） */}
       <group position={[-6, 0, -1.0]}>
-        <Box p={[0, 0.5, 0]} s={[3.2, 1.0, 0.6]} c="#e8e2d6" />
-        <Box p={[0, 1.025, 0]} s={[3.3, 0.05, 0.7]} c="#8a6a4a" />
+        <Box p={[0, 0.5, 0]} s={[3.2, 1.0, 0.6]} c="#fff9ed" />
+        <Box p={[0, 1.025, 0]} s={[3.3, 0.05, 0.7]} c="#e48a33" />
         <Box p={[0, 0.45, 0.305]} s={[3.0, 0.7, 0.012]} c="#2f6f55" />
         {/* PC：画面は受付の人（-z）側を向く */}
         <group position={[-0.9, 1.05, 0.05]}>
           <Box p={[0, 0.3, 0]} s={[0.5, 0.32, 0.03]} c="#222" />
           <mesh position={[0, 0.3, -0.017]} rotation={[0, Math.PI, 0]}>
             <planeGeometry args={[0.44, 0.26]} />
-            <meshBasicMaterial color="#5f8fb0" />
+            <meshBasicMaterial color="#299edc" />
           </mesh>
           <Box p={[0, 0.1, 0]} s={[0.06, 0.2, 0.06]} c="#333" />
           <Box p={[0, 0.01, -0.02]} s={[0.2, 0.02, 0.14]} c="#333" />
           <Box p={[0, 0.01, -0.2]} s={[0.4, 0.02, 0.13]} c="#2a2a2a" />
         </group>
         {/* 書類 */}
-        <Box p={[0.1, 1.07, 0.0]} s={[0.3, 0.04, 0.22]} c="#f4f1e8" />
+        <Box p={[0.1, 1.07, 0.0]} s={[0.3, 0.04, 0.22]} c="#fff9ed" />
         <Box p={[0.12, 1.1, 0.01]} s={[0.3, 0.02, 0.22]} c="#e9e4d4" r={[0, 0.2, 0]} />
-        <Box p={[0.5, 1.07, -0.05]} s={[0.22, 0.03, 0.3]} c="#f4f1e8" r={[0, -0.15, 0]} />
+        <Box p={[0.5, 1.07, -0.05]} s={[0.22, 0.03, 0.3]} c="#fff9ed" r={[0, -0.15, 0]} />
         {/* 呼び鈴 */}
         <mesh position={[0.9, 1.1, 0.15]}>
           <cylinderGeometry args={[0.005, 0.07, 0.07, 10]} />
@@ -224,15 +224,15 @@ function Reception() {
             <cylinderGeometry args={[0.045, 0.045, 0.2, 10]} />
             <meshStandardMaterial color="#e8f2f6" transparent opacity={0.9} />
           </mesh>
-          <Box p={[0, 0.22, 0]} s={[0.03, 0.04, 0.03]} c="#2f6f9a" />
-          <Box p={[0.03, 0.245, 0]} s={[0.07, 0.015, 0.02]} c="#2f6f9a" />
+          <Box p={[0, 0.22, 0]} s={[0.03, 0.04, 0.03]} c="#126ca7" />
+          <Box p={[0.03, 0.245, 0]} s={[0.07, 0.015, 0.02]} c="#126ca7" />
         </group>
       </group>
       {/* カウンターの奥の棚（x -7.6..-4.4, z -2.5..-2.0） */}
       <group position={[-6, 0, -2.25]}>
-        <Box p={[0, 0.45, 0]} s={[3.2, 0.9, 0.5]} c="#d9d3c6" />
+        <Box p={[0, 0.45, 0]} s={[3.2, 0.9, 0.5]} c="#a8e8ef" />
         {[-1.2, -0.9, -0.6, 0.4, 0.7, 1.1].map((x, i) => (
-          <Box key={x} p={[x, 1.0, 0.05]} s={[0.1, 0.22, 0.3]} c={['#7a8a4a', '#6fa3a0', '#b08a62'][i % 3]} />
+          <Box key={x} p={[x, 1.0, 0.05]} s={[0.1, 0.22, 0.3]} c={['#48bd80', '#35caba', '#e48a33'][i % 3]} />
         ))}
       </group>
       {/* 受付の人（カウンターと棚のあいだ） */}
@@ -257,7 +257,7 @@ function WallTV() {
       </mesh>
       <mesh position={[0, -0.12, 0.034]}>
         <planeGeometry args={[1.2, 0.25]} />
-        <meshBasicMaterial color="#6fa3a0" />
+        <meshBasicMaterial color="#35caba" />
       </mesh>
     </group>
   )
@@ -267,12 +267,12 @@ function WallTV() {
 function MagazineRack() {
   return (
     <group position={[-8.6, 0, 4.6]}>
-      <Box p={[0, 0.5, 0]} s={[0.5, 1.0, 0.8]} c="#a98563" />
+      <Box p={[0, 0.5, 0]} s={[0.5, 1.0, 0.8]} c="#f5ae51" />
       {[0.25, 0.55, 0.85].map((y, i) => (
         <group key={y}>
-          <Box p={[0.02, y, 0]} s={[0.4, 0.02, 0.72]} c="#8a6a4a" />
+          <Box p={[0.02, y, 0]} s={[0.4, 0.02, 0.72]} c="#e48a33" />
           {[-0.24, -0.08, 0.08, 0.24].map((z, j) => (
-            <Box key={z} p={[0.04, y + 0.1, z]} s={[0.22, 0.2, 0.1]} c={['#c97a5a', '#6fa3a0', '#e0c46c', '#8aa0c8'][(i + j) % 4]} r={[0, 0, -0.2]} />
+            <Box key={z} p={[0.04, y + 0.1, z]} s={[0.22, 0.2, 0.1]} c={['#ff5042', '#35caba', '#ffbe42', '#48bdf0'][(i + j) % 4]} r={[0, 0, -0.2]} />
           ))}
         </group>
       ))}
@@ -311,7 +311,7 @@ function Entrance() {
 
 /** 廊下の長椅子（奥の壁ぎわ、x 0.3..1.7）。背もたれは壁側（+z） */
 function CorridorBench() {
-  return <Bench position={[1.0, 0, 4.25]} width={1.4} color="#7a8a4a" />
+  return <Bench position={[1.0, 0, 4.25]} width={1.4} color="#48bd80" />
 }
 
 /** 手すり：壁から少し離して、高さ 0.9 に通す（x 方向） */
@@ -322,7 +322,7 @@ function Handrail({ x0, x1, z, dir }: { x0: number; x1: number; z: number; dir: 
     <group>
       <mesh position={[cx, 0.9, z + dir * 0.06]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.025, 0.025, len, 10]} />
-        <meshStandardMaterial color="#d8d2c4" />
+        <meshStandardMaterial color="#ffe9bf" />
       </mesh>
       {[x0 + 0.1, cx, x1 - 0.1].map((x) => (
         <Box key={x} p={[x, 0.9, z + dir * 0.03]} s={[0.03, 0.03, 0.06]} c="#888" />
@@ -336,18 +336,18 @@ export function Hallway() {
   return (
     <group>
       {/* 床・天井・照明 */}
-      <FloorCeiling x0={corridor.x0} x1={corridor.x1} z0={corridor.z0} z1={corridor.z1} floor="#cdbfa6" panels={[[-1.2, 3.5], [1.2, 3.5]]} />
-      <FloorCeiling x0={lobby.x0} x1={lobby.x1} z0={lobby.z0} z1={lobby.z1} floor="#d8d2c4" panels={[[midX, 0.8], [midX, 2.8], [midX, 4.8]]} />
+      <FloorCeiling x0={corridor.x0} x1={corridor.x1} z0={corridor.z0} z1={corridor.z1} floor="#ffdfaa" panels={[[-1.2, 3.5], [1.2, 3.5]]} />
+      <FloorCeiling x0={lobby.x0} x1={lobby.x1} z0={lobby.z0} z1={lobby.z1} floor="#ffe9bf" panels={[[midX, 0.8], [midX, 2.8], [midX, 4.8]]} />
       {/* 光源は2つだけ（廊下と待合に1つずつ）。あとは環境光と、光って見える天井パネルで足りる */}
       <pointLight position={[0, 2.4, 3.5]} intensity={2.0} distance={7} decay={1.6} color="#fff6e8" />
       <pointLight position={[-6, 2.4, 2.5]} intensity={3.0} distance={10} decay={1.6} color="#fff6e8" />
 
       {/* 廊下の壁：診察室の手前の壁（廊下側の面。ドアの開口つき）、奥の壁、東の端 */}
-      <Wall length={6} position={[0, 0, WALL_Z]} rotationY={0} opening={DOOR} color="#f1ede4" />
-      <Wall length={6} position={[0, 0, corridor.z1]} rotationY={Math.PI} color="#f1ede4" />
-      <Wall length={2} position={[corridor.x1, 0, 3.5]} rotationY={-Math.PI / 2} color="#eef3f2" />
+      <Wall length={6} position={[0, 0, WALL_Z]} rotationY={0} opening={DOOR} color="#fff9ed" />
+      <Wall length={6} position={[0, 0, corridor.z1]} rotationY={Math.PI} color="#fff9ed" />
+      <Wall length={2} position={[corridor.x1, 0, 3.5]} rotationY={-Math.PI / 2} color="#fffcef" />
       {/* 待合の壁：西・北・南（出入口つき）・東（廊下へ開く） */}
-      <Wall length={9} position={[lobby.x0, 0, 2]} rotationY={Math.PI / 2} color="#eef3f2" />
+      <Wall length={9} position={[lobby.x0, 0, 2]} rotationY={Math.PI / 2} color="#fffcef" />
       <Wall length={6} position={[midX, 0, lobby.z0]} rotationY={0} />
       <Wall length={6} position={[midX, 0, lobby.z1]} rotationY={Math.PI} opening={ENTRANCE} />
       <Wall
@@ -355,7 +355,7 @@ export function Hallway() {
         position={[lobby.x1, 0, 2]}
         rotationY={-Math.PI / 2}
         opening={{ center: 1.5, width: 2, bottom: 0, top: WALL_H }}
-        color="#f1ede4"
+        color="#fff9ed"
       />
 
       {/* 診察室のドア */}

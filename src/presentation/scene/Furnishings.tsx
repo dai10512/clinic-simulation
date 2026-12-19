@@ -74,7 +74,7 @@ function DeskItems() {
       <group position={[-0.88, 0, -0.22]}>
         <mesh position={[0, 0.07, 0]} castShadow>
           <cylinderGeometry args={[0.03, 0.03, 0.14, 10]} />
-          <meshStandardMaterial color="#7fb8d8" />
+          <meshStandardMaterial color="#42bcf1" />
         </mesh>
         <Box p={[0, 0.15, 0]} s={[0.02, 0.025, 0.02]} c="#f2f2f2" />
         <Box p={[0, 0.165, 0.018]} s={[0.012, 0.01, 0.04]} c="#f2f2f2" />
@@ -89,17 +89,17 @@ function DeskItems() {
 function Sink() {
   return (
     <group position={[1.6, 0, -2.25]}>
-      <Box p={[0, 0.42, 0]} s={[0.7, 0.84, 0.45]} c="#e8e8e8" />
+      <Box p={[0, 0.42, 0]} s={[0.7, 0.84, 0.45]} c="#fff9ed" />
       <Box p={[0, 0.85, 0.02]} s={[0.5, 0.04, 0.32]} c="#cfd8dc" />
       {/* 蛇口 */}
-      <Box p={[0, 0.98, -0.15]} s={[0.03, 0.22, 0.03]} c="#b0b8bc" />
-      <Box p={[0, 1.08, -0.08]} s={[0.03, 0.03, 0.15]} c="#b0b8bc" />
+      <Box p={[0, 0.98, -0.15]} s={[0.03, 0.22, 0.03]} c="#99cde1" />
+      <Box p={[0, 1.08, -0.08]} s={[0.03, 0.03, 0.15]} c="#99cde1" />
       {/* 鏡・ペーパータオル・消毒液 */}
       <Box p={[0, 1.55, -0.21]} s={[0.5, 0.6, 0.02]} c="#cfe3ec" />
-      <Box p={[0.45, 1.3, -0.18]} s={[0.22, 0.3, 0.1]} c="#f5f5f5" />
+      <Box p={[0.45, 1.3, -0.18]} s={[0.22, 0.3, 0.1]} c="#fff9ed" />
       <mesh position={[-0.28, 0.95, 0.02]} castShadow>
         <cylinderGeometry args={[0.03, 0.03, 0.16, 10]} />
-        <meshStandardMaterial color="#7fb8d8" />
+        <meshStandardMaterial color="#42bcf1" />
       </mesh>
     </group>
   )
@@ -107,15 +107,15 @@ function Sink() {
 
 /** 書類棚（西の壁ぎわ、机の北隣。背板を壁に付け、棚は東の部屋側を向く。机と一続きの造り付けに見せる） */
 function Shelf() {
-  const files = ['#4a7ab0', '#d0a040', '#5a9a6a', '#b05a5a', '#7a6ab0', '#4a7ab0', '#d0a040']
+  const files = ['#126ca7', '#ffbb39', '#48bd80', '#ff5042', '#7a6ab0', '#126ca7', '#ffbb39']
   return (
     <group position={[-2.975, 0, -2.0]} rotation={[0, Math.PI / 2, 0]} scale={[0.96, 1, 1]}>
       <Box p={[0, 0.9, 0]} s={[1.0, 1.8, 0.04]} c="#9a7a5a" />
       {[0.05, 0.6, 1.15, 1.7].map((y) => (
-        <Box key={y} p={[0, y, 0.16]} s={[1.0, 0.03, 0.32]} c="#a8886a" />
+        <Box key={y} p={[0, y, 0.16]} s={[1.0, 0.03, 0.32]} c="#efa649" />
       ))}
       {[-0.48, 0.48].map((x) => (
-        <Box key={x} p={[x, 0.9, 0.16]} s={[0.03, 1.8, 0.32]} c="#a8886a" />
+        <Box key={x} p={[x, 0.9, 0.16]} s={[0.03, 1.8, 0.32]} c="#efa649" />
       ))}
       {/* ファイルの背表紙 */}
       {[0.6, 1.15].flatMap((y) =>
@@ -123,7 +123,7 @@ function Shelf() {
       )}
       {/* 下の段：箱 */}
       <Box p={[-0.2, 0.2, 0.16]} s={[0.4, 0.26, 0.28]} c="#c8b89a" />
-      <Box p={[0.25, 0.2, 0.16]} s={[0.35, 0.26, 0.28]} c="#d8d0c0" />
+      <Box p={[0.25, 0.2, 0.16]} s={[0.35, 0.26, 0.28]} c="#ffd391" />
     </group>
   )
 }
@@ -175,7 +175,7 @@ function Curtain() {
     <group position={[1.9, 0, -1.55]}>
       <Box p={[0, 2.2, 0.4]} s={[0.03, 0.03, 1.6]} c="#aaa" />
       {[0, 0.1, 0.2, 0.3].map((z, i) => (
-        <Box key={z} p={[i % 2 ? 0.02 : -0.02, 1.25, z - 0.3]} s={[0.04, 1.85, 0.12]} c="#cfe6e0" />
+        <Box key={z} p={[i % 2 ? 0.02 : -0.02, 1.25, z - 0.3]} s={[0.04, 1.85, 0.12]} c="#75e3d3" />
       ))}
     </group>
   )
@@ -187,13 +187,13 @@ function Smalls() {
     <group>
       <mesh position={[1.05, 0.17, -2.36]} castShadow>
         <cylinderGeometry args={[0.13, 0.11, 0.34, 10]} />
-        <meshStandardMaterial color="#8aa0b0" />
+        <meshStandardMaterial color="#579cc7" />
       </mesh>
       {/* 観葉植物（手前の右の角） */}
       <group position={[2.65, 0, 2.15]}>
         <mesh position={[0, 0.17, 0]} castShadow>
           <cylinderGeometry args={[0.18, 0.14, 0.34, 10]} />
-          <meshStandardMaterial color="#b5835a" />
+          <meshStandardMaterial color="#e48a33" />
         </mesh>
         {/* 土と、鉢から伸びる茂み（葉のかたまりを重ねて、鉢から浮かないようにする） */}
         <mesh position={[0, 0.33, 0]}>
@@ -202,15 +202,15 @@ function Smalls() {
         </mesh>
         {(
           [
-            [0, 0.62, 0, 0.3],
+            [0, 0.62, 0, 0.32],
             [0.14, 0.5, 0.06, 0.2],
             [-0.13, 0.52, -0.04, 0.2],
-            [0.03, 0.88, -0.05, 0.2],
+            [0.03, 0.86, -0.05, 0.25],
           ] as const
         ).map(([x, y, z, r]) => (
           <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
             <sphereGeometry args={[r, 12, 9]} />
-            <meshStandardMaterial color="#3f7d4a" roughness={0.9} />
+            <meshStandardMaterial color={y > 0.8 ? '#77da80' : '#48bd80'} roughness={0.9} />
           </mesh>
         ))}
       </group>
@@ -222,11 +222,11 @@ function Smalls() {
         {[-0.23, 0.23].flatMap((x) =>
           [-0.18, 0.18].map((z) => <Box key={`${x}-${z}`} p={[x, 0.47, z]} s={[0.025, 0.9, 0.025]} c="#9aa" />),
         )}
-        <Box p={[-0.1, 0.96, 0]} s={[0.18, 0.09, 0.14]} c="#7fa8c8" />
-        <Box p={[0.12, 0.65, 0.05]} s={[0.2, 0.07, 0.2]} c="#f0f0f0" />
+        <Box p={[-0.1, 0.96, 0]} s={[0.18, 0.09, 0.14]} c="#369edb" />
+        <Box p={[0.12, 0.65, 0.05]} s={[0.2, 0.07, 0.2]} c="#fff9ed" />
       </group>
       {/* 壁の掲示（文字は入れない）。壁の色に溶けないよう、青い縁を付ける */}
-      <Box p={[2.0, 1.55, 2.488]} s={[0.66, 0.86, 0.01]} c="#5d84a0" flat />
+      <Box p={[2.0, 1.55, 2.488]} s={[0.66, 0.86, 0.01]} c="#126ca7" flat />
       <Box p={[2.0, 1.55, 2.48]} s={[0.6, 0.8, 0.02]} c="#fbf8f0" flat />
       <Box p={[2.0, 1.83, 2.469]} s={[0.5, 0.1, 0.004]} c="#6fa0c0" flat />
       <Box p={[1.88, 1.55, 2.469]} s={[0.22, 0.3, 0.004]} c="#cfe0d6" flat />
@@ -239,12 +239,12 @@ function Smalls() {
       <group position={[-0.72, 1.05, 2.45]}>
         <Box p={[0, 0, 0]} s={[0.11, 0.22, 0.08]} c="#f7f7f5" flat />
         <Box p={[0, 0.03, -0.041]} s={[0.07, 0.07, 0.004]} c="#4a90c8" />
-        <Box p={[0, -0.12, -0.02]} s={[0.04, 0.02, 0.04]} c="#9aa4ac" />
+        <Box p={[0, -0.12, -0.02]} s={[0.04, 0.02, 0.04]} c="#80c0dc" />
       </group>
       <group position={[-0.15, 1.5, 2.485]}>
         <Box p={[0, 0, 0]} s={[0.56, 0.42, 0.025]} c="#8a6a48" flat />
         <Box p={[0, 0.06, -0.014]} s={[0.48, 0.2, 0.004]} c="#a9cbe0" />
-        <Box p={[0, -0.1, -0.014]} s={[0.48, 0.14, 0.004]} c="#6f9a62" />
+        <Box p={[0, -0.1, -0.014]} s={[0.48, 0.14, 0.004]} c="#48bd80" />
         <Box p={[0.1, -0.02, -0.016]} s={[0.16, 0.06, 0.004]} c="#7f8fa4" />
       </group>
     </group>
