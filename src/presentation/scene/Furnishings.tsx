@@ -75,7 +75,7 @@ function DeskItems() {
         <meshStandardMaterial color="#7fb8d8" />
       </mesh>
       {/* 電話 */}
-      <Box p={[0.62, 0.03, 0.2]} s={[0.16, 0.06, 0.12]} c="#d8d8d8" />
+      <Box p={[0.44, 0.03, 0.24]} s={[0.16, 0.06, 0.12]} c="#d8d8d8" />
     </group>
   )
 }

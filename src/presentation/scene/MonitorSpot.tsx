@@ -40,7 +40,8 @@ export function MonitorSpot() {
       )}
       {!open && inRoom && (
         <Hotspot
-          position={[box.x, box.y, box.z]}
+          // Hotspot の position は枠の底。MONITORS_BOX.y は中心なので、枠の高さの半分だけ下げて、モニターにぴったり重ねる
+          position={[box.x, box.y - (box.h + 0.04) / 2, box.z]}
           size={[box.dx + 0.04, box.h + 0.04, box.dz + 0.04]}
           onActivate={activate}
         />
