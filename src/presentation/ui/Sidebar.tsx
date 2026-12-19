@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { useGame } from '../../application/gameStore'
+import { useGame, type RoomMode } from '../../application/gameStore'
 import { guideFor, STEPS } from '../../application/guide'
+import { useDoctor, usePc } from '../scene/doctorState'
 import type { ViewMode } from '../scene/ClinicScene'
 import { ControlsHelp } from './ControlsHelp'
-import { ActionPanel } from './RoomHud'
-import { usePc } from '../scene/doctorState'
 
 export const DISCLAIMER = '学習用の簡略化で、医療行為の判断には使わないでください'
 
-/** 右のサイドバー：進み具合・次にすること・メモ・会話・操作方法・注意書きを1か所にまとめる */
-export function Sidebar({ view }: { view: ViewMode }) {
+/** 段階 → 診察室の mode（問診・診察・カルテの3つだけ対応） */
+const STEP_MODE: Record<number, RoomMode> = { 1: 'interview', 2: 'exam', 3: 'chart' }
+
+/** 左のサイドバー：進み方の一覧（アコーディオン）。操作・結果・メモは、各段階の中に出す */
+export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: () => void }) {
   const [open, setOpen] = useState(true)
+  const [help, setHelp] = useState(false)
   const phase = useGame((s) => s.phase)
   const pc = usePc((s) => s.open)
-  const showBody = open && phase !== 'title'
 
   // パソコンを使っているあいだは、ズームした画面をふさがないよう、注意書きだけを残す
   if (pc) {
@@ -27,88 +29,37 @@ export function Sidebar({ view }: { view: ViewMode }) {
   return (
     <aside className={`sidebar${open ? '' : ' collapsed'}`} aria-label="サイドバー">
       <header className="sb-head">
-        <h1>脳神経内科クリニック（架空）</h1>
-        <button
-          type="button"
-          className="sb-fold"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          title={open ? 'たたむ' : 'ひらく'}
-        >
-          {open ? '◂ たたむ' : '▸ ひらく'}
-        </button>
-      </header>
-      {phase !== 'title' && <StepGuide compact={!open} />}
-      {showBody && (
-        <div className="sb-body">
-          {phase === 'room' && !pc && <ActionPanel />}
-          {(phase === 'room' || phase === 'decision') && <Memos />}
-          {phase === 'room' && <Talk />}
+        <h1>脳神経内科（架空）</h1>
+        <div className="sb-tools">
+          <button type="button" aria-expanded={help} title="操作方法" onClick={() => setHelp(!help)}>
+            ？
+          </button>
+          <button type="button" title="視点を切り替える" onClick={onToggleView}>
+            {view === 'doctor' ? '🏠 全体' : '👤 目線'}
+          </button>
+          {phase !== 'title' && (
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? '◂' : '▸'}
+            </button>
+          )}
         </div>
-      )}
-      {open && (
-        <details className="sb-help">
-          <summary>操作方法</summary>
-          <ControlsHelp view={view} />
-        </details>
-      )}
+        {help && (
+          <div className="help-pop" role="dialog" aria-label="操作方法">
+            <h3>操作方法</h3>
+            <ControlsHelp view={view} />
+            <button type="button" onClick={() => setHelp(false)}>
+              閉じる
+            </button>
+          </div>
+        )}
+      </header>
+      {phase !== 'title' && <Stepper compact={!open} />}
       <p className="disclaimer">{DISCLAIMER}</p>
     </aside>
   )
 }
 
-/** 進み具合の一覧と、次にすること */
-function StepGuide({ compact }: { compact: boolean }) {
-  const phase = useGame((s) => s.phase)
-  const c = useGame((s) => s.caseData)
-  const asked = useGame((s) => s.askedHistory)
-  const done = useGame((s) => s.doneExams)
-  const soapS = useGame((s) => s.soapS)
-  const soapO = useGame((s) => s.soapO)
-  const assessmentId = useGame((s) => s.assessmentId)
-  const decisionId = useGame((s) => s.decisionId)
-  const { current, next } = guideFor({
-    phase,
-    askedCount: asked.length,
-    askedTotal: c?.history.length ?? 0,
-    examCount: done.length,
-    examTotal: c?.exams.length ?? 0,
-    memoCount: asked.length + done.length,
-    sortedCount: new Set([...soapS, ...soapO]).size,
-    assessmentChosen: assessmentId !== null,
-    decisionChosen: decisionId !== null,
-  })
-
-  if (compact) {
-    return (
-      <section className="step-guide" aria-label="進み具合">
-        <p className="next-action">
-          <span>いま：{STEPS[current]}</span>
-          {next}
-        </p>
-      </section>
-    )
-  }
-  return (
-    <section className="step-guide" aria-label="進み具合">
-      <ol>
-        {STEPS.map((label, i) => (
-          <li
-            key={label}
-            className={i < current ? 'done' : i === current ? 'now' : ''}
-            aria-current={i === current ? 'step' : undefined}
-          >
-            <span className="dot">{i < current ? '✓' : i + 1}</span>
-            <span className="step-name">{label}</span>
-            {i === current && <span className="next-action">{next}</span>}
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
-/** 新しく増えたメモの id を、2秒だけ返す（最初から出ているものは含めない） */
+/** 新しく増えた id を、2秒だけ返す（最初から出ているものは含めない） */
 function useFreshIds(ids: string[]) {
   const seen = useRef(new Set(ids))
   const [fresh, setFresh] = useState<string[]>([])
@@ -125,96 +76,162 @@ function useFreshIds(ids: string[]) {
   return fresh
 }
 
-/** 押したボタンから、サイドバーのメモの位置まで、小さな札を 0.5 秒で飛ばす（動きを減らす設定のときは飛ばさない） */
-function flyMemo(id: string, text: string) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const from = document.querySelector(`[data-item-id="${CSS.escape(id)}"]`)?.getBoundingClientRect()
-  const to = document.querySelector(`[data-memo-id="${CSS.escape(id)}"]`)?.getBoundingClientRect()
-  if (!from || !to) return
-  const chip = document.createElement('div')
-  chip.className = 'memo-chip'
-  chip.textContent = text
-  chip.style.left = `${from.left}px`
-  chip.style.top = `${from.top}px`
-  document.body.appendChild(chip)
-  const anim = chip.animate(
-    [
-      { transform: 'translate(0,0) scale(1)', opacity: 0.95 },
-      { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(0.85)`, opacity: 0.6 },
-    ],
-    { duration: 500, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'forwards' },
-  )
-  anim.onfinish = () => chip.remove()
-  anim.oncancel = () => chip.remove()
-}
+function Stepper({ compact }: { compact: boolean }) {
+  const s = useGame()
+  const { phase, caseData: c, askedHistory: asked, doneExams: done, soapS, soapO } = s
+  const sorted = new Set([...soapS, ...soapO]).size
+  const { current, next } = guideFor({
+    phase,
+    askedCount: asked.length,
+    askedTotal: c?.history.length ?? 0,
+    examCount: done.length,
+    examTotal: c?.exams.length ?? 0,
+    memoCount: asked.length + done.length,
+    sortedCount: sorted,
+    assessmentChosen: s.assessmentId !== null,
+    decisionChosen: s.decisionId !== null,
+  })
+  // 開いている段階：ふだんは「いま」の段階。クリックで開け閉めできる（-1 は全部たたむ）
+  const [manual, setManual] = useState<number | null>(null)
+  useEffect(() => setManual(null), [current])
+  const expanded = manual ?? current
+  const freshAsked = useFreshIds(asked)
+  const freshDone = useFreshIds(done)
 
-/** メモ：聞いたことと見た所見が自動で溜まる（新しいものが上。増えたときは動いて知らせる） */
-function Memos() {
-  const c = useGame((s) => s.caseData)
-  const asked = useGame((s) => s.askedHistory)
-  const done = useGame((s) => s.doneExams)
-  const fresh = useFreshIds([...asked, ...done])
-  const memoOf = (id: string) => c?.history.find((h) => h.id === id)?.memo ?? c?.exams.find((e) => e.id === id)?.finding ?? ''
-  useEffect(() => {
-    // 描画のあと（飛び先の位置が決まってから）に飛ばす
-    const ids = fresh
-    if (ids.length === 0) return
-    const raf = requestAnimationFrame(() => ids.forEach((id) => flyMemo(id, memoOf(id))))
-    return () => cancelAnimationFrame(raf)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fresh.join('|')])
-  if (!c) return null
-  const item = (id: string, text: string | undefined) => (
-    <li key={id} data-memo-id={id} className={fresh.includes(id) ? 'fresh' : undefined}>
-      {fresh.includes(id) && <span className="new-tag">NEW</span>}
-      {text}
-    </li>
-  )
-  const total = asked.length + done.length
-  return (
-    <section className="sb-section" aria-label="メモ">
-      <h3>
-        メモ{' '}
-        <span key={total} className="count">
-          {total}
-        </span>
-      </h3>
-      <h4>聞いたこと</h4>
-      {asked.length === 0 ? (
-        <p className="muted">まだありません</p>
-      ) : (
-        <ul>{[...asked].reverse().map((id) => item(id, c.history.find((h) => h.id === id)?.memo))}</ul>
-      )}
-      <h4>診察で見たこと</h4>
-      {done.length === 0 ? (
-        <p className="muted">まだありません</p>
-      ) : (
-        <ul>{[...done].reverse().map((id) => item(id, c.exams.find((e) => e.id === id)?.finding))}</ul>
-      )}
-    </section>
-  )
-}
+  if (compact) {
+    return (
+      <section className="sb-body" aria-label="進み具合">
+        <p className="next-action">
+          <span>いま：{STEPS[current]}</span>
+          {next}
+        </p>
+      </section>
+    )
+  }
 
-/** 会話の記録：質問と答えを、聞いた順に出す（あとから読み返せる） */
-function Talk() {
-  const c = useGame((s) => s.caseData)
-  const asked = useGame((s) => s.askedHistory)
-  if (!c || asked.length === 0) return null
+  const toggle = (i: number) => {
+    const willOpen = expanded !== i
+    setManual(willOpen ? i : -1)
+    if (willOpen && phase === 'room' && STEP_MODE[i] && s.mode !== STEP_MODE[i]) s.setMode(STEP_MODE[i])
+  }
+
+  const progress = (i: number): string | null => {
+    if (i === 1 && c) return `${asked.length}/${c.history.length}`
+    if (i === 2 && c) return `${done.length}/${c.exams.length}`
+    if (i === 3 && asked.length + done.length > 0) return `${sorted}/${asked.length + done.length}`
+    return null
+  }
+
+  const body = (i: number) => {
+    if (!c) return null
+    if (i === 0) return <p className="muted">患者さんの情報を確認します。</p>
+    if (i === 1)
+      return (
+        <ul className="rows">
+          {c.history.map((h) => {
+            const was = asked.includes(h.id)
+            return (
+              <li key={h.id}>
+                <button
+                  type="button"
+                  data-item-id={h.id}
+                  className={`row${was ? ' done' : ''}${freshAsked.includes(h.id) ? ' fresh' : ''}`}
+                  disabled={phase !== 'room'}
+                  onClick={() => s.ask(h.id)}
+                >
+                  {was ? '✓ ' : ''}
+                  {h.label}
+                  {was && <span className="result">→ {freshAsked.includes(h.id) && <b className="new-tag">NEW</b>}{h.memo}</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )
+    if (i === 2)
+      return (
+        <ul className="rows">
+          {c.exams.map((e) => {
+            const was = done.includes(e.id)
+            return (
+              <li key={e.id}>
+                <button
+                  type="button"
+                  data-item-id={e.id}
+                  className={`row${was ? ' done' : ''}${freshDone.includes(e.id) ? ' fresh' : ''}`}
+                  disabled={phase !== 'room'}
+                  onClick={() => s.examine(e.id)}
+                >
+                  {was ? '✓ ' : ''}
+                  {e.label}
+                  {was && <span className="result">→ {freshDone.includes(e.id) && <b className="new-tag">NEW</b>}{e.finding}</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )
+    if (i === 3)
+      return (
+        <>
+          <p className="muted">集めたメモを、S（患者の話）と O（診察で見たこと）に振り分けて、カルテにまとめます。</p>
+          <p className="status">
+            S {soapS.length}件・O {soapO.length}件 振り分け済み（メモ {asked.length + done.length}個中 {sorted}個）
+          </p>
+          <button
+            type="button"
+            className="primary"
+            disabled={phase !== 'room'}
+            onClick={() => {
+              if (!useDoctor.getState().seated) useDoctor.getState().sit()
+              usePc.getState().setOpen(true)
+            }}
+          >
+            パソコンを開く
+          </button>
+        </>
+      )
+    if (i === 4)
+      return (
+        <>
+          <p className="muted">カルテをもとに、「考えられること（A）」と「次にすること（P）」を選びます。</p>
+          {phase === 'room' && (
+            <button type="button" className="primary" onClick={s.goDecision}>
+              判断へ進む
+            </button>
+          )}
+          {phase === 'decision' && (
+            <p className="status">
+              A：{s.assessmentId ? '選択済み' : '未選択'}・P：{s.decisionId ? '選択済み' : '未選択'}
+            </p>
+          )}
+        </>
+      )
+    return <p className="muted">選んだ答えを、正しい進め方と見比べます。</p>
+  }
+
   return (
-    <section className="sb-section" aria-label="会話の記録">
-      <h3>会話の記録</h3>
-      <ul className="talk">
-        {asked.map((id) => {
-          const h = c.history.find((x) => x.id === id)
-          if (!h) return null
+    <section className="sb-body" aria-label="進み方">
+      <ol className="stepper">
+        {STEPS.map((label, i) => {
+          const state = i < current ? 'done' : i === current ? 'now' : 'todo'
+          const isOpen = expanded === i
+          const p = progress(i)
           return (
-            <li key={id}>
-              <span className="q">医師「{h.label}」</span>
-              <span className="a">患者「{h.answer}」</span>
+            <li key={label} className={`step ${state}${isOpen ? ' open' : ''}`} aria-current={i === current ? 'step' : undefined}>
+              <button type="button" className="step-head" aria-expanded={isOpen} onClick={() => toggle(i)}>
+                <span className="dot">{state === 'done' ? '✓' : i + 1}</span>
+                <span className="step-name">{label}</span>
+                {p && <span className="step-progress">{p}</span>}
+                <span className="chev">{isOpen ? '▾' : '▸'}</span>
+              </button>
+              {i === current && <p className="next-action">{next}</p>}
+              {isOpen && state !== 'todo' && <div className="step-body">{body(i)}</div>}
+              {isOpen && state === 'todo' && <div className="step-body">{body(i)}</div>}
             </li>
           )
         })}
-      </ul>
+      </ol>
     </section>
   )
 }

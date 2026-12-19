@@ -81,7 +81,7 @@ export function AssetShowcase() {
       </div>
       <Canvas shadows camera={{ position: cam ? [cam[0]!, cam[1]!, cam[2]!] : [3, 5, 9], fov: 45 }}>
         <ambientLight intensity={0.9} />
-        <directionalLight position={[4, 8, 5]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} />
+        <directionalLight position={[4, 8, 5]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} />
         <mesh rotation-x={-Math.PI / 2} receiveShadow>
           <planeGeometry args={[40, 30]} />
           <meshStandardMaterial color="#e8e4dc" />

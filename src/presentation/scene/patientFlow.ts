@@ -17,7 +17,7 @@ export const PATIENT_SEAT: Spot = { x: 0.9, z: 0.6, yaw: -Math.PI / 2 }
 export const WALK_START: Spot = { x: 1.6, z: -1.0, yaw: 0 }
 
 /** 玄関の外で姿を消す場所（ガラス戸の少し外） */
-const OUTSIDE: Spot = { x: -6, z: 7.3, yaw: 0 }
+const OUTSIDE: Spot = { x: -6, z: 9.5, yaw: 0 }
 
 /**
  * 待合の席。長椅子は2つ（前 z≈1.6、後ろ z≈3.0）で、どちらも -z（受付側）を向いて座る。
