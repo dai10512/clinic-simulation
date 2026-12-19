@@ -2,12 +2,24 @@
  * 手作りの人形のやさしい顔。頭（半径 r の球）の中心に置く。正面は +z。
  * 小さな黒い目・うすい眉・ほんのりほお・小さな口。こわく見えないよう、目は小さく、口は軽い笑みにする。
  */
-export function Face({ r, brow = '#4a3a30', calm = false }: { r: number; brow?: string; calm?: boolean }) {
+export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98' }: { r: number; brow?: string; calm?: boolean; skin?: string }) {
   const eyeX = r * 0.38
   const eyeY = r * 0.06
   const surf = (x: number, y: number) => Math.sqrt(Math.max(r * r - x * x - y * y, 0))
   return (
     <group>
+      {/* 鼻（小さなふくらみ） */}
+      <mesh position={[0, -r * 0.12, surf(0, -r * 0.12) + r * 0.02]} scale={[0.9, 1, 0.8]} castShadow>
+        <sphereGeometry args={[r * 0.12, 12, 10]} />
+        <meshStandardMaterial color={skin} roughness={0.8} />
+      </mesh>
+      {/* 耳（横の小さなふくらみ。向きの目印にもなる） */}
+      {[-1, 1].map((sd) => (
+        <mesh key={`ear${sd}`} position={[sd * r * 0.97, -r * 0.02, -r * 0.05]} scale={[0.45, 1, 0.8]} castShadow>
+          <sphereGeometry args={[r * 0.2, 12, 10]} />
+          <meshStandardMaterial color={skin} roughness={0.8} />
+        </mesh>
+      ))}
       {[-1, 1].map((sd) => (
         <group key={sd}>
           {/* 目 */}

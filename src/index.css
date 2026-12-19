@@ -798,3 +798,9 @@ button.row.fresh {
   font-size: 12px;
   pointer-events: none;
 }
+
+button.advance {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 13px;
+}

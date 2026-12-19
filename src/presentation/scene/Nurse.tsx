@@ -2,6 +2,7 @@ import { Suspense, useRef } from 'react'
 import { useFrame, type ThreeElements } from '@react-three/fiber'
 import type { Group } from 'three'
 import { RoundedBox } from '@react-three/drei'
+import { Hair } from './parts/Hair'
 import { Face } from './parts/Face'
 import { Human } from './models/Human'
 import { useVisualStyle } from './visualStyle'
@@ -54,10 +55,16 @@ function NurseBody(props: ThreeElements['group']) {
         <RoundedBox args={[0.38, 0.62, 0.22]} radius={0.07} smoothness={4} position={[0, 1.1, 0]} castShadow>
           <meshStandardMaterial color={UNIFORM} roughness={0.85} />
         </RoundedBox>
-        {/* えりの線とポケットの名札（文字なし） */}
-        <mesh position={[0, 1.38, 0.106]}>
-          <boxGeometry args={[0.2, 0.03, 0.005]} />
-          <meshStandardMaterial color={TRIM} />
+        {/* V ネック（前の目印）：首元の肌色の V と、ふちどり */}
+        {[-1, 1].map((sd) => (
+          <mesh key={sd} position={[sd * 0.045, 1.35, 0.112]} rotation={[0, 0, sd * 0.5]}>
+            <boxGeometry args={[0.012, 0.13, 0.006]} />
+            <meshStandardMaterial color={TRIM} />
+          </mesh>
+        ))}
+        <mesh position={[0, 1.37, 0.108]}>
+          <boxGeometry args={[0.08, 0.1, 0.004]} />
+          <meshStandardMaterial color={SKIN} />
         </mesh>
         <mesh position={[0.1, 1.24, 0.108]}>
           <boxGeometry args={[0.08, 0.04, 0.005]} />
@@ -88,14 +95,9 @@ function NurseBody(props: ThreeElements['group']) {
         <group position={[0, 1.62, 0]}>
           <Face r={0.115} />
         </group>
-        <mesh position={[0, 1.66, -0.02]} castShadow>
-          <sphereGeometry args={[0.12, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#3a2a22" />
-        </mesh>
-        <mesh position={[0, 1.6, -0.13]} castShadow>
-          <sphereGeometry args={[0.055, 12, 10]} />
-          <meshStandardMaterial color="#3a2a22" />
-        </mesh>
+        <group position={[0, 1.62, 0]}>
+          <Hair r={0.115} color="#3a2a22" kind="bun" />
+        </group>
       </group>
     </group>
   )

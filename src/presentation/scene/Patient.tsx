@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { openExamDoor } from './patientDoor'
 import { RoundedBox } from '@react-three/drei'
+import { Hair } from './parts/Hair'
 import { Face } from './parts/Face'
 import { Human, type HumanAnim, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
@@ -335,13 +336,12 @@ export function Patient({
               <meshStandardMaterial color={look.skin} />
             </mesh>
             <group position={[0, 1.68, 0]}>
-              <Face r={0.13} brow={look.hair === '#e8e8e8' ? '#a9a9a9' : '#4a3a30'} />
+              <Face r={0.13} skin={look.skin} brow={look.hair === '#e8e8e8' ? '#a9a9a9' : '#4a3a30'} />
             </group>
             {/* 髪（高齢の患者は白髪） */}
-            <mesh position={[0, 1.73, -0.02]} castShadow>
-              <sphereGeometry args={[0.135, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2.2]} />
-              <meshStandardMaterial color={look.hair} />
-            </mesh>
+            <group position={[0, 1.68, 0]}>
+              <Hair r={0.13} color={look.hair} kind={female ? 'bun' : 'short'} />
+            </group>
             <Arm x={-0.27} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
             <Arm x={0.27} look={look} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />
           </group>

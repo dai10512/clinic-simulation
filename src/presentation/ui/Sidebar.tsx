@@ -10,7 +10,11 @@ import { StandToggle } from './StandToggle'
 export const DISCLAIMER = '学習用の簡略化で、医療行為の判断には使わないでください'
 
 /** 段階 → 診察室の mode（問診・診察・カルテの3つだけ対応） */
-const STEP_MODE: Record<number, RoomMode> = { 1: 'interview', 2: 'exam', 3: 'chart' }
+const STEP_MODE: Record<number, RoomMode> = {
+  1: 'interview',
+  2: 'exam',
+  3: 'chart',
+}
 
 /** 左のサイドバー：進み方の一覧（アコーディオン）。操作・結果・メモは、各段階の中に出す */
 export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: () => void }) {
@@ -104,9 +108,13 @@ function Stepper({ compact }: { compact: boolean }) {
     decisionChosen: s.decisionId !== null,
   })
   // 開いている段階：ふだんは「いま」の段階。クリックで開け閉めできる（-1 は全部たたむ）
-  const [manual, setManual] = useState<number | null>(null)
-  useEffect(() => setManual(null), [current])
-  const expanded = manual ?? current
+  // 開く段は、画面（phase）が変わったときだけ「いま」に合わせる。段の完了では勝手に切り替えない
+  const [expanded, setExpanded] = useState(current)
+  useEffect(() => setExpanded(current), [phase]) // eslint-disable-line react-hooks/exhaustive-deps
+  const stepRefs = useRef<(HTMLLIElement | null)[]>([])
+  useEffect(() => {
+    stepRefs.current[expanded]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [expanded])
   const freshAsked = useFreshIds(asked)
   const freshDone = useFreshIds(done)
 
@@ -121,11 +129,16 @@ function Stepper({ compact }: { compact: boolean }) {
     )
   }
 
-  const toggle = (i: number) => {
-    const willOpen = expanded !== i
-    setManual(willOpen ? i : -1)
-    if (willOpen && phase === 'room' && STEP_MODE[i] && s.mode !== STEP_MODE[i]) s.setMode(STEP_MODE[i])
+  const open = (i: number) => {
+    setExpanded(i)
+    if (phase === 'room' && STEP_MODE[i] && s.mode !== STEP_MODE[i]) s.setMode(STEP_MODE[i])
   }
+  const toggle = (i: number) => (expanded === i ? setExpanded(-1) : open(i))
+  const advance = (i: number, label: string, complete: boolean) => (
+    <button type="button" className={`advance${complete ? ' primary' : ''}`} onClick={() => open(i + 1)}>
+      {complete ? `✓ ${STEPS[i]}おわり → ${label}へ進む` : `${STEPS[i]}をおわる → ${label}へ進む`}
+    </button>
+  )
 
   const progress = (i: number): string | null => {
     if (i === 1 && c) return `${asked.length}/${c.history.length}`
@@ -139,59 +152,65 @@ function Stepper({ compact }: { compact: boolean }) {
     if (i === 0) return <p className="muted">患者さんの情報を確認します。</p>
     if (i === 1)
       return (
-        <ul className="rows">
-          {c.history.map((h) => {
-            const was = asked.includes(h.id)
-            return (
-              <li key={h.id}>
-                <button
-                  type="button"
-                  data-item-id={h.id}
-                  className={`row${was ? ' done' : ''}${freshAsked.includes(h.id) ? ' fresh' : ''}`}
-                  disabled={phase !== 'room'}
-                  onClick={() => s.ask(h.id)}
-                >
-                  {was ? '✓ ' : ''}
-                  {h.label}
-                  {was && (
-                    <span className="result">
-                      → {freshAsked.includes(h.id) && <b className="new-tag">NEW</b>}
-                      {h.memo}
-                    </span>
-                  )}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        <>
+          <ul className="rows">
+            {c.history.map((h) => {
+              const was = asked.includes(h.id)
+              return (
+                <li key={h.id}>
+                  <button
+                    type="button"
+                    data-item-id={h.id}
+                    className={`row${was ? ' done' : ''}${freshAsked.includes(h.id) ? ' fresh' : ''}`}
+                    disabled={phase !== 'room'}
+                    onClick={() => s.ask(h.id)}
+                  >
+                    {was ? '✓ ' : ''}
+                    {h.label}
+                    {was && (
+                      <span className="result">
+                        → {freshAsked.includes(h.id) && <b className="new-tag">NEW</b>}
+                        {h.memo}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {asked.length > 0 && advance(1, '診察', asked.length === c.history.length)}
+        </>
       )
     if (i === 2)
       return (
-        <ul className="rows">
-          {c.exams.map((e) => {
-            const was = done.includes(e.id)
-            return (
-              <li key={e.id}>
-                <button
-                  type="button"
-                  data-item-id={e.id}
-                  className={`row${was ? ' done' : ''}${freshDone.includes(e.id) ? ' fresh' : ''}`}
-                  disabled={phase !== 'room'}
-                  onClick={() => s.examine(e.id)}
-                >
-                  {was ? '✓ ' : ''}
-                  {e.label}
-                  {was && (
-                    <span className="result">
-                      → {freshDone.includes(e.id) && <b className="new-tag">NEW</b>}
-                      {e.finding}
-                    </span>
-                  )}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        <>
+          <ul className="rows">
+            {c.exams.map((e) => {
+              const was = done.includes(e.id)
+              return (
+                <li key={e.id}>
+                  <button
+                    type="button"
+                    data-item-id={e.id}
+                    className={`row${was ? ' done' : ''}${freshDone.includes(e.id) ? ' fresh' : ''}`}
+                    disabled={phase !== 'room'}
+                    onClick={() => s.examine(e.id)}
+                  >
+                    {was ? '✓ ' : ''}
+                    {e.label}
+                    {was && (
+                      <span className="result">
+                        → {freshDone.includes(e.id) && <b className="new-tag">NEW</b>}
+                        {e.finding}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {done.length > 0 && advance(2, 'カルテ', done.length === c.exams.length)}
+        </>
       )
     if (i === 3)
       return (
@@ -224,7 +243,8 @@ function Stepper({ compact }: { compact: boolean }) {
           )}
           {phase === 'decision' && (
             <p className="status">
-              A：{s.assessmentId ? '選択済み' : '未選択'}・P：{s.decisionId ? '選択済み' : '未選択'}
+              A：{s.assessmentId ? '選択済み' : '未選択'}・P：
+              {s.decisionId ? '選択済み' : '未選択'}
             </p>
           )}
         </>
@@ -242,6 +262,9 @@ function Stepper({ compact }: { compact: boolean }) {
           return (
             <li
               key={label}
+              ref={(el) => {
+                stepRefs.current[i] = el
+              }}
               className={`step ${state}${isOpen ? ' open' : ''}`}
               aria-current={i === current ? 'step' : undefined}
             >

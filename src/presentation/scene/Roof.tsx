@@ -9,12 +9,11 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { BoxGeometry, MeshStandardMaterial, PlaneGeometry, type Group } from 'three'
+import { BoxGeometry, MeshStandardMaterial, type Group } from 'three'
 import { WALL_H } from './ExamRoom'
 import { useRoof } from './roofState'
 
 const BOX = new BoxGeometry(1, 1, 1)
-const PLANE = new PlaneGeometry(1, 1)
 const BODY = new MeshStandardMaterial({ color: '#dcd7cb' })
 const TOP = new MeshStandardMaterial({ color: '#8b8f96' })
 const MATS = [BODY, TOP]
@@ -22,7 +21,10 @@ const MATS = [BODY, TOP]
 const SLAB_H = 0.25
 const PARAPET_H = 0.3
 const PARAPET_T = 0.16
-const Y0 = WALL_H + SLAB_H / 2 // 板の中心
+/** 天井（WALL_H）との間を 8cm あける。同じ高さだと、見上げたときに面がちらつく */
+const GAP = 0.08
+const Y0 = WALL_H + GAP + SLAB_H / 2 // 板の中心
+const SLAB_MATS = [BODY, BODY, TOP, BODY, BODY, BODY]
 
 /** 板（中心 x・z、大きさ w×d） */
 const SLABS = [
@@ -85,18 +87,11 @@ export function Roof({ overview }: { overview: boolean }) {
     <group ref={group}>
       {SLABS.map((s, i) => (
         <group key={i} {...events}>
-          <mesh geometry={BOX} material={BODY} position={[s.x, Y0, s.z]} scale={[s.w, SLAB_H, s.d]} />
-          <mesh
-            geometry={PLANE}
-            material={TOP}
-            position={[s.x, WALL_H + SLAB_H + 0.002, s.z]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            scale={[s.w - 0.2, s.d - 0.2, 1]}
-          />
+          <mesh geometry={BOX} material={SLAB_MATS} position={[s.x, Y0, s.z]} scale={[s.w, SLAB_H, s.d]} />
         </group>
       ))}
       {PARAPETS.map((p, i) => (
-        <mesh key={i} geometry={BOX} material={BODY} position={[p.x, WALL_H + SLAB_H + PARAPET_H / 2, p.z]} scale={[p.w, PARAPET_H, p.d]} {...events} />
+        <mesh key={i} geometry={BOX} material={BODY} position={[p.x, WALL_H + GAP + SLAB_H + PARAPET_H / 2, p.z]} scale={[p.w, PARAPET_H, p.d]} {...events} />
       ))}
     </group>
   )
