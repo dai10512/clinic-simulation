@@ -3,6 +3,7 @@
  * 位置を変えたら DoctorView の OBSTACLES も合わせる。
  */
 import { BoxGeometry, MeshStandardMaterial } from 'three'
+import { DESK } from './layout'
 
 const DESK_TOP = 0.75
 
@@ -37,26 +38,27 @@ function Box({ p, s, c }: { p: [number, number, number]; s: [number, number, num
 
 /** 机の上：書類・（キーボードとマウスは ExamRoom の Desk）ペン立て・電話 */
 function DeskItems() {
+  // 机のローカル座標：+z が使う側（東）、x が北向き
   return (
-    <group position={[-0.6, DESK_TOP, -1.2]}>
-      {/* 書類の束 */}
-      <Box p={[-0.45, 0.02, 0.22]} s={[0.22, 0.04, 0.25]} c="#f4f1e8" />
-      <Box p={[-0.44, 0.05, 0.22]} s={[0.22, 0.02, 0.25]} c="#e9e4d4" />
+    <group position={[DESK.x, DESK_TOP, DESK.z]} rotation={[0, DESK.yaw, 0]}>
+      {/* 書類の束（南の端） */}
+      <Box p={[-0.58, 0.02, 0.15]} s={[0.22, 0.04, 0.25]} c="#f4f1e8" />
+      <Box p={[-0.57, 0.05, 0.15]} s={[0.22, 0.02, 0.25]} c="#e9e4d4" />
       {/* ペン立て */}
-      <mesh position={[0.55, 0.05, -0.15]} castShadow>
+      <mesh position={[0.3, 0.05, 0.2]} castShadow>
         <cylinderGeometry args={[0.035, 0.035, 0.1, 16]} />
         <meshStandardMaterial color="#5a6b7a" />
       </mesh>
       {[-0.012, 0.012].map((x) => (
-        <Box key={x} p={[0.55 + x, 0.13, -0.15]} s={[0.008, 0.08, 0.008]} c={x > 0 ? '#c33' : '#24c'} />
+        <Box key={x} p={[0.3 + x, 0.13, 0.2]} s={[0.008, 0.08, 0.008]} c={x > 0 ? '#c33' : '#24c'} />
       ))}
       {/* 手指消毒液 */}
-      <mesh position={[-0.62, 0.07, 0.02]} castShadow>
+      <mesh position={[-0.62, 0.07, -0.2]} castShadow>
         <cylinderGeometry args={[0.03, 0.03, 0.14, 12]} />
         <meshStandardMaterial color="#7fb8d8" />
       </mesh>
       {/* 電話 */}
-      <Box p={[0.58, 0.03, 0.2]} s={[0.16, 0.06, 0.12]} c="#d8d8d8" />
+      <Box p={[0.62, 0.03, 0.2]} s={[0.16, 0.06, 0.12]} c="#d8d8d8" />
     </group>
   )
 }
@@ -104,10 +106,10 @@ function Shelf() {
   )
 }
 
-/** 掛け時計（奥の壁、机の上） */
+/** 掛け時計（奥の壁） */
 function WallClock() {
   return (
-    <group position={[-0.6, 2.15, -2.48]}>
+    <group position={[-1.2, 2.15, -2.48]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.16, 0.16, 0.03, 32]} />
         <meshStandardMaterial color="#fafafa" />
@@ -121,7 +123,7 @@ function WallClock() {
 /** ベッドの仕切りカーテン（寄せてある） */
 function Curtain() {
   return (
-    <group position={[-1.7, 0, -2.0]}>
+    <group position={[1.9, 0, -1.55]}>
       <Box p={[0, 2.2, 0.4]} s={[0.03, 0.03, 1.6]} c="#aaa" />
       {[0, 0.1, 0.2, 0.3].map((z, i) => (
         <Box key={z} p={[i % 2 ? 0.02 : -0.02, 1.25, z - 0.3]} s={[0.04, 1.85, 0.12]} c="#cfe6e0" />
@@ -149,8 +151,8 @@ function Smalls() {
           <meshStandardMaterial color="#3f7d4a" />
         </mesh>
       </group>
-      {/* 備品ワゴン（ベッドの足もと） */}
-      <group position={[-2.3, 0, 0.0]}>
+      {/* 備品ワゴン（奥の壁、流しの隣） */}
+      <group position={[0.6, 0, -2.2]}>
         {[0.25, 0.6, 0.9].map((y) => (
           <Box key={y} p={[0, y, 0]} s={[0.5, 0.03, 0.4]} c="#e0e4e8" />
         ))}

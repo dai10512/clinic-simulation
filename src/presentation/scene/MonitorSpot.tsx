@@ -40,8 +40,8 @@ export function MonitorSpot() {
       )}
       {!open && inRoom && (
         <Hotspot
-          position={[box.x, box.y - box.h / 2 - 0.02, box.z + 0.01]}
-          size={[box.w + 0.04, box.h + 0.04, 0.08]}
+          position={[box.x, box.y, box.z]}
+          size={[box.dx + 0.04, box.h + 0.04, box.dz + 0.04]}
           onActivate={activate}
         />
       )}

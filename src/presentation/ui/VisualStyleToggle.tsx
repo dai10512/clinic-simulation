@@ -23,7 +23,8 @@ export function VisualStyleToggle() {
         padding: '6px 12px',
         borderRadius: 999,
         border: '1px solid rgba(0,0,0,0.2)',
-        background: 'rgba(255,255,255,0.9)',
+        background: 'rgba(255,255,255,0.92)',
+        color: '#222',
         cursor: 'pointer',
       }}
     >

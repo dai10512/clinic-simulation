@@ -34,6 +34,11 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
           <button type="button" aria-expanded={help} title="操作方法" onClick={() => setHelp(!help)}>
             ？
           </button>
+          {view === 'overview' && (
+            <button type="button" title="屋根を開け閉めする" onClick={toggleRoof}>
+              {roofOpen ? '🏠 屋根を閉じる' : '🏠 屋根を開ける'}
+            </button>
+          )}
           <button type="button" title="視点を切り替える" onClick={onToggleView}>
             {view === 'doctor' ? '🏠 全体' : '👤 目線'}
           </button>

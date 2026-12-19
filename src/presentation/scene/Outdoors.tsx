@@ -1,5 +1,5 @@
 /**
- * 屋外：駐車場・庭・石畳の通路・生け垣・看板・自転車置き場・建物の外壁。
+ * 屋外：駐車場・小さな植え込み・石畳の通路・低い塀と生け垣・ポール看板・自転車置き場・建物の外壁。
  * 範囲は layout.ts の OUTDOOR（x -14〜8、z 6.5〜20）。玄関（待合の南の壁 z = 6.5、x = -6）から出る。
  *
  * 描画を軽くするため、同じ形はジオメトリと素材を共有し、数が多いものは InstancedMesh にまとめる。
@@ -10,7 +10,6 @@ import {
   BoxGeometry,
   CanvasTexture,
   CylinderGeometry,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   RepeatWrapping,
@@ -185,31 +184,6 @@ function Paving({ x0, x1, z0, z1 }: { x0: number; x1: number; z0: number; z1: nu
   return <Flat x={(x0 + x1) / 2} z={(z0 + z1) / 2} w={x1 - x0} d={z1 - z0} y={0.008} material={mat} />
 }
 
-// ── 花壇 ──
-function drawFlowers(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  ctx.fillStyle = '#4b8442'
-  ctx.fillRect(0, 0, w, h)
-  const r = rng(11)
-  const colors = ['#e86a8a', '#f4d03f', '#ffffff', '#b07cd8', '#ff9b4a']
-  for (let i = 0; i < 160; i++) {
-    ctx.fillStyle = r() < 0.3 ? '#3a6f38' : colors[Math.floor(r() * colors.length)]
-    ctx.beginPath()
-    ctx.arc(r() * w, r() * h, 3 + r() * 5, 0, Math.PI * 2)
-    ctx.fill()
-  }
-}
-
-function FlowerBed({ x, z, w, d }: { x: number; z: number; w: number; d: number }) {
-  const tex = useCanvasTexture(drawFlowers, 320, Math.round((320 * d) / w))
-  const mat = useMemo(() => new MeshBasicMaterial({ map: tex }), [tex])
-  return (
-    <group>
-      <mesh geometry={BOX} material={M.bedEdge} position={[x, 0.11, z]} scale={[w + 0.2, 0.22, d + 0.2]} />
-      <Flat x={x} z={z} w={w} d={d} y={0.225} material={mat} />
-    </group>
-  )
-}
-
 // ── 並べるものの一覧（ワールド座標） ──
 type V3 = [number, number, number]
 /** 原点 (ox, oz)、向き yaw の物の、ローカル (lx, lz) の世界の位置 */
@@ -221,48 +195,43 @@ const at = (ox: number, oz: number, yaw: number, lx: number, lz: number, y: numb
 
 /** 生け垣（境界の内側に厚さ0.5で立てる）。建物と接する所までつなぐ */
 const HEDGE_C = '#3f7a45'
+const WALL_C = '#cfc9bb'
 const HEDGES: Item[] = [
   { p: [-14, 0.45, 13.25], s: [0.5, 0.9, 13.5], c: HEDGE_C }, // 西
   { p: [8, 0.45, 13.75], s: [0.5, 0.9, 12.5], c: HEDGE_C }, // 東
-  { p: [-10.5, 0.45, 20], s: [7, 0.9, 0.5], c: HEDGE_C }, // 南（門の西）
-  { p: [1.5, 0.45, 20], s: [13, 0.9, 0.5], c: HEDGE_C }, // 南（門の東）
+  // 南（道路側）は低いブロック塀。x -7〜-5 が出入口
+  { p: [-10.5, 0.3, 20], s: [7, 0.6, 0.3], c: WALL_C },
+  { p: [1.5, 0.3, 20], s: [13, 0.6, 0.3], c: WALL_C },
   { p: [-11.5, 0.45, 6.5], s: [5, 0.9, 0.5], c: HEDGE_C }, // 待合の西の角まで
   { p: [5.8, 0.45, 7.5], s: [4.4, 0.9, 0.5], c: HEDGE_C }, // 東の角から建物の前面へ
   // 仮：スタッフルーム・お手洗い・検査室ができたら消す（その前面が z = 7.5 に立つ）
   { p: [0.3, 0.45, 7.5], s: [6.6, 0.9, 0.5], c: HEDGE_C },
   // 門の柱
-  { p: [-7, 0.6, 20], s: [0.45, 1.2, 0.45], c: '#c9c2b2' },
-  { p: [-5, 0.6, 20], s: [0.45, 1.2, 0.45], c: '#c9c2b2' },
+  { p: [-7, 0.4, 20], s: [0.4, 0.8, 0.4], c: WALL_C },
+  { p: [-5, 0.4, 20], s: [0.4, 0.8, 0.4], c: WALL_C },
 ]
 
-const TREES: [number, number][] = [[-12.5, 8.4], [-12.3, 17.8], [-9.6, 17.6], [7.3, 14.6], [-9.2, 9.2]]
+const TREES: [number, number][] = [[-8.6, 8.6], [-12.6, 17.6]]
 const TREE_TRUNKS: Item[] = TREES.map(([x, z]) => ({ p: [x, 1.0, z], s: [0.3, 2.0, 0.3], c: '#6b4a2f' }))
 const TREE_CROWNS: Item[] = TREES.flatMap(([x, z], i) => [
   { p: [x, 3.2, z] as V3, s: [1.7, 1.3, 1.7] as V3, c: ['#4f8f4a', '#5a9a52', '#468746'][i % 3] },
   { p: [x + 0.4, 4.0, z - 0.2] as V3, s: [1.1, 1.0, 1.1] as V3, c: ['#5fa056', '#4f8f4a', '#69a85c'][i % 3] },
 ])
-const SHRUBS: Item[] = [[-8.5, 7.0], [-7.8, 7.0], [-4.2, 7.0], [-3.6, 7.0], [-13.2, 12], [-13.2, 19.2]].map(([x, z], i) => ({
+const SHRUBS: Item[] = [[-8.5, 7.0], [-7.8, 7.0], [-4.2, 7.0], [-3.6, 7.0], [-13.3, 10], [-13.3, 12], [-13.3, 19.2], [-12.0, 19.3], [-9.8, 19.3]].map(([x, z], i) => ({
   p: [x, 0.3, z] as V3,
   s: [0.42, 0.34, 0.42] as V3,
   c: ['#3f7d4a', '#4c8c52', '#357040'][i % 3],
 }))
-const STEPS: Item[] = [-7.5, -8.1, -8.7, -9.3].map((x) => ({ p: [x, 0.025, 12.1], s: [0.45, 0.04, 0.34], c: '#b6b0a2' }))
 
-/** 長椅子：ローカルの +z が背もたれ側 */
-function benchItems(ox: number, oz: number, yaw: number): { box: Item[] } {
-  const w = 1.6
-  const it = (lx: number, lz: number, y: number, s: V3, c: string): Item => ({ p: at(ox, oz, yaw, lx, lz, y), s, ry: yaw, c })
-  return {
-    box: [
-      it(0, 0, 0.45, [w, 0.06, 0.45], '#a98563'),
-      it(0, 0.2, 0.72, [w, 0.42, 0.05], '#a98563'),
-      it(-0.7, 0, 0.22, [0.06, 0.44, 0.4], '#555555'),
-      it(0.7, 0, 0.22, [0.06, 0.44, 0.4], '#555555'),
-    ],
-  }
-}
-const BENCH_A = benchItems(-10.5, 12.8, 0)
-const BENCH_B = benchItems(-13.0, 13.2, -Math.PI / 2)
+/** 玄関わきのプランター（花つきの低い箱）。木の箱＋緑 */
+const PLANTERS: Item[] = [
+  { p: [-7.4, 0.25, 7.25], s: [0.7, 0.5, 0.45], c: '#8a6a4a' },
+  { p: [-4.6, 0.25, 7.25], s: [0.7, 0.5, 0.45], c: '#8a6a4a' },
+]
+const PLANTER_TOPS: Item[] = [
+  { p: [-7.4, 0.58, 7.25], s: [0.36, 0.2, 0.26], c: '#4f8f4a' },
+  { p: [-4.6, 0.58, 7.25], s: [0.36, 0.2, 0.26], c: '#5a9a52' },
+]
 
 /** 車：軽自動車の大きさ（1.48×3.4）。ローカルの +z が前 */
 const CARS: { x: number; z: number; yaw: number; c: string }[] = [
@@ -288,16 +257,13 @@ const WHEEL_STOPS: Item[] = [
   ...[-3.85, -1.35, 1.15, 3.65, 6.15].map((x) => ({ p: [x, 0.06, 19.45] as V3, s: [1.4, 0.12, 0.16] as V3, c: '#d8d8d0' })),
 ]
 
-/** 街灯5本と、通路ぞいの低い灯り4つ。光は emissive の素材だけ（点光源は使わない） */
-const LAMPS: [number, number][] = [[-7.5, 10.5], [-4.6, 13.2], [7.4, 13.2], [2.4, 16.2], [-7.5, 17.5]]
-const BOLLARDS: [number, number][] = [[-7.15, 8.5], [-4.85, 8.5], [-7.15, 15], [-4.85, 15]]
-const LAMP_POLES: Item[] = [
-  ...LAMPS.map(([x, z]) => ({ p: [x, 1.6, z] as V3, s: [0.12, 3.2, 0.12] as V3, c: '#4a4d52' })),
-  ...BOLLARDS.map(([x, z]) => ({ p: [x, 0.25, z] as V3, s: [0.14, 0.5, 0.14] as V3, c: '#4a4d52' })),
-]
+/** 足元灯（ボラード）：通路ぞいと駐車場の入口。光は emissive の素材だけ（点光源は使わない）。道路ぞいの高い街灯は置かない */
+const BOLLARDS: [number, number][] = [[-7.15, 8.2], [-4.85, 8.2], [-7.15, 11.2], [-4.85, 11.2], [-7.15, 14.2], [-4.85, 14.2], [-7.15, 17.5], [-4.85, 17.5]]
+const LAMP_POLES: Item[] = BOLLARDS.map(([x, z]) => ({ p: [x, 0.25, z] as V3, s: [0.14, 0.5, 0.14] as V3, c: '#4a4d52' }))
 const LAMP_HEADS: Item[] = [
-  ...LAMPS.map(([x, z]) => ({ p: [x, 3.25, z] as V3, s: [0.55, 0.12, 0.3] as V3 })),
   ...BOLLARDS.map(([x, z]) => ({ p: [x, 0.52, z] as V3, s: [0.16, 0.06, 0.16] as V3 })),
+  // 壁付けの灯り（玄関の両わき）
+  ...[-8.3, -3.7].map((x) => ({ p: [x, 2.2, 6.55] as V3, s: [0.2, 0.12, 0.1] as V3 })),
 ]
 
 /** 自転車置き場：U 字のフープ5つ（x 軸に沿う面）と、止めた自転車2台 */
@@ -374,28 +340,25 @@ function EntranceFront() {
   )
 }
 
-/** 道ぞいの立て看板（表裏）と、P の標識、車いす専用の標識 */
+/** 道ぞいのポール看板（医院名・診療時間・P）と、車いす専用の標識 */
 function Signs() {
   return (
     <group>
-      {/* 立て看板：庭の南、道に向ける */}
-      {[-9.4, -7.8].map((x) => (
-        <mesh key={x} geometry={BOX} material={M.post} position={[x, 0.6, 18.4]} scale={[0.07, 1.2, 0.07]} />
-      ))}
+      {/* ポール看板：出入口の東、道に向ける（表裏） */}
+      <mesh geometry={BOX} material={M.post} position={[-4.2, 1.1, 19.3]} scale={[0.12, 2.2, 0.12]} />
+      <mesh geometry={BOX} material={M.dark} position={[-4.2, 2.3, 19.3]} scale={[1.5, 1.5, 0.1]} />
       {[0, Math.PI].map((ry) => {
-        const s = ry === 0 ? 1 : -1
+        const sg = ry === 0 ? 1 : -1
+        const z = 19.3 + sg * 0.056
         return (
           <group key={ry}>
-            <Sign text="脳神経内科クリニック" position={[-8.6, 1.25, 18.4 + s * 0.045]} rotationY={ry} width={2.2} height={0.34} />
-            <Sign text="（架空）" position={[-8.6, 0.93, 18.4 + s * 0.045]} rotationY={ry} width={2.2} height={0.24} bg="#e8e2d2" fg="#2f6f55" />
+            <Sign text="脳神経内科" position={[-4.2, 2.8, z]} rotationY={ry} width={1.4} height={0.3} />
+            <Sign text="クリニック" position={[-4.2, 2.48, z]} rotationY={ry} width={1.4} height={0.3} />
+            <Sign text="診療 9-12 / 15-18" position={[-4.2, 2.1, z]} rotationY={ry} width={1.4} height={0.16} bg="#e8e2d2" fg="#2f4a3c" />
+            <Sign text="（架空）　Ｐ" position={[-4.2, 1.82, z]} rotationY={ry} width={1.4} height={0.18} bg="#1f5fa8" />
           </group>
         )
       })}
-      {/* P の標識 */}
-      <mesh geometry={BOX} material={M.post} position={[-4.6, 1.0, 8.3]} scale={[0.06, 2.0, 0.06]} />
-      {[0, Math.PI].map((ry) => (
-        <Sign key={ry} text="P" position={[-4.6, 1.85, 8.3 + (ry === 0 ? 1 : -1) * 0.04]} rotationY={ry} width={0.5} height={0.5} bg="#1f5fa8" />
-      ))}
       {/* 車いす専用の標識 */}
       <mesh geometry={BOX} material={M.post} position={[-3.35, 0.7, 8.8]} scale={[0.05, 1.4, 0.05]} />
       {[0, Math.PI].map((ry) => (
@@ -428,11 +391,11 @@ export function Outdoors() {
       <Instanced geometry={BOX} material={M.dark} items={CAR_WHEELS} />
 
       {/* 庭 */}
-      <FlowerBed x={-11} z={9.8} w={3} d={0.9} />
       <Instanced geometry={CYL} material={WHITE} items={TREE_TRUNKS} />
       <Instanced geometry={SPHERE} material={WHITE} items={TREE_CROWNS} />
       <Instanced geometry={SPHERE} material={WHITE} items={SHRUBS} />
-      <Instanced geometry={BOX} material={WHITE} items={[...BENCH_A.box, ...BENCH_B.box, ...STEPS]} />
+      <Instanced geometry={BOX} material={WHITE} items={PLANTERS} />
+      <Instanced geometry={SPHERE} material={WHITE} items={PLANTER_TOPS} />
       <Instanced geometry={BOX} material={WHITE} items={HEDGES} />
 
       {/* 街灯・灯り */}
