@@ -605,8 +605,14 @@ fieldset .muted {
 }
 
 /* ---- サイドバーの中身：スクロールは .sb-body だけ ---- */
+/* 高さは中身に合わせ、下の空いたところで 3D（患者の足元など）が見えるようにする。長いときだけ画面の高さまで伸びて .sb-body がスクロールする */
 .sidebar {
   overflow: visible;
+  bottom: auto;
+  max-height: calc(100vh - 32px);
+}
+.sidebar .disclaimer {
+  margin-top: 8px;
 }
 
 .sb-head {
