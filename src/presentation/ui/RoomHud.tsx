@@ -60,8 +60,15 @@ function InterviewPanel() {
       <h3>質問する</h3>
       <div className="button-list">
         {c.history.map((h) => (
-          <button key={h.id} type="button" className={asked.includes(h.id) ? 'done' : ''} onClick={() => ask(h.id)}>
+          <button
+            key={h.id}
+            type="button"
+            data-item-id={h.id}
+            className={asked.includes(h.id) ? 'done' : ''}
+            onClick={() => ask(h.id)}
+          >
             {h.label}
+            {asked.includes(h.id) && <span className="preview">聞いた：{h.memo}</span>}
           </button>
         ))}
       </div>
@@ -80,8 +87,15 @@ function ExamPanel() {
       <h3>診察する</h3>
       <div className="button-list">
         {c.exams.map((e) => (
-          <button key={e.id} type="button" className={done.includes(e.id) ? 'done' : ''} onClick={() => examine(e.id)}>
+          <button
+            key={e.id}
+            type="button"
+            data-item-id={e.id}
+            className={done.includes(e.id) ? 'done' : ''}
+            onClick={() => examine(e.id)}
+          >
             {e.label}
+            {done.includes(e.id) && <span className="preview">見た：{e.finding}</span>}
           </button>
         ))}
       </div>

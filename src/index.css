@@ -180,7 +180,7 @@ button[aria-pressed='true'] {
 /* ---- 診察室の画面 ---- */
 .panel {
   position: absolute;
-  left: 16px;
+  right: 16px;
   bottom: 16px;
   width: min(380px, calc(100vw - 360px));
   max-height: 50vh;
@@ -307,7 +307,7 @@ kbd {
 .sidebar {
   position: absolute;
   top: 16px;
-  right: 16px;
+  left: 16px;
   bottom: 16px;
   z-index: 20;
   display: flex;
@@ -325,11 +325,6 @@ kbd {
 /* たたんだとき：高さは中身なり。後ろの 3D をクリックできる */
 .sidebar.collapsed {
   bottom: auto;
-}
-
-/* パソコンを使っているあいだは、右上の閉じるボタンをよける */
-.sidebar.with-pc-close {
-  top: 60px;
 }
 
 .sb-head {
@@ -527,18 +522,18 @@ kbd {
   line-height: 1.4;
 }
 
-/* 診察室ではサイドバーの分だけ、中央のカードを左へよける */
+/* サイドバーの分だけ、中央のカードを右へよける */
 @media (min-width: 900px) {
   .overlay {
-    padding-right: 332px;
+    padding-left: 332px;
   }
 }
 
 /* ---- 患者の字幕（3D の下端。中央・人物をふさがない） ---- */
 .subtitle {
   position: absolute;
-  left: 412px;
-  right: 332px;
+  left: 332px;
+  right: 412px;
   bottom: 16px;
   max-width: 560px;
   margin: 0 auto;
@@ -649,4 +644,140 @@ fieldset .muted {
 
 .mode-tabs button {
   flex: 1;
+}
+
+/* モニターの画面の中（タブ・患者の行・2列） */
+.pc-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.pc-tab {
+  padding: 2px 12px;
+  border-radius: 6px 6px 0 0;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+}
+
+.pc-tab-on {
+  background: rgba(255, 255, 255, 0.28);
+  font-weight: 700;
+}
+
+.pc-patient {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+}
+
+.pc-cols {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 12px;
+}
+
+.pc-col-side {
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 12px;
+}
+
+.pc-col-side h3 {
+  font-size: 14px;
+}
+
+.pc-foot {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #a9c1c8;
+}
+
+.pc-sub ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* ---- メモが増えたときの知らせ（控えめに） ---- */
+.button-list button {
+  text-align: left;
+}
+
+button .preview {
+  display: block;
+  margin-top: 2px;
+  color: #9fd8bf;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.sb-section li.fresh {
+  margin: 0 -4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  animation: memo-in 0.2s 0.45s backwards, memo-pulse 2s 0.45s ease-out;
+}
+
+.new-tag {
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #d9822b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sb-section .count {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #2f6f55;
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+  animation: count-bump 0.4s 0.45s backwards;
+}
+
+.memo-chip {
+  position: fixed;
+  z-index: 100;
+  max-width: 240px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #fffbe6;
+  color: #222;
+  font-size: 12px;
+  pointer-events: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes memo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes memo-pulse {
+  from {
+    background: #ffe9a8;
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes count-bump {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-section li.fresh,
+  .sb-section .count {
+    animation-delay: 0s;
+  }
 }

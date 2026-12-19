@@ -50,8 +50,13 @@ function DeskItems() {
       {[-0.012, 0.012].map((x) => (
         <Box key={x} p={[0.55 + x, 0.13, -0.15]} s={[0.008, 0.08, 0.008]} c={x > 0 ? '#c33' : '#24c'} />
       ))}
+      {/* 手指消毒液 */}
+      <mesh position={[-0.62, 0.07, 0.02]} castShadow>
+        <cylinderGeometry args={[0.03, 0.03, 0.14, 12]} />
+        <meshStandardMaterial color="#7fb8d8" />
+      </mesh>
       {/* 電話 */}
-      <Box p={[0.52, 0.03, 0.12]} s={[0.16, 0.06, 0.12]} c="#d8d8d8" />
+      <Box p={[0.58, 0.03, 0.2]} s={[0.16, 0.06, 0.12]} c="#d8d8d8" />
     </group>
   )
 }

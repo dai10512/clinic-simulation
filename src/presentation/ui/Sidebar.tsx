@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../../application/gameStore'
 import { guideFor, STEPS } from '../../application/guide'
-import { usePc } from '../scene/doctorState'
 import type { ViewMode } from '../scene/ClinicScene'
 import { ControlsHelp } from './ControlsHelp'
 
@@ -11,11 +10,10 @@ export const DISCLAIMER = '学習用の簡略化で、医療行為の判断に�
 export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: () => void }) {
   const [open, setOpen] = useState(true)
   const phase = useGame((s) => s.phase)
-  const pc = usePc((s) => s.open)
   const showBody = open && phase !== 'title'
 
   return (
-    <aside className={`sidebar${open ? '' : ' collapsed'}${pc ? ' with-pc-close' : ''}`} aria-label="サイドバー">
+    <aside className={`sidebar${open ? '' : ' collapsed'}`} aria-label="サイドバー">
       <header className="sb-head">
         <h1>脳神経内科クリニック（架空）</h1>
         <button
@@ -25,7 +23,7 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
           onClick={() => setOpen(!open)}
           title={open ? 'たたむ' : 'ひらく'}
         >
-          {open ? '▸ たたむ' : '◂ ひらく'}
+          {open ? '◂ たたむ' : '▸ ひらく'}
         </button>
       </header>
       {phase !== 'title' && <StepGuide compact={!open} />}
@@ -100,34 +98,88 @@ function StepGuide({ compact }: { compact: boolean }) {
   )
 }
 
-/** メモ：聞いたことと見た所見が自動で溜まる */
+/** 新しく増えたメモの id を、2秒だけ返す（最初から出ているものは含めない） */
+function useFreshIds(ids: string[]) {
+  const seen = useRef(new Set(ids))
+  const [fresh, setFresh] = useState<string[]>([])
+  const key = ids.join('|')
+  useEffect(() => {
+    const added = ids.filter((id) => !seen.current.has(id))
+    if (added.length === 0) return
+    added.forEach((id) => seen.current.add(id))
+    setFresh((f) => [...f, ...added])
+    const t = setTimeout(() => setFresh((f) => f.filter((id) => !added.includes(id))), 2200)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return fresh
+}
+
+/** 押したボタンから、サイドバーのメモの位置まで、小さな札を 0.5 秒で飛ばす（動きを減らす設定のときは飛ばさない） */
+function flyMemo(id: string, text: string) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const from = document.querySelector(`[data-item-id="${CSS.escape(id)}"]`)?.getBoundingClientRect()
+  const to = document.querySelector(`[data-memo-id="${CSS.escape(id)}"]`)?.getBoundingClientRect()
+  if (!from || !to) return
+  const chip = document.createElement('div')
+  chip.className = 'memo-chip'
+  chip.textContent = text
+  chip.style.left = `${from.left}px`
+  chip.style.top = `${from.top}px`
+  document.body.appendChild(chip)
+  const anim = chip.animate(
+    [
+      { transform: 'translate(0,0) scale(1)', opacity: 0.95 },
+      { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(0.85)`, opacity: 0.6 },
+    ],
+    { duration: 500, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'forwards' },
+  )
+  anim.onfinish = () => chip.remove()
+  anim.oncancel = () => chip.remove()
+}
+
+/** メモ：聞いたことと見た所見が自動で溜まる（新しいものが上。増えたときは動いて知らせる） */
 function Memos() {
   const c = useGame((s) => s.caseData)
   const asked = useGame((s) => s.askedHistory)
   const done = useGame((s) => s.doneExams)
+  const fresh = useFreshIds([...asked, ...done])
+  const memoOf = (id: string) => c?.history.find((h) => h.id === id)?.memo ?? c?.exams.find((e) => e.id === id)?.finding ?? ''
+  useEffect(() => {
+    // 描画のあと（飛び先の位置が決まってから）に飛ばす
+    const ids = fresh
+    if (ids.length === 0) return
+    const raf = requestAnimationFrame(() => ids.forEach((id) => flyMemo(id, memoOf(id))))
+    return () => cancelAnimationFrame(raf)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fresh.join('|')])
   if (!c) return null
+  const item = (id: string, text: string | undefined) => (
+    <li key={id} data-memo-id={id} className={fresh.includes(id) ? 'fresh' : undefined}>
+      {fresh.includes(id) && <span className="new-tag">NEW</span>}
+      {text}
+    </li>
+  )
+  const total = asked.length + done.length
   return (
     <section className="sb-section" aria-label="メモ">
-      <h3>メモ</h3>
+      <h3>
+        メモ{' '}
+        <span key={total} className="count">
+          {total}
+        </span>
+      </h3>
       <h4>聞いたこと</h4>
       {asked.length === 0 ? (
         <p className="muted">まだありません</p>
       ) : (
-        <ul>
-          {asked.map((id) => (
-            <li key={id}>{c.history.find((h) => h.id === id)?.memo}</li>
-          ))}
-        </ul>
+        <ul>{[...asked].reverse().map((id) => item(id, c.history.find((h) => h.id === id)?.memo))}</ul>
       )}
       <h4>診察で見たこと</h4>
       {done.length === 0 ? (
         <p className="muted">まだありません</p>
       ) : (
-        <ul>
-          {done.map((id) => (
-            <li key={id}>{c.exams.find((e) => e.id === id)?.finding}</li>
-          ))}
-        </ul>
+        <ul>{[...done].reverse().map((id) => item(id, c.exams.find((e) => e.id === id)?.finding))}</ul>
       )}
     </section>
   )

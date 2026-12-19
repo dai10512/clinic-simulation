@@ -179,6 +179,7 @@ function Monitor({ x, yaw, w, h, y }: { x: number; yaw: number; w: number; h: nu
 }
 
 const EMR_LOCAL_Z = -0.18
+const PRINTER_MAT = new MeshStandardMaterial({ color: '#d9d9d6' })
 
 function Desk({ position }: { position: [number, number, number] }) {
   const legH = 0.7
@@ -204,21 +205,14 @@ function Desk({ position }: { position: [number, number, number] }) {
         {/* 電子カルテ：左がメイン、右がサブ。医師のほうへ少し向ける */}
         <Monitor x={EMR_MONITORS.main.x - position[0]} yaw={EMR_MONITORS.main.yaw} w={EMR_MONITORS.main.w} h={EMR_MONITORS.main.h} y={sy} />
         <Monitor x={EMR_MONITORS.sub.x - position[0]} yaw={EMR_MONITORS.sub.yaw} w={EMR_MONITORS.sub.w} h={EMR_MONITORS.sub.h} y={sy} />
-        {/* キーボードとマウス */}
-        <B p={[-0.02, 0.01, 0.14]} s={[0.4, 0.02, 0.13]} m={DARK_MAT} />
-        <B p={[0.3, 0.01, 0.15]} s={[0.06, 0.02, 0.1]} m={DARK_MAT} />
-        {/* インターネット用の小さなノートPC（飾り）。左の端 */}
-        <group position={[-0.56, 0, -0.02]} rotation={[0, 0.5, 0]}>
-          <B p={[0, 0.008, 0]} s={[0.28, 0.016, 0.2]} m={DARK_MAT} />
-          <group position={[0, 0.016, -0.1]} rotation={[-0.3, 0, 0]}>
-            <B p={[0, 0.09, 0]} s={[0.28, 0.18, 0.01]} m={BLACK_MAT} />
-            <mesh position={[0, 0.09, 0.0055]} material={SCREEN_MAT}>
-              <planeGeometry args={[0.25, 0.15]} />
-            </mesh>
-          </group>
-        </group>
+        {/* キーボードとマウス（メインの画面の手前） */}
+        <B p={[0.08, 0.01, 0.16]} s={[0.4, 0.02, 0.13]} m={DARK_MAT} />
+        <B p={[0.4, 0.01, 0.17]} s={[0.06, 0.02, 0.1]} m={DARK_MAT} />
+        {/* 小さなプリンタ（右奥） */}
+        <B p={[0.42, 0.06, -0.12]} s={[0.26, 0.12, 0.22]} m={PRINTER_MAT} />
+        <B p={[0.42, 0.125, -0.06]} s={[0.2, 0.01, 0.1]} m={BLACK_MAT} />
       </group>
-      {/* 小型のデスクトップ本体（机の右下） */}
+      {/* パソコン本体は1台だけ。机の右下に隠す（インターネット用の飾りは置かない） */}
       <B p={[0.5, 0.21, -0.1]} s={[0.2, 0.42, 0.4]} m={BLACK_MAT} />
     </group>
   )

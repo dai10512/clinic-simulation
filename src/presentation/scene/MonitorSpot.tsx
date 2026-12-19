@@ -13,7 +13,6 @@ import { Hotspot } from './parts/Hotspot'
 export function MonitorSpot() {
   const open = usePc((s) => s.open)
   const inRoom = useGame((s) => s.phase) === 'room'
-  const patient = useGame((s) => s.caseData?.patient)
 
   // 診察室の画面を出たら、パソコンは必ず閉じる（閉じるボタンの出ない画面に取り残さない）
   useEffect(() => {
@@ -32,16 +31,11 @@ export function MonitorSpot() {
       {open && inRoom && (
         <>
           <ScreenHtml monitor={EMR_MONITORS.main} className="pc-onscreen">
-            <ChartPanel />
+            <MainScreen />
           </ScreenHtml>
-          {patient && (
-            <ScreenHtml monitor={EMR_MONITORS.sub} className="pc-sub">
-              <h3>患者情報</h3>
-              <div>年齢：{patient.age}歳</div>
-              <div>性別：{patient.sex}</div>
-              <div>主訴：「{patient.chiefComplaint}」</div>
-            </ScreenHtml>
-          )}
+          <ScreenHtml monitor={EMR_MONITORS.sub} className="pc-sub">
+            <SubScreen />
+          </ScreenHtml>
         </>
       )}
       {!open && inRoom && (
@@ -76,5 +70,62 @@ function ScreenHtml({ monitor: m, className, children }: { monitor: Monitor; cla
         {children}
       </div>
     </Html>
+  )
+}
+
+/** メインのモニター：カルテ（左）と、処方・検査・処置の欄（右）。内容は症例のデータにあるものだけ */
+function MainScreen() {
+  const c = useGame((s) => s.caseData)
+  if (!c) return null
+  return (
+    <>
+      <div className="pc-tabs">
+        <span className="pc-tab pc-tab-on">カルテ</span>
+      </div>
+      <div className="pc-patient">
+        患者：{c.patient.name}（{c.patient.age}歳 {c.patient.sex}）　主訴：「{c.patient.chiefComplaint}」
+      </div>
+      <div className="pc-cols">
+        <div className="pc-col-main">
+          <ChartPanel />
+        </div>
+        <div className="pc-col-side">
+          <h3>処方・検査・処置</h3>
+          <p className="muted">この学習では扱いません</p>
+        </div>
+      </div>
+      <div className="pc-foot">過去の受診：初診のためなし</div>
+    </>
+  )
+}
+
+/** サブのモニター：問診票と、聞いたこと。タブは見せかけ */
+function SubScreen() {
+  const c = useGame((s) => s.caseData)
+  const asked = useGame((s) => s.askedHistory)
+  if (!c) return null
+  return (
+    <>
+      <div className="pc-tabs">
+        <span className="pc-tab pc-tab-on">問診票</span>
+        <span className="pc-tab">画像</span>
+        <span className="pc-tab">過去記録</span>
+      </div>
+      <div>
+        年齢・性別：{c.patient.age}歳 {c.patient.sex}
+      </div>
+      <div>主訴：「{c.patient.chiefComplaint}」</div>
+      <h3>聞いたこと</h3>
+      {asked.length === 0 ? (
+        <p className="muted">まだありません</p>
+      ) : (
+        <ul>
+          {asked.map((id) => (
+            <li key={id}>{c.history.find((h) => h.id === id)?.memo ?? id}</li>
+          ))}
+        </ul>
+      )}
+      <div className="muted">画像・過去記録：なし</div>
+    </>
   )
 }
