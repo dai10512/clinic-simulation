@@ -115,7 +115,7 @@ export function DecisionScreen() {
             </label>
           ))}
         </fieldset>
-        <div className="actions">
+        <div className="actions decision-actions">
           <button type="button" onClick={backToRoom}>
             カルテに戻る
           </button>

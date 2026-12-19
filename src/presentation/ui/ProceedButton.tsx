@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../../application/gameStore'
 
 /** 振り分けていないメモの数（問診・診察のメモのうち、S にも O にも入れていないもの） */
@@ -15,8 +15,10 @@ export function useUnsortedCount() {
 export function useJustPlaced() {
   const flash = useGame((s) => s.flash)
   const [shown, setShown] = useState<typeof flash>(null)
+  // 開いた時点で残っていた反応は流さない（PC を開き直すたびに光らないように）
+  const initialN = useRef(flash?.n)
   useEffect(() => {
-    if (!flash) return
+    if (!flash || flash.n === initialN.current) return
     setShown(flash)
     const t = setTimeout(() => setShown(null), 900)
     return () => clearTimeout(t)
@@ -42,7 +44,7 @@ export function ProceedButton({ className = '' }: { className?: string }) {
       <div className={`proceed-confirm ${className}`} role="alertdialog" aria-label="判断へ進む前の確認">
         <p>あと{unsorted}個、振り分けていません。このまま進みますか？</p>
         <div className="proceed-confirm-actions">
-          <button type="button" onClick={() => setConfirming(false)}>
+          <button type="button" autoFocus onClick={() => setConfirming(false)}>
             戻って振り分ける
           </button>
           <button type="button" className="primary" onClick={goDecision}>

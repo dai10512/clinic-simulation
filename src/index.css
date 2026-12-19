@@ -977,7 +977,7 @@ button.advance {
   left: 50%;
   bottom: 24px;
   z-index: 90;
-  width: min(520px, calc(100vw - 340px));
+  width: min(520px, max(300px, calc(100vw - 340px)));
   transform: translateX(-30%);
   padding: 14px 18px;
   border: 2px solid #ffd166;
@@ -1193,6 +1193,26 @@ button.advance {
   font-size: 15px;
 }
 
+/* 狭い画面では、案内を左右いっぱいに置く */
+@media (max-width: 720px) {
+  .tutorial {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    transform: none;
+  }
+}
+
+/* 判断：「答え合わせ」はスクロールしても下に見えたまま */
+.decision-actions {
+  position: sticky;
+  bottom: -1px;
+  margin-top: 12px;
+  padding: 10px 0 4px;
+  border-top: 1px solid #444;
+  background: inherit;
+}
+
 /* ================= ぬるっと動く（短く・控えめに） ================= */
 :root {
   --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
@@ -1334,5 +1354,18 @@ button:not(:disabled):active {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* 狭い画面の案内は、横にずらさずに出す */
+@media (max-width: 720px) {
+  .tutorial {
+    animation-name: tutorial-in-narrow;
+  }
+}
+@keyframes tutorial-in-narrow {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
   }
 }

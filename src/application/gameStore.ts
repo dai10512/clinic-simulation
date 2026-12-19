@@ -106,6 +106,8 @@ export const useGame = create<State>((set, get) => ({
 
   placeSoap: (section, id) =>
     set((s) => {
+      // 問診で聞いた・診察で調べたメモだけを入れる（ドラッグで外の文字が落とされても数えない）
+      if (section && !s.askedHistory.includes(id) && !s.doneExams.includes(id)) return {}
       const soapS = s.soapS.filter((x) => x !== id)
       const soapO = s.soapO.filter((x) => x !== id)
       if (section === 'S') soapS.push(id)

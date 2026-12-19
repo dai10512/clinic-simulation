@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useGame } from './gameStore'
 
 describe('placeSoap', () => {
-  beforeEach(() => useGame.setState({ soapS: [], soapO: [] }))
+  it('聞いていない・調べていないメモ（ドラッグで外から落とした文字など）は入らない', () => {
+    useGame.getState().placeSoap('S', 'どこかの文字')
+    expect(useGame.getState().soapS).toEqual([])
+  })
+
+  beforeEach(() => useGame.setState({ soapS: [], soapO: [], askedHistory: ['a', 'b', 'c'], doneExams: ['x', 'y'] }))
 
   it('S に入れ、O へ移し、外せる', () => {
     const { placeSoap } = useGame.getState()
@@ -24,7 +29,9 @@ describe('placeSoap', () => {
 })
 
 describe('toggleSoap（チェックボックス）', () => {
-  beforeEach(() => useGame.setState({ soapS: [], soapO: [], flash: null }))
+  beforeEach(() =>
+    useGame.setState({ soapS: [], soapO: [], flash: null, askedHistory: ['a', 'b', 'c'], doneExams: ['x', 'y'] }),
+  )
 
   it('S にも O にも同時には入らない（片方に入れると、もう片方から外れる）', () => {
     const { toggleSoap } = useGame.getState()
