@@ -10,6 +10,7 @@ import { useVisualStyle } from './visualStyle'
 const UNIFORM = '#f2f6fa'
 const TRIM = '#8fc1d8'
 const SKIN = '#e6bc98'
+const V_EDGE = new Shape([new Vector2(0, 0), new Vector2(0.085, 0.115), new Vector2(-0.085, 0.115)])
 /** 首元の V（先を下にした三角形。ローカル座標で y=0 が先、y=0.09 が首元） */
 const V_SHAPE = new Shape([new Vector2(0, 0), new Vector2(0.07, 0.09), new Vector2(-0.07, 0.09)])
 
@@ -58,16 +59,14 @@ function NurseBody(props: ThreeElements['group']) {
           <meshStandardMaterial color={UNIFORM} roughness={0.85} />
         </RoundedBox>
         {/* V ネック：胴の前の面（平らな部分）にぴったり重ねた肌色の V と、ふちどり。z ファイト防止に polygonOffset */}
+        <mesh position={[0, 1.268, 0.1105]}>
+          <shapeGeometry args={[V_EDGE]} />
+          <meshStandardMaterial color={TRIM} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+        </mesh>
         <mesh position={[0, 1.28, 0.1105]}>
           <shapeGeometry args={[V_SHAPE]} />
-          <meshStandardMaterial color={SKIN} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+          <meshStandardMaterial color={SKIN} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} />
         </mesh>
-        {[-1, 1].map((sd) => (
-          <mesh key={sd} position={[sd * 0.0325, 1.325, 0.1108]} rotation={[0, 0, sd * 0.7]}>
-            <planeGeometry args={[0.014, 0.1]} />
-            <meshStandardMaterial color={TRIM} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} />
-          </mesh>
-        ))}
         <mesh position={[0.1, 1.24, 0.1115]}>
           <boxGeometry args={[0.08, 0.04, 0.005]} />
           <meshStandardMaterial color="#ffffff" />

@@ -515,13 +515,34 @@ fieldset .muted {
   padding-left: 18px;
 }
 
-.sidebar.pc-min {
-  top: auto;
-  bottom: 16px;
-  width: auto;
+.sidebar.pc-ref {
+  width: 280px;
+}
+.ref h3 {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.ref-list {
+  list-style: none;
+  margin: 0;
   padding: 0;
-  background: transparent;
-  overflow: visible;
+  display: grid;
+  gap: 6px;
+}
+.ref-list li {
+  display: grid;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+}
+.ref-q {
+  opacity: 0.7;
+}
+.ref-a {
+  font-weight: 600;
 }
 
 /* ---- モニターの画面に出すカルテは、スクロールしないよう小さめにまとめる ---- */
@@ -667,6 +688,7 @@ fieldset .muted {
 }
 
 .step .dot {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -798,4 +820,20 @@ button.advance {
   width: 100%;
   margin-top: 8px;
   font-size: 13px;
+}
+
+.dot-check {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #2fa36b;
+  color: #fff;
+  font-size: 8px;
+  line-height: 1;
+  box-shadow: 0 0 0 1.5px #1f2328;
 }

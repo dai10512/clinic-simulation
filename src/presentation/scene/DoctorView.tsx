@@ -9,6 +9,9 @@ import { canMoveTo, doorAt } from './layout'
 const FOV = 70
 /** 見上げ・見下ろしの限界（真上・真下までは回さない） */
 const MAX_PITCH = Math.PI * 0.42
+/** 座っているときの、はじめの目線の下向き（患者と看護師の顔が切れない程度） */
+const SEATED_PITCH = -0.2
+const WALK_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 const SENSITIVITY = 0.004
 /** 歩く速さ（m/秒） */
 const SPEED = 1.4
@@ -46,7 +49,7 @@ export function DoctorView() {
     if (seated && usePc.getState().open) return // パソコンの画面を見る向きは下の effect が決める
     if (seated) {
       // 座ったら患者のほうを、少し下向きに見る（自分の膝と手が画面の下に入る）
-      const target = { yaw: DOCTOR_SEAT.facing - Math.PI, pitch: -0.42 }
+      const target = { yaw: DOCTOR_SEAT.facing - Math.PI, pitch: SEATED_PITCH }
       if (first) look.current = target
       else transition.current = { left: TRANSITION_TIME, ...target }
     } else if (first) {
@@ -64,7 +67,7 @@ export function DoctorView() {
   // パソコンを開くと画面の正面へ、閉じると座った目線へ戻る
   useEffect(() => {
     if (!useDoctor.getState().seated) return
-    const target = pc ? { yaw: PC_YAW, pitch: 0 } : { yaw: DOCTOR_SEAT.facing - Math.PI, pitch: -0.42 }
+    const target = pc ? { yaw: PC_YAW, pitch: 0 } : { yaw: DOCTOR_SEAT.facing - Math.PI, pitch: SEATED_PITCH }
     const first = !pcMounted.current
     pcMounted.current = true
     if (first) {
@@ -112,6 +115,22 @@ export function DoctorView() {
     const keyDown = (ev: KeyboardEvent) => {
       // 日本語入力がオンでも効くよう、文字ではなくキーの位置（code）で見る
       keys.current.add(ev.code)
+      // 座っていて（パソコンを見ていないとき）歩くキーを押したら、自動で立ち上がって歩き出す
+      if (
+        WALK_KEYS.has(ev.code) &&
+        useDoctor.getState().seated &&
+        !usePc.getState().open &&
+        !ev.ctrlKey &&
+        !ev.metaKey &&
+        !ev.altKey
+      ) {
+        const t = ev.target as HTMLElement | null
+        if (t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT'))
+          return
+        ev.preventDefault()
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+        useDoctor.getState().stand()
+      }
     }
     const keyUp = (ev: KeyboardEvent) => keys.current.delete(ev.code)
     const blur = () => {

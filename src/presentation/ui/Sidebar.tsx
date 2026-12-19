@@ -24,10 +24,14 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
   const roofOpen = useRoof((s) => s.open)
   const toggleRoof = useRoof((s) => s.toggle)
 
-  // パソコンを使っているあいだは、ズームした画面をふさがないよう、注意書きだけを残す
+  // パソコンを使っているあいだは、サイドバーを「カルテを書くときの見返し」にする
   if (pc) {
     return (
-      <aside className="sidebar pc-min" aria-label="注意書き">
+      <aside className="sidebar pc-ref" aria-label="見返し">
+        <header className="sb-head">
+          <h1>カルテを書く：見返し</h1>
+        </header>
+        <Reference />
         <p className="disclaimer">{DISCLAIMER}</p>
       </aside>
     )
@@ -66,6 +70,44 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
       </aside>
       <StandToggle view={view} />
     </>
+  )
+}
+
+/** これまでに分かったこと（読むだけ）。症例データとストアの値だけを使う */
+function Reference() {
+  const { caseData: c, askedHistory: asked, doneExams: done } = useGame()
+  if (!c) return <div className="sb-body" />
+  const qs = c.history.filter((h) => asked.includes(h.id))
+  const es = c.exams.filter((e) => done.includes(e.id))
+  return (
+    <section className="sb-body ref" aria-label="これまでに分かったこと">
+      <h3>問診（患者さんの答え）</h3>
+      {qs.length === 0 ? (
+        <p className="muted">まだ聞いていません</p>
+      ) : (
+        <ul className="ref-list">
+          {qs.map((h) => (
+            <li key={h.id}>
+              <span className="ref-q">{h.label}</span>
+              <span className="ref-a">{h.answer}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h3>診察で分かったこと</h3>
+      {es.length === 0 ? (
+        <p className="muted">まだ診察していません</p>
+      ) : (
+        <ul className="ref-list">
+          {es.map((e) => (
+            <li key={e.id}>
+              <span className="ref-q">{e.label}</span>
+              <span className="ref-a">{e.finding}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 
@@ -252,7 +294,10 @@ function Stepper() {
               aria-current={i === current ? 'step' : undefined}
             >
               <button type="button" className="step-head" aria-expanded={isOpen} onClick={() => toggle(i)}>
-                <span className="dot">{state === 'done' ? '✓' : i + 1}</span>
+                <span className="dot">
+                  {i + 1}
+                  {state === 'done' && <span className="dot-check">✓</span>}
+                </span>
                 <span className="step-name">{label}</span>
                 {p && <span className="step-progress">{p}</span>}
                 <span className="chev">{isOpen ? '▾' : '▸'}</span>
