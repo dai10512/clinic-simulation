@@ -1,7 +1,7 @@
 import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
-import { openExamDoor } from './patientDoor'
+import { closeExamDoor, openExamDoor } from './patientDoor'
 import { doctorBody } from './doctorState'
 import { Hair } from './parts/Hair'
 import { JointedArm } from './parts/JointedArm'
@@ -197,6 +197,7 @@ export function Patient({
       } else if (dist < (via.wait ? 0.03 : REACH)) {
         queue.current.shift()
         if (via.door) openExamDoor()
+        if (via.closeDoor) closeExamDoor()
         if (via.wait) {
           m.wait = via.wait
           m.waitYaw = via.yaw

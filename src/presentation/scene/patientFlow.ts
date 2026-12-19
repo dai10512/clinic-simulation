@@ -7,8 +7,8 @@ import type { CaseData } from '../../domain/case'
 
 /** 床の上の場所と向き（ローカルの +z を向ける回転） */
 export type Spot = { x: number; z: number; yaw: number }
-/** 道すじの点。wait は、そこで立ち止まる秒数。door は、通るときに診察室のドアを開ける印 */
-export type Waypoint = Spot & { wait?: number; door?: boolean }
+/** 道すじの点。wait は、そこで立ち止まる秒数。door は、通るときに診察室のドアを開ける印。closeDoor は、通り抜けたあとに閉める印 */
+export type Waypoint = Spot & { wait?: number; door?: boolean; closeDoor?: boolean }
 /** 患者の段階：待合で待つ → 診察室に呼ばれて座る → 診察のあと会計して帰る */
 export type PatientStage = 'waiting' | 'called' | 'leaving'
 
@@ -68,7 +68,8 @@ export function routeToRoom(seat: BenchSeat): Waypoint[] {
     p(-3.3, 3.5),
     p(-1.6, 3.5, { door: true }),
     p(EXAM_DOOR.x, 1.9),
-    p(-0.5, 1.6),
+    // 入ったら、話が外に漏れないようドアを閉める（ドアの開く範囲の外に出てから）
+    p(-0.5, 1.6, { closeDoor: true }),
     p(-0.5, PATIENT_SEAT.z),
     PATIENT_SEAT,
   ]
@@ -81,7 +82,7 @@ export function routeLeave(): Waypoint[] {
     p(-0.5, 1.6),
     p(EXAM_DOOR.x, 1.9),
     p(EXAM_DOOR.x, 3.5, { door: true }),
-    p(-3.3, 3.5),
+    p(-3.3, 3.5, { closeDoor: true }),
     p(-3.9, 0.9),
     { x: -5.4, z: -0.15, yaw: Math.PI, wait: 3 },
     p(-4.2, 0.5),
