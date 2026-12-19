@@ -48,7 +48,8 @@ export default defineConfig({
   server: {
     port: 5199,
     // Claude Code の sandbox の中ではファイルの変更通知が届かず、画面が自動で更新されないため、
-    // 一定間隔でファイルを見に行く方式にする
-    watch: { usePolling: true, interval: 500 },
+    // 一定間隔でファイルを見に行く方式にする。間隔は5分（負荷を抑えるため。2026-12-20 に0.5秒から変更）。
+    // すぐ反映したいときは、開発サーバーを起動し直すか、CLINIC_POLL_MS=500 のように指定して起動する
+    watch: { usePolling: true, interval: Number(process.env.CLINIC_POLL_MS) || 5 * 60 * 1000 },
   },
 })
