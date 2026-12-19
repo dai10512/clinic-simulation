@@ -40,7 +40,7 @@ function toStaging(animation: Animation): Staging {
   }
 }
 
-/** 「全体を見る」：部屋の外の斜め上から、部屋の中心を軸に回して見る */
+/** 「全体を見る」：高い斜め上から、机と患者の席のあたりを軸に見下ろす（低いと手前の壁が室内をふさぐ。軸を西に寄せて、サイドバーの右に室内が出るようにする） */
 function OverviewView() {
   const camera = useThree((s) => s.camera)
   useEffect(() => {
@@ -48,9 +48,9 @@ function OverviewView() {
       camera.fov = 50
       camera.updateProjectionMatrix()
     }
-    camera.position.set(4.5, 4.5, 5.5)
+    camera.position.set(2.5, 8, 4)
   }, [camera])
-  return <OrbitControls target={[0, 0.9, 0]} maxPolarAngle={Math.PI / 2.05} minDistance={2} maxDistance={22} />
+  return <OrbitControls target={[-1, 0.9, 0]} maxPolarAngle={Math.PI / 2.05} minDistance={2} maxDistance={22} />
 }
 
 /** 開発時だけ：計測用に R3F の状態を window に出す */
