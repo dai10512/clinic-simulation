@@ -8,7 +8,7 @@ const NO_STAGING: Staging = { pose: 'sit', gait: 'none', tremor: false, action: 
 
 /**
  * 症例ごとに1人、待合の長椅子に座っている。始めた症例の患者だけが診察室へ歩き、
- * 診察が終わると受付で会計して帰る。ほかの患者は座ったまま。
+ * 結果の画面になると（判断の画面では座ったまま。カルテに戻っても同じ）受付で会計して帰る。ほかの患者は座ったまま。
  * 最初の画面に戻ると、全員が長椅子に座り直す。
  */
 export function WaitingPatients({ staging }: { staging: Staging }) {
@@ -24,7 +24,7 @@ export function WaitingPatients({ staging }: { staging: Staging }) {
       }),
     [cases],
   )
-  const routeStage: PatientStage = phase === 'decision' || phase === 'result' ? 'leaving' : phase === 'room' ? 'called' : 'waiting'
+  const routeStage: PatientStage = phase === 'result' ? 'leaving' : phase === 'room' || phase === 'decision' ? 'called' : 'waiting'
 
   return (
     <>

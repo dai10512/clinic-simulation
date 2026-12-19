@@ -37,6 +37,18 @@ export function benchSeat(index: number): BenchSeat {
   return BENCH_SEATS[index % BENCH_SEATS.length]
 }
 
+/** 医師の体にこれ以上近づかない距離（m） */
+export const DOCTOR_CLEARANCE = 0.5
+
+/**
+ * 患者が (x,z) から (nx,nz) へ進むとき、医師の体（dx,dz）に近づきすぎるか。
+ * 近づきすぎる一歩だけ止める（すでに近くても、離れる向きなら進める）
+ */
+export function blockedByDoctor(x: number, z: number, nx: number, nz: number, dx: number, dz: number, r = DOCTOR_CLEARANCE) {
+  const next = Math.hypot(nx - dx, nz - dz)
+  return next < r && next < Math.hypot(x - dx, z - dz)
+}
+
 const p = (x: number, z: number, extra: Partial<Waypoint> = {}): Waypoint => ({ x, z, yaw: 0, ...extra })
 
 /** 長椅子の前に出るまで（前列は前へ、後列は2つの長椅子のあいだの通路 z≈2.3 へ） */

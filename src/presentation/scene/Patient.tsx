@@ -2,6 +2,7 @@ import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { openExamDoor } from './patientDoor'
+import { doctorBody } from './doctorState'
 import { Hair } from './parts/Hair'
 import { JointedArm } from './parts/JointedArm'
 import { Torso } from './parts/Torso'
@@ -10,7 +11,7 @@ import { Human, type HumanAnim, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
 import { applyBoneStaging } from './models/humanStaging'
 import { useVisualStyle } from './visualStyle'
-import type { Look, PatientStage, Spot, Waypoint } from './patientFlow'
+import { blockedByDoctor, type Look, type PatientStage, type Spot, type Waypoint } from './patientFlow'
 
 /**
  * 箱とカプセルで組んだ仮の患者の人形。ローカルの +z が正面。
@@ -196,9 +197,14 @@ export function Patient({
         // 向きが大きくずれているあいだは、その場で向きを変える（横滑りしない）
         const align = Math.max(0, Math.cos(want - m.yaw))
         const step = Math.min(dist, FLOW.speed * delta * align * align)
-        m.x += (dx / dist) * step
-        m.z += (dz / dist) * step
-        stride = FLOW
+        const nx = m.x + (dx / dist) * step
+        const nz = m.z + (dz / dist) * step
+        // 医師の体が行く手にあるあいだは、その場で待つ（めり込まない）
+        if (!blockedByDoctor(m.x, m.z, nx, nz, doctorBody.x, doctorBody.z)) {
+          m.x = nx
+          m.z = nz
+          stride = FLOW
+        }
       }
     } else if (m.gaitOn) {
       // 出発点から前へ進み、端で向きを変えて戻る
