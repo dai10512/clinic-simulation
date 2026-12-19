@@ -67,6 +67,7 @@ function ScreenHtml({ monitor: m, className, children }: { monitor: Monitor; cla
     <Html
       transform
       occlude="blending"
+      zIndexRange={[10, 0]}
       scale={scale}
       position={[m.x + Math.sin(m.yaw) * 0.02, m.y, m.z + Math.cos(m.yaw) * 0.02]}
       rotation={[0, m.yaw, 0]}

@@ -21,33 +21,6 @@ body {
   height: 100%;
 }
 
-.disclaimer {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: rgba(20, 20, 20, 0.75);
-  color: #ffe08a;
-  font-size: 14px;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-.title {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: rgba(20, 20, 20, 0.6);
-  font-size: 16px;
-  font-weight: 600;
-  pointer-events: none;
-}
-
 .hint {
   display: block;
   margin-top: 4px;
@@ -205,25 +178,12 @@ button[aria-pressed='true'] {
 }
 
 /* ---- 診察室の画面 ---- */
-.mode-tabs {
-  position: absolute;
-  left: 50%;
-  bottom: 60px;
-  display: flex;
-  gap: 4px;
-  transform: translateX(-50%);
-}
-
-.mode-tabs button {
-  min-width: 6em;
-}
-
 .panel {
   position: absolute;
   left: 16px;
-  bottom: 110px;
-  width: min(380px, 40vw);
-  max-height: 55vh;
+  bottom: 16px;
+  width: min(380px, calc(100vw - 360px));
+  max-height: 50vh;
   overflow-y: auto;
   padding: 12px 14px;
   border-radius: 10px;
@@ -240,53 +200,6 @@ button[aria-pressed='true'] {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-}
-
-.memo {
-  position: absolute;
-  top: 90px;
-  right: 16px;
-  width: min(280px, 30vw);
-  max-height: 60vh;
-  overflow-y: auto;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: rgba(250, 248, 240, 0.95);
-  color: #222;
-}
-
-.memo h3 {
-  margin: 0 0 6px;
-  font-size: 15px;
-}
-
-.memo h4 {
-  margin: 10px 0 2px;
-  font-size: 13px;
-  color: #555;
-}
-
-.memo ul {
-  margin: 0;
-  padding-left: 1.2em;
-  font-size: 13px;
-}
-
-.memo .muted {
-  color: #888;
-}
-
-.bubble {
-  position: absolute;
-  top: 30%;
-  left: 50%;
-  max-width: 360px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #fff;
-  color: #222;
-  transform: translateX(-10%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .bubble-who {
@@ -313,50 +226,6 @@ button[aria-pressed='true'] {
 .soap-table th:not(:first-child) {
   width: 2.5em;
   text-align: center;
-}
-
-.view-toggle {
-  display: block;
-  pointer-events: auto;
-  margin-top: 6px;
-  font-size: 12px;
-  padding: 3px 10px;
-}
-
-/* ---- 操作方法（右下に常に出す） ---- */
-.controls-help {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: 250px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(20, 24, 28, 0.8);
-  font-size: 12px;
-}
-
-.controls-help h3 {
-  margin: 0 0 6px;
-  font-size: 13px;
-}
-
-.controls-help dl {
-  margin: 0 0 8px;
-}
-
-.controls-help dl div {
-  display: flex;
-  gap: 8px;
-  padding: 2px 0;
-}
-
-.controls-help dt {
-  flex: 0 0 auto;
-}
-
-.controls-help dd {
-  margin: 0;
-  color: #d0d0d0;
 }
 
 kbd {
@@ -393,7 +262,7 @@ kbd {
   position: absolute;
   top: 16px;
   right: 16px;
-  z-index: 50;
+  z-index: 100;
   font-size: 13px;
 }
 
@@ -432,4 +301,352 @@ kbd {
 .pc-sub h3 {
   margin: 0 0 8px;
   font-size: 18px;
+}
+
+/* ---- 右のサイドバー（進み具合・次にすること・メモ・会話・操作方法・注意書き） ---- */
+.sidebar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(20, 24, 28, 0.88);
+  font-size: 13px;
+  overflow-y: auto;
+}
+
+/* たたんだとき：高さは中身なり。後ろの 3D をクリックできる */
+.sidebar.collapsed {
+  bottom: auto;
+}
+
+/* パソコンを使っているあいだは、右上の閉じるボタンをよける */
+.sidebar.with-pc-close {
+  top: 60px;
+}
+
+.sb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sb-head h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sb-fold,
+.view-toggle {
+  padding: 3px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.step-guide ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-guide li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  column-gap: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #6c757d;
+  font-size: 13px;
+}
+
+.step-guide li .dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2b2f35;
+  font-size: 11px;
+}
+
+.step-guide li.done {
+  color: #9fd8bf;
+}
+
+.step-guide li.done .dot {
+  background: #2f6f55;
+  color: #fff;
+}
+
+.step-guide li.now {
+  padding: 4px 6px;
+  background: #2f6f55;
+  color: #fff;
+  font-weight: 600;
+}
+
+.step-guide li.now .dot {
+  background: #fff;
+  color: #2f6f55;
+}
+
+.step-guide li .next-action {
+  grid-column: 2;
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+.next-action {
+  margin: 0;
+  padding: 4px 8px;
+  border-left: 3px solid #ffe08a;
+  border-radius: 4px;
+  background: #3a3520;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.next-action span {
+  display: block;
+  font-size: 11px;
+  color: #ffe08a;
+}
+
+.sb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sb-section {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(250, 248, 240, 0.95);
+  color: #222;
+}
+
+.sb-section h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.sb-section h4 {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  color: #555;
+}
+
+.sb-section ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.sb-section .muted {
+  margin: 0;
+  color: #888;
+}
+
+.talk {
+  list-style: none;
+  padding: 0 !important;
+}
+
+.talk li {
+  padding: 4px 0;
+  border-bottom: 1px dashed #ccc;
+}
+
+.talk .q {
+  display: block;
+  color: #555;
+  font-size: 12px;
+}
+
+.talk .a {
+  display: block;
+}
+
+.sb-help {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #2b2f35;
+}
+
+.sb-help summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.controls-help {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.controls-help dl {
+  margin: 0 0 8px;
+}
+
+.controls-help dl div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 0;
+}
+
+.controls-help dd {
+  margin: 0;
+  color: #d0d0d0;
+}
+
+.controls-help button {
+  width: 100%;
+  font-size: 12px;
+}
+
+.disclaimer {
+  margin: auto 0 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #3a3520;
+  color: #ffe08a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* 診察室ではサイドバーの分だけ、中央のカードを左へよける */
+@media (min-width: 900px) {
+  .overlay {
+    padding-right: 332px;
+  }
+}
+
+/* ---- 患者の字幕（3D の下端。中央・人物をふさがない） ---- */
+.subtitle {
+  position: absolute;
+  left: 412px;
+  right: 332px;
+  bottom: 16px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(20, 24, 28, 0.72);
+  color: #fff;
+  font-size: 15px;
+  pointer-events: none;
+  animation: subtitle-in 0.2s ease-out;
+}
+
+.subtitle .bubble-who {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #2f6f55;
+  color: #fff;
+}
+
+@keyframes subtitle-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---- カルテ ---- */
+.chart-goal {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 3px solid #6fc3a0;
+  background: rgba(111, 195, 160, 0.15);
+  font-size: 13px;
+}
+
+.soap-boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.soap-box {
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 1px solid #6fc3a0;
+  border-radius: 6px;
+  background: rgba(111, 195, 160, 0.1);
+  font-size: 12px;
+}
+
+.soap-box h4 {
+  margin: 0 0 3px;
+  font-size: 12px;
+}
+
+.soap-box h4 b {
+  display: inline-block;
+  width: 1.4em;
+  margin-right: 2px;
+  border-radius: 4px;
+  background: #2f6f55;
+  color: #fff;
+  text-align: center;
+}
+
+.soap-box ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.soap-box .empty {
+  margin: 0;
+  color: #9aa;
+}
+
+.soap-box.later {
+  border-style: dashed;
+  border-color: #777;
+  background: transparent;
+}
+
+.soap-box.later h4 b {
+  background: #555;
+}
+
+.chart-status {
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+.decision-intro {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+fieldset .muted {
+  margin: 0 0 4px;
+}
+
+.mode-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.mode-tabs button {
+  flex: 1;
 }

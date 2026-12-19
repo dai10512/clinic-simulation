@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useGame, type RoomMode } from '../../application/gameStore'
 import { usePc } from '../scene/doctorState'
 import { ChartPanel } from './ChartPanel'
@@ -12,7 +12,7 @@ const MODES: { value: RoomMode; label: string }[] = [
   { value: 'chart', label: 'カルテ' },
 ]
 
-/** 3. 診察室の画面：下に切り替え、右にメモ、左下に操作パネル */
+/** 3. 診察室の画面：左下に操作パネル（切り替えタブつき）、3D の下端に患者の字幕。メモ・会話は右のサイドバー */
 export function RoomHud() {
   const mode = useGame((s) => s.mode)
   const setMode = useGame((s) => s.setMode)
@@ -23,11 +23,7 @@ export function RoomHud() {
 
   return (
     <>
-      {bubble && (
-        <div className="bubble" role="status">
-          <span className="bubble-who">患者</span>「{bubble}」
-        </div>
-      )}
+      {bubble && !pc && <Subtitle key={bubble} text={bubble} />}
       {pc ? (
         // パソコンを使っているあいだ：カルテは3Dのモニターの画面に出る（MonitorSpot）。ここには閉じるボタンだけ
         <button type="button" className="pc-close" onClick={() => usePc.getState().setOpen(false)}>
@@ -35,19 +31,18 @@ export function RoomHud() {
         </button>
       ) : (
         <>
-          <MemoPanel />
           <div className="panel">
+            <nav className="mode-tabs" aria-label="診察室の操作">
+              {MODES.map((m) => (
+                <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
+                  {m.label}
+                </button>
+              ))}
+            </nav>
             {mode === 'interview' && <InterviewPanel />}
             {mode === 'exam' && <ExamPanel />}
             {mode === 'chart' && <ChartPanel />}
           </div>
-          <nav className="mode-tabs" aria-label="診察室の操作">
-            {MODES.map((m) => (
-              <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
-                {m.label}
-              </button>
-            ))}
-          </nav>
         </>
       )}
     </>
@@ -94,35 +89,17 @@ function ExamPanel() {
   )
 }
 
-/** 右のメモ：聞いたことと見た所見が自動で溜まる */
-function MemoPanel() {
-  const c = useGame((s) => s.caseData)
-  const asked = useGame((s) => s.askedHistory)
-  const done = useGame((s) => s.doneExams)
-  if (!c) return null
+/** 患者の返事を、3D の下端に字幕として出す（中央をふさがない）。しばらくすると消える */
+function Subtitle({ text }: { text: string }) {
+  const [shown, setShown] = useState(true)
+  useEffect(() => {
+    const t = setTimeout(() => setShown(false), 9000)
+    return () => clearTimeout(t)
+  }, [])
+  if (!shown) return null
   return (
-    <aside className="memo" aria-label="メモ">
-      <h3>メモ</h3>
-      <h4>聞いたこと</h4>
-      {asked.length === 0 ? (
-        <p className="muted">まだありません</p>
-      ) : (
-        <ul>
-          {asked.map((id) => (
-            <li key={id}>{c.history.find((h) => h.id === id)?.memo}</li>
-          ))}
-        </ul>
-      )}
-      <h4>診察で見たこと</h4>
-      {done.length === 0 ? (
-        <p className="muted">まだありません</p>
-      ) : (
-        <ul>
-          {done.map((id) => (
-            <li key={id}>{c.exams.find((e) => e.id === id)?.finding}</li>
-          ))}
-        </ul>
-      )}
-    </aside>
+    <div className="subtitle" role="status">
+      <span className="bubble-who">患者</span>「{text}」
+    </div>
   )
 }

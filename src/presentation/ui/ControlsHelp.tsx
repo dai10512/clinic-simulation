@@ -1,7 +1,7 @@
 import type { ViewMode } from '../scene/ClinicScene'
 import { useDoctor, usePc } from '../scene/doctorState'
 
-/** 画面の右下に、いまの状態で使える操作を常に出す */
+/** いまの状態で使える操作（サイドバーの「操作方法」の中身） */
 export function ControlsHelp({ view }: { view: ViewMode }) {
   const seated = useDoctor((s) => s.seated)
   const pc = usePc((s) => s.open)
@@ -29,8 +29,7 @@ export function ControlsHelp({ view }: { view: ViewMode }) {
           ]
 
   return (
-    <aside className="controls-help" aria-label="操作方法">
-      <h3>操作方法</h3>
+    <div className="controls-help">
       <dl>
         {rows.map(([key, what]) => (
           <div key={key}>
@@ -41,12 +40,11 @@ export function ControlsHelp({ view }: { view: ViewMode }) {
           </div>
         ))}
       </dl>
-      {/* RoomHud が出ない画面でも、パソコンから必ず戻れるように、ここにも閉じるボタンを置く */}
       {pc && (
         <button type="button" onClick={() => usePc.getState().setOpen(false)}>
           パソコンを閉じる
         </button>
       )}
-    </aside>
+    </div>
   )
 }

@@ -68,8 +68,10 @@ export function DecisionScreen() {
     <div className="overlay">
       <div className="card wide">
         <h2>判断</h2>
+        <p className="decision-intro">カルテの S・O をもとに、次の順で2つ選びます。選び終わったら「答え合わせ」を押します。</p>
         <fieldset>
-          <legend>考えられること（A）</legend>
+          <legend>① 考えられること（A）</legend>
+          <p className="muted">集めた情報から、いちばんありそうなものを1つ選びます。</p>
           {c.assessment.map((a) => (
             <label key={a.id} className="choice">
               <input
@@ -83,7 +85,8 @@ export function DecisionScreen() {
           ))}
         </fieldset>
         <fieldset>
-          <legend>次にすること（P）</legend>
+          <legend>② 次にすること（P）</legend>
+          <p className="muted">この患者さんへの、これからの進め方を1つ選びます。</p>
           {c.decision.map((d) => (
             <label key={d.id} className="choice">
               <input type="radio" name="decision" checked={decisionId === d.id} onChange={() => setDecision(d.id)} />
@@ -96,7 +99,7 @@ export function DecisionScreen() {
             カルテに戻る
           </button>
           <button type="button" className="primary" disabled={!assessmentId || !decisionId} onClick={submit}>
-            答え合わせ
+            ③ 答え合わせ
           </button>
         </div>
       </div>
