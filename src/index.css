@@ -314,3 +314,75 @@ button[aria-pressed='true'] {
   width: 2.5em;
   text-align: center;
 }
+
+.view-toggle {
+  display: block;
+  pointer-events: auto;
+  margin-top: 6px;
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
+/* ---- 操作方法（右下に常に出す） ---- */
+.controls-help {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 250px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(20, 24, 28, 0.8);
+  font-size: 12px;
+}
+
+.controls-help h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.controls-help dl {
+  margin: 0 0 8px;
+}
+
+.controls-help dl div {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.controls-help dt {
+  flex: 0 0 auto;
+}
+
+.controls-help dd {
+  margin: 0;
+  color: #d0d0d0;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid #777;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #2b2f35;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.controls-help button {
+  width: 100%;
+  font-size: 12px;
+}
+
+/* 椅子にカーソルを当てたときの札 */
+.seat-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #2f6f55;
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}

@@ -52,7 +52,7 @@
     {
       "id": "arm",
       "label": "腕を曲げ伸ばしする",
-      "animation": "none",
+      "animation": "arm_flex",
       "finding": "曲げ伸ばしのときに抵抗がある（こわばり）",
       "abnormal": true,
       "required": true

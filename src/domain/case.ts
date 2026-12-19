@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /** 患者の人形に付ける動き。症例データの exams[].animation で指定する。 */
-export const AnimationSchema = z.enum(['none', 'gait_normal', 'gait_shuffling', 'rest_tremor', 'reflex_normal'])
+export const AnimationSchema = z.enum(['none', 'gait_normal', 'gait_shuffling', 'rest_tremor', 'arm_flex', 'reflex_normal'])
 export type Animation = z.infer<typeof AnimationSchema>
 
 const HistoryItemSchema = z.object({

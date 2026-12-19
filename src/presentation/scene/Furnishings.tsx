@@ -1,0 +1,156 @@
+/**
+ * 診察室の細かい備品（見た目だけ）。医学的な意味は持たせず、部屋らしさのために置く。
+ * 位置を変えたら DoctorView の OBSTACLES も合わせる。
+ */
+const DESK_TOP = 0.75
+
+function Box({ p, s, c }: { p: [number, number, number]; s: [number, number, number]; c: string }) {
+  return (
+    <mesh position={p} castShadow receiveShadow>
+      <boxGeometry args={s} />
+      <meshStandardMaterial color={c} />
+    </mesh>
+  )
+}
+
+/** 机の上：キーボード・書類・ペン立て・電話 */
+function DeskItems() {
+  return (
+    <group position={[-0.6, DESK_TOP, -1.2]}>
+      <Box p={[0, 0.01, 0.1]} s={[0.42, 0.02, 0.14]} c="#2a2a2a" />
+      <Box p={[0.3, 0.01, 0.12]} s={[0.07, 0.02, 0.1]} c="#2a2a2a" />
+      {/* 書類の束 */}
+      <Box p={[-0.48, 0.02, 0.05]} s={[0.22, 0.04, 0.3]} c="#f4f1e8" />
+      <Box p={[-0.47, 0.05, 0.06]} s={[0.22, 0.02, 0.3]} c="#e9e4d4" />
+      {/* ペン立て */}
+      <mesh position={[0.55, 0.05, -0.15]} castShadow>
+        <cylinderGeometry args={[0.035, 0.035, 0.1, 16]} />
+        <meshStandardMaterial color="#5a6b7a" />
+      </mesh>
+      {[-0.012, 0.012].map((x) => (
+        <Box key={x} p={[0.55 + x, 0.13, -0.15]} s={[0.008, 0.08, 0.008]} c={x > 0 ? '#c33' : '#24c'} />
+      ))}
+      {/* 電話 */}
+      <Box p={[0.52, 0.03, 0.12]} s={[0.16, 0.06, 0.12]} c="#d8d8d8" />
+    </group>
+  )
+}
+
+/** 手洗いの流し（奥の壁ぎわ） */
+function Sink() {
+  return (
+    <group position={[1.6, 0, -2.25]}>
+      <Box p={[0, 0.42, 0]} s={[0.7, 0.84, 0.45]} c="#e8e8e8" />
+      <Box p={[0, 0.85, 0.02]} s={[0.5, 0.04, 0.32]} c="#cfd8dc" />
+      {/* 蛇口 */}
+      <Box p={[0, 0.98, -0.15]} s={[0.03, 0.22, 0.03]} c="#b0b8bc" />
+      <Box p={[0, 1.08, -0.08]} s={[0.03, 0.03, 0.15]} c="#b0b8bc" />
+      {/* 鏡・ペーパータオル・消毒液 */}
+      <Box p={[0, 1.55, -0.21]} s={[0.5, 0.6, 0.02]} c="#cfe3ec" />
+      <Box p={[0.45, 1.3, -0.18]} s={[0.22, 0.3, 0.1]} c="#f5f5f5" />
+      <mesh position={[-0.28, 0.95, 0.02]} castShadow>
+        <cylinderGeometry args={[0.03, 0.03, 0.16, 12]} />
+        <meshStandardMaterial color="#7fb8d8" />
+      </mesh>
+    </group>
+  )
+}
+
+/** 書類棚（左の壁ぎわ） */
+function Shelf() {
+  const files = ['#4a7ab0', '#d0a040', '#5a9a6a', '#b05a5a', '#7a6ab0', '#4a7ab0', '#d0a040']
+  return (
+    <group position={[-2.78, 0, 1.0]} rotation={[0, Math.PI / 2, 0]}>
+      <Box p={[0, 0.9, 0]} s={[1.0, 1.8, 0.04]} c="#9a7a5a" />
+      {[0.05, 0.6, 1.15, 1.7].map((y) => (
+        <Box key={y} p={[0, y, 0.16]} s={[1.0, 0.03, 0.32]} c="#a8886a" />
+      ))}
+      {[-0.48, 0.48].map((x) => (
+        <Box key={x} p={[x, 0.9, 0.16]} s={[0.03, 1.8, 0.32]} c="#a8886a" />
+      ))}
+      {/* ファイルの背表紙 */}
+      {[0.6, 1.15].flatMap((y) =>
+        files.map((c, i) => <Box key={`${y}-${i}`} p={[-0.36 + i * 0.1, y + 0.17, 0.16]} s={[0.07, 0.3, 0.24]} c={c} />),
+      )}
+      {/* 下の段：箱 */}
+      <Box p={[-0.2, 0.2, 0.16]} s={[0.4, 0.26, 0.28]} c="#c8b89a" />
+      <Box p={[0.25, 0.2, 0.16]} s={[0.35, 0.26, 0.28]} c="#d8d0c0" />
+    </group>
+  )
+}
+
+/** 掛け時計（奥の壁、机の上） */
+function WallClock() {
+  return (
+    <group position={[-0.6, 2.15, -2.48]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.16, 0.16, 0.03, 32]} />
+        <meshStandardMaterial color="#fafafa" />
+      </mesh>
+      <Box p={[0, 0.05, 0.02]} s={[0.012, 0.1, 0.005]} c="#222" />
+      <Box p={[0.04, 0, 0.02]} s={[0.08, 0.012, 0.005]} c="#222" />
+    </group>
+  )
+}
+
+/** ベッドの仕切りカーテン（寄せてある） */
+function Curtain() {
+  return (
+    <group position={[-1.7, 0, -2.0]}>
+      <Box p={[0, 2.2, 0.4]} s={[0.03, 0.03, 1.6]} c="#aaa" />
+      {[0, 0.1, 0.2, 0.3].map((z, i) => (
+        <Box key={z} p={[i % 2 ? 0.02 : -0.02, 1.25, z - 0.3]} s={[0.04, 1.85, 0.12]} c="#cfe6e0" />
+      ))}
+    </group>
+  )
+}
+
+/** 小物：ごみ箱・観葉植物・ワゴン・ポスター枠 */
+function Smalls() {
+  return (
+    <group>
+      <mesh position={[0.4, 0.17, -1.65]} castShadow>
+        <cylinderGeometry args={[0.13, 0.11, 0.34, 20]} />
+        <meshStandardMaterial color="#8aa0b0" />
+      </mesh>
+      {/* 観葉植物（手前の右の角） */}
+      <group position={[2.65, 0, 2.15]}>
+        <mesh position={[0, 0.17, 0]} castShadow>
+          <cylinderGeometry args={[0.18, 0.14, 0.34, 20]} />
+          <meshStandardMaterial color="#b5835a" />
+        </mesh>
+        <mesh position={[0, 0.75, 0]} castShadow>
+          <sphereGeometry args={[0.32, 16, 12]} />
+          <meshStandardMaterial color="#3f7d4a" />
+        </mesh>
+      </group>
+      {/* 備品ワゴン（ベッドの足もと） */}
+      <group position={[-2.3, 0, 0.0]}>
+        {[0.25, 0.6, 0.9].map((y) => (
+          <Box key={y} p={[0, y, 0]} s={[0.5, 0.03, 0.4]} c="#e0e4e8" />
+        ))}
+        {[-0.23, 0.23].flatMap((x) =>
+          [-0.18, 0.18].map((z) => <Box key={`${x}-${z}`} p={[x, 0.47, z]} s={[0.025, 0.9, 0.025]} c="#9aa" />),
+        )}
+        <Box p={[-0.1, 0.96, 0]} s={[0.18, 0.09, 0.14]} c="#7fa8c8" />
+        <Box p={[0.12, 0.65, 0.05]} s={[0.2, 0.07, 0.2]} c="#f0f0f0" />
+      </group>
+      {/* 壁の掲示（文字は入れない） */}
+      <Box p={[2.0, 1.55, 2.48]} s={[0.6, 0.8, 0.02]} c="#f3efe4" />
+      <Box p={[2.0, 1.75, 2.47]} s={[0.45, 0.08, 0.01]} c="#6fa0c0" />
+    </group>
+  )
+}
+
+export function Furnishings() {
+  return (
+    <group>
+      <DeskItems />
+      <Sink />
+      <Shelf />
+      <WallClock />
+      <Curtain />
+      <Smalls />
+    </group>
+  )
+}
