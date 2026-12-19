@@ -1,0 +1,96 @@
+import { create } from 'zustand'
+import type { Animation, CaseData, CaseRepository } from '../domain/case'
+
+/** 1症例の進み方：受付 → 診察室（問診・診察・カルテ）→ 判断 → 答え合わせ */
+export type Phase = 'title' | 'reception' | 'room' | 'decision' | 'result'
+export type RoomMode = 'interview' | 'exam' | 'chart'
+
+type State = {
+  /** 遊べる症例の一覧 */
+  cases: CaseData[]
+  caseData: CaseData | null
+  phase: Phase
+  mode: RoomMode
+  /** 聞いた問診の id（聞いた順） */
+  askedHistory: string[]
+  /** 行った診察の id（行った順） */
+  doneExams: string[]
+  /** 患者の吹き出し */
+  bubble: string | null
+  /** 人形に今付けている動き */
+  animation: Animation
+  /** カルテの S・O に入れたメモの id */
+  soapS: string[]
+  soapO: string[]
+  assessmentId: string | null
+  decisionId: string | null
+
+  /** 起動時に一度だけ呼び、症例の一覧を読み込む */
+  init: (repo: CaseRepository) => void
+  startCase: (c: CaseData) => void
+  enterRoom: () => void
+  setMode: (m: RoomMode) => void
+  ask: (historyId: string) => void
+  examine: (examId: string) => void
+  toggleSoap: (section: 'S' | 'O', id: string) => void
+  goDecision: () => void
+  backToRoom: () => void
+  setAssessment: (id: string) => void
+  setDecision: (id: string) => void
+  submit: () => void
+  backToTitle: () => void
+}
+
+const initialProgress = {
+  phase: 'title' as Phase,
+  mode: 'interview' as RoomMode,
+  askedHistory: [],
+  doneExams: [],
+  bubble: null,
+  animation: 'none' as Animation,
+  soapS: [],
+  soapO: [],
+  assessmentId: null,
+  decisionId: null,
+}
+
+const addOnce = (list: string[], id: string) => (list.includes(id) ? list : [...list, id])
+const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+
+export const useGame = create<State>((set, get) => ({
+  cases: [],
+  caseData: null,
+  ...initialProgress,
+
+  init: (repo) => set({ cases: repo.list() }),
+
+  startCase: (c) => set({ ...initialProgress, caseData: c, phase: 'reception' }),
+  enterRoom: () => set({ phase: 'room', mode: 'interview' }),
+  setMode: (mode) => set({ mode, bubble: null, animation: 'none' }),
+
+  ask: (historyId) => {
+    const item = get().caseData?.history.find((h) => h.id === historyId)
+    if (!item) return
+    set((s) => ({ askedHistory: addOnce(s.askedHistory, historyId), bubble: item.answer }))
+  },
+
+  examine: (examId) => {
+    const item = get().caseData?.exams.find((e) => e.id === examId)
+    if (!item) return
+    set((s) => ({ doneExams: addOnce(s.doneExams, examId), animation: item.animation, bubble: null }))
+  },
+
+  toggleSoap: (section, id) =>
+    set((s) => (section === 'S' ? { soapS: toggle(s.soapS, id) } : { soapO: toggle(s.soapO, id) })),
+
+  goDecision: () => set({ phase: 'decision', bubble: null, animation: 'none' }),
+  backToRoom: () => set({ phase: 'room', mode: 'chart' }),
+  setAssessment: (assessmentId) => set({ assessmentId }),
+  setDecision: (decisionId) => set({ decisionId }),
+  submit: () => {
+    const s = get()
+    if (!s.assessmentId || !s.decisionId) return
+    set({ phase: 'result' })
+  },
+  backToTitle: () => set({ ...initialProgress, caseData: null }),
+}))
