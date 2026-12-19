@@ -110,3 +110,17 @@ describe('ブラウザに残すものは最小限', () => {
     expect(keys.every((k) => k.startsWith('clinic-sim'))).toBe(true)
   })
 })
+
+describe('本番のビルドは、自分のサーバーのものだけを読む（CSP）', () => {
+  const config = readFileSync(join(process.cwd(), 'vite.config.ts'), 'utf8')
+  it('CSP を本番のビルドに入れている', () => {
+    expect(config).toMatch(/plugins: \[[^\]]*cspOnBuild\(\)/)
+    expect(config).toContain("apply: 'build'")
+  })
+  it('スクリプトは自分のサーバーのものだけ。eval・外のサーバー・埋め込みを許さない', () => {
+    expect(config).toContain(`"script-src 'self'"`)
+    expect(config).toContain(`"object-src 'none'"`)
+    expect(config).toContain(`"form-action 'none'"`)
+    expect(config).not.toMatch(/unsafe-eval|script-src[^"]*https?:|script-src[^"]*\*/)
+  })
+})

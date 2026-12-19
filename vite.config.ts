@@ -1,9 +1,37 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+/**
+ * 本番のビルドだけに、コンテンツ セキュリティ ポリシー（CSP）を入れる。
+ * 自分のサーバーのもの以外は読まない・送らない（外のスクリプト・通信・フォームの送り先・埋め込みを止める）。
+ * 開発中は Vite の差し替え（インラインのスクリプト）が止まるので入れない。
+ * style の 'unsafe-inline' は React の style 属性と drei の Html のため。blob: は three の読み込み（画像・glTF）のため。
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' data: blob:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ')
+
+function cspOnBuild(): Plugin {
+  return {
+    name: 'csp-on-build',
+    apply: 'build',
+    transformIndexHtml: (html) =>
+      html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />\n    <meta name="referrer" content="no-referrer" />`),
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), cspOnBuild()],
   build: {
     rolldownOptions: {
       output: {
