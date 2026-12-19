@@ -182,16 +182,17 @@ function Monitor({ x, z, yaw, w, h, y }: { x: number; z: number; yaw: number; w:
 }
 
 const PRINTER_MAT = new MeshStandardMaterial({ color: '#d9d9d6' })
+const PAPER_MAT = new MeshStandardMaterial({ color: '#f6f4ee' })
 
 /** 机：西の壁ぎわ。ローカルの +z が使う側（東）、ローカルの x が北向き（世界の -z）。モニターは世界の座標で置く */
 function Desk() {
   const legH = 0.7
   const top = legH + 0.05
   const legs: [number, number][] = [
-    [-0.65, -0.3],
-    [0.65, -0.3],
-    [-0.65, 0.3],
-    [0.65, 0.3],
+    [-0.95, -0.35],
+    [0.95, -0.35],
+    [-0.95, 0.35],
+    [0.95, 0.35],
   ]
   // 机の天板（0.75）からの高さ。画面の中心は layout.ts の EMR_MONITORS.y（世界の高さ）と合わせる
   const sy = EMR_MONITORS.main.y - top
@@ -200,7 +201,7 @@ function Desk() {
     <group>
       <group position={[DESK.x, 0, DESK.z]} rotation={[0, DESK.yaw, 0]}>
         <mesh position={[0, legH + 0.025, 0]} receiveShadow>
-          <boxGeometry args={[1.4, 0.05, 0.7]} />
+          <boxGeometry args={[2.0, 0.05, 0.8]} />
           <meshStandardMaterial color="#8a6a4a" />
         </mesh>
         {legs.map(([x, z]) => (
@@ -210,9 +211,12 @@ function Desk() {
           {/* キーボードとマウス（メインの画面の手前。マウスは医師の右手側 = 北） */}
           <B p={[-0.3, 0.01, 0.15]} s={[0.4, 0.02, 0.13]} m={DARK_MAT} />
           <B p={[0.0, 0.01, 0.17]} s={[0.06, 0.02, 0.1]} m={DARK_MAT} />
-          {/* 小さなプリンタ（北の奥） */}
-          <B p={[0.55, 0.06, -0.1]} s={[0.26, 0.12, 0.22]} m={PRINTER_MAT} />
-          <B p={[0.55, 0.125, -0.04]} s={[0.2, 0.01, 0.1]} m={BLACK_MAT} />
+          {/* 事務用プリンタ（机の北の端＝医師の作業場所から遠い側）。本体・給紙トレイ・排紙口の紙 */}
+          <B p={[0.78, 0.1, -0.08]} s={[0.42, 0.2, 0.34]} m={PRINTER_MAT} />
+          <B p={[0.78, 0.205, -0.08]} s={[0.36, 0.012, 0.26]} m={DARK_MAT} />
+          <B p={[0.78, 0.04, 0.14]} s={[0.34, 0.02, 0.1]} m={PRINTER_MAT} />
+          <B p={[0.78, 0.055, 0.17]} s={[0.26, 0.012, 0.16]} m={PAPER_MAT} />
+          <B p={[0.78, 0.12, 0.1]} s={[0.3, 0.03, 0.01]} m={BLACK_MAT} />
         </group>
         {/* パソコン本体は1台だけ。机の北の下に隠す（インターネット用の飾りは置かない） */}
         <B p={[0.5, 0.21, 0.1]} s={[0.4, 0.42, 0.2]} m={BLACK_MAT} />
@@ -276,6 +280,41 @@ function ExamBed() {
   )
 }
 
+/** 患者用の丸椅子：背もたれなし。座面は椅子と同じ高さ、中央に支柱、足元は5本脚のキャスター */
+function Stool({ position, color }: { position: [number, number, number]; color: string }) {
+  const seatH = 0.45
+  return (
+    <group position={position}>
+      {/* 座面（丸いクッション） */}
+      <mesh position={[0, seatH, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.2, 0.2, 0.06, 24]} />
+        <meshStandardMaterial color={color} />
+      </mesh>
+      {/* 支柱 */}
+      <mesh position={[0, 0.25, 0]} castShadow>
+        <cylinderGeometry args={[0.03, 0.03, 0.4, 12]} />
+        <meshStandardMaterial color="#444" />
+      </mesh>
+      {/* 5本脚とキャスター */}
+      {[0, 1, 2, 3, 4].map((i) => {
+        const a = (i * 2 * Math.PI) / 5
+        return (
+          <group key={i} rotation={[0, a, 0]}>
+            <mesh position={[0.1, 0.06, 0]} rotation={[0, 0, -0.18]}>
+              <boxGeometry args={[0.22, 0.025, 0.04]} />
+              <meshStandardMaterial color="#444" />
+            </mesh>
+            <mesh position={[0.2, 0.025, 0]}>
+              <sphereGeometry args={[0.025, 8, 8]} />
+              <meshStandardMaterial color="#222" />
+            </mesh>
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
 export function ExamRoom() {
   return (
     <group>
@@ -284,8 +323,8 @@ export function ExamRoom() {
       <Desk />
       {/* 医師の椅子：患者と向かい合う（机は右手＝西） */}
       <Chair position={[DOCTOR_SEAT.x, 0, DOCTOR_SEAT.z]} rotationY={DOCTOR_SEAT.facing} color="#2f4f6f" />
-      {/* 患者の椅子：ドアを入ってすぐ、医師と向かい合う */}
-      <Chair position={[PATIENT_SEAT.x, 0, PATIENT_SEAT.z]} rotationY={PATIENT_SEAT.yaw} color="#7a8a4a" />
+      {/* 患者の丸椅子：ドアを入ってすぐ、医師と向かい合う */}
+      <Stool position={[PATIENT_SEAT.x, 0, PATIENT_SEAT.z]} color="#7a8a4a" />
       <ExamBed />
     </group>
   )

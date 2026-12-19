@@ -115,7 +115,7 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
               r={0.05}
               upperLen={0.28}
               foreLen={0.25}
-              position={[sd * 0.255, 1.46, 0]}
+              position={[sd * 0.22, 1.46, 0]}
               rotation={[0, 0, sd * 0.06]}
               elbowRotation={[-0.2, 0, 0]}
             />
@@ -184,7 +184,7 @@ function SeatedBody({ showHead }: { showHead: boolean }) {
         </group>
       ))}
       {/* 腕：前腕を もも の上に乗せ、手を膝のあたりに置く（一人称で下を見ると見える） */}
-      {[-0.21, 0.21].map((x) => (
+      {[-0.175, 0.175].map((x) => (
         <JointedArm
           key={x}
           side={x > 0 ? 1 : -1}

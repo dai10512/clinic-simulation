@@ -341,8 +341,8 @@ export function Patient({
             <group position={[0, 1.65, 0]}>
               <Hair r={0.13} color={look.hair} kind={female ? 'bun' : 'short'} />
             </group>
-            <Arm x={-0.27} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
-            <Arm x={0.27} look={look} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />
+            <Arm x={-0.235} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
+            <Arm x={0.235} look={look} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />
           </group>
         </group>
         {/* 腰 */}

@@ -33,8 +33,8 @@ export function Torso({
       new Vector2(r, h * 0.36),
       new Vector2(r * 0.9, h * 0.45),
       new Vector2(r * 0.62, h * 0.5),
-      new Vector2(r * 0.4, h * 0.535),
-      new Vector2(0.078 / Math.max(w, 0.1), h * 0.56),
+      new Vector2(r * 0.34, h * 0.52),
+      new Vector2(0.044 / Math.max(w, 0.1), h * 0.54),
     ]
     return new SplineCurve(k).getPoints(28)
   }, [h, waist, w])

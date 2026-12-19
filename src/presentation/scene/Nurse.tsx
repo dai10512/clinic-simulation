@@ -9,7 +9,6 @@ import { Human } from './models/Human'
 import { useVisualStyle } from './visualStyle'
 
 const UNIFORM = '#f2f6fa'
-const TRIM = '#8fc1d8'
 const SKIN = '#e6bc98'
 
 /**
@@ -72,16 +71,12 @@ function NurseBody(props: ThreeElements['group']) {
       <group ref={upper}>
         {/* 胴（白衣のチュニック） */}
         <Torso h={0.64} w={0.38} d={0.22} color={UNIFORM} position={[0, 1.1, 0]} />
-        {/* えり元：首のつけねに沿った、うすい青緑の細い輪（胴の上の面にぴったり） */}
-        <mesh position={[0, 1.447, 0.003]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.077, 0.008, 8, 28]} />
-          <meshStandardMaterial color={TRIM} roughness={0.85} />
-        </mesh>
+        {/* えり元は飾りなし（丸首の無地。首は胴の上の面から生える） */}
         <mesh position={[0.1, 1.24, 0.1115]}>
           <boxGeometry args={[0.08, 0.04, 0.005]} />
           <meshStandardMaterial color="#ffffff" />
         </mesh>
-        {/* 腕：前で手を重ねる（半そでなので前腕は肌） */}
+        {/* 腕：両わきに自然に下ろす（半そでなので前腕は肌） */}
         {[-1, 1].map((sd) => (
           <JointedArm
             key={sd}
@@ -92,9 +87,9 @@ function NurseBody(props: ThreeElements['group']) {
             r={0.048}
             upperLen={0.26}
             foreLen={0.23}
-            position={[sd * 0.235, 1.36, 0]}
-            rotation={[-0.2, 0, sd * 0.12]}
-            elbowRotation={[-1.0, sd * 0.25, 0]}
+            position={[sd * 0.2, 1.36, 0]}
+            rotation={[0, 0, sd * 0.07]}
+            elbowRotation={[-0.3, 0, 0]}
           />
         ))}
         {/* 頭・髪（後ろでまとめる） */}

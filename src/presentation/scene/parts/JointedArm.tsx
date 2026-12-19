@@ -4,7 +4,7 @@ import type { Group } from 'three'
 type Ref = RefObject<Group | null>
 
 /**
- * 関節のある腕：肩（三角筋のふくらみ）→ 上腕 → ひじ（ふくらみ）→ 前腕 → 手首 → ミトン形の手。
+ * 関節のある腕：肩（三角筋：腕のつけねを包む縦長のふくらみ。胴にめり込ませる）→ 上腕 → ひじ（ふくらみ）→ 前腕 → 手首 → ミトン形の手。
  * 階層は 肩の group（shoulderRef）→ ひじの group（elbowRef）→ 手首の group（handRef）。
  * 腕は、肩の group の原点から -y 方向にのびる。手の親指は、手のひらの内側（x の符号 side の逆）に付ける。
  * longSleeve のとき前腕も袖の色（白衣・長そで）。そうでなければ前腕は肌（スクラブの半そで）。
@@ -44,8 +44,8 @@ export function JointedArm({
   return (
     <group ref={shoulderRef} position={position} rotation={rotation}>
       {/* 肩（三角筋） */}
-      <mesh castShadow>
-        <sphereGeometry args={[r * 1.2, 16, 12]} />
+      <mesh position={[0, -r * 0.9, 0]} scale={[1, 1.7, 1.05]} castShadow>
+        <sphereGeometry args={[r * 1.08, 16, 12]} />
         <meshStandardMaterial color={sleeve} roughness={0.85} />
       </mesh>
       {/* 上腕 */}
