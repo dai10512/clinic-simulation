@@ -11,7 +11,10 @@ export function TitleScreen() {
       <div className="card">
         <h2>クリニック診察シミュレーション</h2>
         <p>あなたは脳神経内科クリニック（架空）の医師です。症例を選んでください。</p>
-        <p className="warning">学習用の簡略化で、医療行為の判断には使わないでください。</p>
+        <p className="warning">
+          <span className="dev-badge">開発版（サンプル）</span>
+          学習用の簡略化で、医療行為の判断には使わないでください。
+        </p>
         <ul className="case-list">
           {cases.map((c) => (
             <li key={c.id}>

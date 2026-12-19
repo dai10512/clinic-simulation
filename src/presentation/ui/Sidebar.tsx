@@ -32,7 +32,10 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
           <h1>カルテを書く：見返し</h1>
         </header>
         <Reference />
-        <p className="disclaimer">{DISCLAIMER}</p>
+        <p className="disclaimer">
+          <span className="dev-badge">開発版（サンプル）</span>
+          {DISCLAIMER}
+        </p>
       </aside>
     )
   }
@@ -66,7 +69,10 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
           )}
         </header>
         {phase !== 'title' && <Stepper />}
-        <p className="disclaimer">{DISCLAIMER}</p>
+        <p className="disclaimer">
+          <span className="dev-badge">開発版（サンプル）</span>
+          {DISCLAIMER}
+        </p>
       </aside>
       <StandToggle view={view} />
     </>
