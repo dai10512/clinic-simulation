@@ -31,10 +31,10 @@ const secs = ['S','S','S','O','O','O','O']
 for (let i = 0; i < secs.length; i++) { await sb.locator('li.ref-card').nth(i).getByRole('button', { name: secs[i] + ' に入れる' }).click(); await p.waitForTimeout(250) }
 await p.waitForTimeout(1000); await shot('09-pc')
 await p.locator('.pc-onscreen .proceed-btn, .proceed-btn').first().click(); await p.waitForTimeout(1500); await shot('10-decision')
-const choices = p.locator('button.choice')
+const choices = p.locator('label.choice')
 if (await choices.count()) { await choices.first().click(); await p.waitForTimeout(200) }
 const all = await choices.count(); if (all > 3) await choices.nth(3).click()
 await p.waitForTimeout(300); await shot('10b-decision-picked')
-const sub = p.getByRole('button', { name: /答え合わせ/ }); if (await sub.count()) { await sub.last().click(); await p.waitForTimeout(1500); await shot('11-result') }
+const sub = p.locator('.decision-actions button.primary'); if (await sub.count()) { await sub.last().click(); await p.waitForTimeout(1500); await shot('11-result') }
 console.log('errors', JSON.stringify(errs))
 await b.close()

@@ -1206,11 +1206,20 @@ button.advance {
 /* 判断：「答え合わせ」はスクロールしても下に見えたまま */
 .decision-actions {
   position: sticky;
-  bottom: -1px;
-  margin-top: 12px;
-  padding: 10px 0 4px;
+  /* カードの下の余白（20px）まで覆う。覆わないと、選択肢がボタンの下からはみ出して見える */
+  bottom: -20px;
+  margin: 12px 0 -20px;
+  padding: 10px 0 20px;
   border-top: 1px solid #444;
-  background: inherit;
+  background: #23282e;
+  /* 上に影を付けて、選択肢がまだ下に続くことを分からせる */
+  box-shadow: 0 -10px 12px -8px rgba(0, 0, 0, 0.55);
+}
+/* 選び終わるまでの「答え合わせ」は、押せないと分かる灰色にする */
+.decision-actions button.primary:disabled {
+  border-color: #555;
+  background: #33383e;
+  opacity: 0.7;
 }
 
 /* ================= ぬるっと動く（短く・控えめに） ================= */
