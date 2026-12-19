@@ -1,6 +1,6 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
 import { useAnimations, useGLTF } from '@react-three/drei'
-import type { ThreeElements } from '@react-three/fiber'
+import { useFrame, type ThreeElements } from '@react-three/fiber'
 import {
   AnimationAction,
   Box3,
@@ -60,6 +60,8 @@ export type HumanHandle = {
   rightHand: Object3D | null
   leftKnee: Object3D | null
   rightKnee: Object3D | null
+  /** アニメを命令で切り替える（毎フレーム呼んでよい。同じ動きなら何もしない）。instant は最後の姿勢へ即座に移る */
+  play: (anim: HumanAnim, opts?: { speed?: number; instant?: boolean }) => void
 }
 
 export type BoneName =
@@ -83,6 +85,8 @@ type HumanProps = Omit<ThreeElements['group'], 'ref'> & {
   /** アニメーションの切り替えにかける秒数。既定 0.25 */
   fade?: number
   ref?: Ref<HumanHandle>
+  /** アニメの更新の直後に毎フレーム呼ばれる。骨を回して診察の動きを重ねる（mixer が毎フレーム骨を上書きするため） */
+  afterMixer?: React.RefObject<(() => void) | null>
 }
 
 const DEFAULT_HEIGHT: Record<HumanRole, number> = { doctor: 1.7, nurse: 1.6, patient: 1.58 }
@@ -96,6 +100,7 @@ export function Human({
   colors,
   fade = 0.25,
   ref,
+  afterMixer,
   ...group
 }: HumanProps) {
   const file = role === 'patient' && female ? FILES.patientFemale : FILES[role]
@@ -158,6 +163,33 @@ export function Human({
     return m
   }, [object])
 
+  // アニメーションの切り替え（前のをフェードアウトさせながら次をフェードイン）
+  const current = useRef<{ anim: HumanAnim; action: AnimationAction } | null>(null)
+  const play = useCallback<HumanHandle['play']>(
+    (a, opts) => {
+      const spec = CLIPS[a]
+      const next = actions[spec.clip]
+      if (!next) return
+      const prev = current.current
+      const sp = opts?.speed ?? 1
+      if (prev?.anim === a) {
+        prev.action.setEffectiveTimeScale(sp)
+        return
+      }
+      const f = opts?.instant ? 0 : fade
+      next.reset()
+      next.setLoop(spec.once ? LoopOnce : LoopRepeat, spec.once ? 1 : Infinity)
+      next.clampWhenFinished = true
+      next.setEffectiveTimeScale(sp)
+      next.setEffectiveWeight(1)
+      if (opts?.instant && spec.once) next.time = next.getClip().duration
+      next.fadeIn(f).play()
+      if (prev) prev.action.fadeOut(f)
+      current.current = { anim: a, action: next }
+    },
+    [actions, fade],
+  )
+
   useImperativeHandle(
     ref,
     () => ({
@@ -169,33 +201,22 @@ export function Human({
       rightHand: bones.get('Fist.R') ?? null,
       leftKnee: bones.get('LowerLeg.L') ?? null,
       rightKnee: bones.get('LowerLeg.R') ?? null,
+      play,
     }),
-    [bones],
+    [bones, play],
   )
 
-  // アニメーションの切り替え（前のをフェードアウトさせながら次をフェードイン）
-  const current = useRef<AnimationAction | null>(null)
+  // 宣言的に anim を渡す使い方（見本など）。命令で切り替える側は anim を変えない
   useEffect(() => {
-    const spec = CLIPS[anim]
-    const next = actions[spec.clip]
-    if (!next) return
-    const prev = current.current
-    if (prev === next) return
-    next.reset()
-    next.setLoop(spec.once ? LoopOnce : LoopRepeat, spec.once ? 1 : Infinity)
-    next.clampWhenFinished = true
-    next.setEffectiveTimeScale(speed)
-    next.setEffectiveWeight(1)
-    next.fadeIn(fade).play()
-    if (prev) prev.fadeOut(fade)
-    current.current = next
-    // speed は別の effect で追う（切り替えのたびに頭出ししないため）
+    play(anim, { speed })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anim, actions, fade])
-
+  }, [anim, play])
   useEffect(() => {
-    current.current?.setEffectiveTimeScale(speed)
-  }, [speed, anim])
+    current.current?.action.setEffectiveTimeScale(speed)
+  }, [speed])
+
+  // useAnimations の更新より後に登録されるので、ここは mixer のあとに動く
+  useFrame(() => afterMixer?.current?.())
 
   return (
     <group ref={root} {...group}>
