@@ -42,6 +42,18 @@ describe('review（答え合わせ）', () => {
   })
 })
 
+describe('正常の所見を O に入れたとき', () => {
+  it('「入れないもの」にせず、減点もしない', () => {
+    const normal = c.exams.filter((e) => !e.abnormal).map((e) => e.id)
+    expect(normal.length).toBeGreaterThan(0)
+    const base = { ...none, soapS: [...c.soap.S], soapO: [...c.soap.O] }
+    const withNormal = review(c, { ...base, soapO: [...c.soap.O, ...normal] })
+    expect(withNormal.soapOExtra).toEqual([])
+    expect(withNormal.soapONormal).toEqual(normal)
+    expect(withNormal.score).toBe(review(c, base).score)
+  })
+})
+
 describe('parseCase（症例データの検証）', () => {
   it('正解が2つある選択肢は弾く', () => {
     const broken = structuredClone(case01)

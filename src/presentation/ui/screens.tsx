@@ -213,6 +213,9 @@ export function ResultScreen() {
           {r.soapOExtra.map((id) => (
             <li key={`oe-${id}`}>O には入れないもの：{labelOf(id)}</li>
           ))}
+          {r.soapONormal.map((id) => (
+            <li key={`on-${id}`}>O に入れてもよいもの（正常の所見。減点なし）：{labelOf(id)}</li>
+          ))}
         </ul>
         </div>
 

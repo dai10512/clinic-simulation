@@ -7,6 +7,8 @@ export type Review = {
   soapSExtra: string[]
   soapOMissing: string[]
   soapOExtra: string[]
+  /** O に入れた正常の所見。入れなくてもよいが、入れても減点しない（実際のカルテでも、正常だった所見を O に書く） */
+  soapONormal: string[]
   assessmentCorrect: boolean
   decisionCorrect: boolean
   score: number
@@ -35,6 +37,9 @@ export function review(c: CaseData, p: Progress): Review {
   })
   const s = diff(c.soap.S, p.soapS)
   const o = diff(c.soap.O, p.soapO)
+  const normalExam = new Set(c.exams.filter((e) => !e.abnormal).map((e) => e.id))
+  const oNormal = o.extra.filter((id) => normalExam.has(id))
+  const oExtra = o.extra.filter((id) => !normalExam.has(id))
   const assessmentCorrect = c.assessment.find((a) => a.id === p.assessmentId)?.correct ?? false
   const decisionCorrect = c.decision.find((d) => d.id === p.decisionId)?.correct ?? false
 
@@ -46,7 +51,7 @@ export function review(c: CaseData, p: Progress): Review {
     missedHistory.length +
     (requiredExams - missedExams.length) +
     (s.missing.length === 0 && s.extra.length === 0 ? 1 : 0) +
-    (o.missing.length === 0 && o.extra.length === 0 ? 1 : 0) +
+    (o.missing.length === 0 && oExtra.length === 0 ? 1 : 0) +
     (assessmentCorrect ? 2 : 0) +
     (decisionCorrect ? 2 : 0)
 
@@ -56,7 +61,8 @@ export function review(c: CaseData, p: Progress): Review {
     soapSMissing: s.missing,
     soapSExtra: s.extra,
     soapOMissing: o.missing,
-    soapOExtra: o.extra,
+    soapOExtra: oExtra,
+    soapONormal: oNormal,
     assessmentCorrect,
     decisionCorrect,
     score,
