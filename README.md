@@ -27,6 +27,7 @@ npm run check    # 型・テスト・oxlint・npm audit（high 以上で止め�
 
 ## 資料
 
+- `docs/development.md`：開発のゴール（進み具合）とマニュアル
 - `docs/agents.md`：作業の分担（エージェントと AI ツール）
 - `docs/assets-credits.md`：3D 素材の出どころとライセンス
 - `docs/rooms-plan.md`・`docs/clinic-research.md`：間取りと下調べ
