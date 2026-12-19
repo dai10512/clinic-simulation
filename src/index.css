@@ -55,6 +55,21 @@ body {
   max-height: 92vh;
 }
 
+/* タイトル画面のロゴ（public/favicon.svg と同じ絵）と題名 */
+.title-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.title-brand img {
+  flex: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+.title-brand h2 {
+  margin: 0;
+}
+
 .card.scroll {
   overflow-y: auto;
 }

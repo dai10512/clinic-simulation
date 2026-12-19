@@ -9,7 +9,10 @@ export function TitleScreen() {
   return (
     <div className="overlay">
       <div className="card">
-        <h2>クリニック診察シミュレーション</h2>
+        <div className="title-brand">
+          <img src="/favicon.svg" alt="" width={48} height={48} />
+          <h2>クリニック診察シミュレーション</h2>
+        </div>
         <p>あなたは脳神経内科クリニック（架空）の医師です。症例を選んでください。</p>
         <p className="warning">
           <span className="dev-badge">開発版（サンプル）</span>
