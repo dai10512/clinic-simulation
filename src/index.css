@@ -1394,3 +1394,62 @@ button:not(:disabled):active {
     animation: none;
   }
 }
+
+/* ---- 見返しのカード：S・O に入れるボタン（ドラッグしなくても入れられる） ---- */
+.ref-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ref-put {
+  padding: 5px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: inherit;
+}
+.ref-put.s:hover { border-color: #7cc4ff; }
+.ref-put.o:hover { border-color: #9fd8bf; }
+.ref-put.on.s { background: #2b6cb0; border-color: #7cc4ff; color: #fff; }
+.ref-put.on.o { background: #2f855a; border-color: #9fd8bf; color: #fff; }
+.ref-put:focus-visible { outline: 2px solid #ffd166; outline-offset: 1px; }
+
+/* カルテの欄の中身：外す ✕ */
+.soap-box li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.soap-remove {
+  flex: none;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 18px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: inherit;
+  cursor: pointer;
+}
+.soap-remove:hover { background: rgba(255, 99, 99, 0.35); }
+.tutorial-sub {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.soap-box li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pc-onscreen .soap-box .soap-remove {
+  padding: 0 5px;
+  min-height: 0;
+  font-size: 10px;
+  line-height: 16px;
+}

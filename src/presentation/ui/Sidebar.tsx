@@ -61,6 +61,9 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
       <aside key="pc" className="sidebar pc-ref" aria-label="見返し">
         <header className="sb-head">
           <h1>カルテを書く：見返し</h1>
+          <button type="button" className="sb-collapse" title="カルテの書き方をもう一度見る" onClick={() => useGame.setState({ tutorialSeen: false })}>
+            ？ 書き方
+          </button>
           <button type="button" className="sb-collapse" aria-expanded onClick={toggleCollapsed} title="サイドバーをたたむ">
             ◀
           </button>
@@ -146,7 +149,7 @@ function PcStage() {
 
 /** これまでに分かったこと（読むだけ）。症例データとストアの値だけを使う */
 function Reference() {
-  const { caseData: c, askedHistory: asked, doneExams: done, soapS, soapO, placeSoap } = useGame()
+  const { caseData: c, askedHistory: asked, doneExams: done, soapS, soapO, toggleSoap } = useGame()
   const just = useJustPlaced()
   if (!c) return <div className="sb-body" />
   const qs = c.history.filter((h) => asked.includes(h.id)).map((h) => ({ id: h.id, q: h.label, a: h.answer }))
@@ -169,21 +172,27 @@ function Reference() {
         {m.id === nextId && <span className="ref-next">👉 次はこのカード</span>}
         <span className="ref-q">{m.q}</span>
         <span className="ref-a">{m.a}</span>
-        {where && (
-          <span className="ref-placed">
-            ✓ {where} に入れました
-            <button type="button" onClick={() => placeSoap(null, m.id)}>
-              外す
+        <span className="ref-actions" role="group" aria-label={`${m.a} をカルテのどこに入れるか`}>
+          {(['S', 'O'] as const).map((sec) => (
+            <button
+              key={sec}
+              type="button"
+              className={`ref-put ${sec.toLowerCase()}${where === sec ? ' on' : ''}`}
+              aria-pressed={where === sec}
+              title={where === sec ? `${sec} から外す` : `${sec}（${sec === 'S' ? '患者さんが話したこと' : '診察で分かったこと'}）に入れる`}
+              onClick={() => toggleSoap(sec, m.id)}
+            >
+              {where === sec ? `✓ ${sec} に入れた` : `${sec} に入れる`}
             </button>
-          </span>
-        )}
+          ))}
+        </span>
       </li>
     )
   }
   return (
     <section className="sb-body ref" aria-label="これまでに分かったこと">
       <p className="muted">
-        カードを、画面の <b>S</b>（患者さんが話したこと）か <b>O</b>（診察で分かったこと）へドラッグして、カルテに入れます。
+        カードの <b>S に入れる</b>（患者さんが話したこと）か <b>O に入れる</b>（診察で分かったこと）を押すと、カルテに入ります。画面の欄へドラッグしても入れられます。
       </p>
       <h3>問診（患者さんの答え）</h3>
       {qs.length === 0 ? <p className="muted">まだ聞いていません</p> : <ul className="ref-list">{qs.map(card)}</ul>}

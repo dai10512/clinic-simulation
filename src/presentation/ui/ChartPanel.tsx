@@ -4,7 +4,7 @@ import { ProceedButton, useJustPlaced, useUnsortedCount } from './ProceedButton'
 
 /**
  * 6. カルテ（SOAP）。メモを S（患者さんが話したこと）と O（診察で分かったこと）に振り分けてまとめる。
- * 主な方法は、左の見返しのカードをドラッグ。チェックボックスは、ドラッグしにくいとき用。
+ * 入れ方は、左の見返しのカードの「S に入れる」「O に入れる」ボタン（ドラッグでもよい）。欄の ✕ で外す。
  * A・P は次の「判断」で選ぶ。
  */
 export function ChartPanel() {
@@ -13,7 +13,6 @@ export function ChartPanel() {
   const done = useGame((s) => s.doneExams)
   const soapS = useGame((s) => s.soapS)
   const soapO = useGame((s) => s.soapO)
-  const toggleSoap = useGame((s) => s.toggleSoap)
   const placeSoap = useGame((s) => s.placeSoap)
   const { total, sorted, unsorted } = useUnsortedCount()
   const just = useJustPlaced()
@@ -52,12 +51,15 @@ export function ChartPanel() {
       </h4>
       <p className="box-hint">{hint}</p>
       {ids.length === 0 ? (
-        <p className="empty">ここへカードをドラッグ</p>
+        <p className="empty">左のカードの「{section} に入れる」を押す</p>
       ) : (
         <ul>
           {ids.map((id) => (
             <li key={id} className={just?.id === id ? 'just-placed' : undefined}>
-              {textOf(id)}
+              <span>{textOf(id)}</span>
+              <button type="button" className="soap-remove" aria-label={`${textOf(id)} を ${section} から外す`} title="外す" onClick={() => placeSoap(null, id)}>
+                ✕
+              </button>
             </li>
           ))}
         </ul>
@@ -89,48 +91,8 @@ export function ChartPanel() {
         <b>A</b> 考えられること・<b>P</b> 次にすること … あとの『判断』で選びます
       </p>
 
-      {memos.length === 0 ? (
+      {memos.length === 0 && (
         <p className="muted">まだメモがありません。「問診」と「診察」で、先に情報を集めましょう。</p>
-      ) : (
-        <details className="soap-alt">
-          <summary>ドラッグしにくいときはこちら</summary>
-          <table className="soap-table">
-            <thead>
-              <tr>
-                <th>メモ</th>
-                <th title="S：患者さんが話したこと">S</th>
-                <th title="O：診察で分かったこと">O</th>
-              </tr>
-            </thead>
-            <tbody>
-              {memos.map((m) => (
-                <tr key={m.id}>
-                  <td>{m.text}</td>
-                  <td>
-                    <label className="chk">
-                      <input
-                        type="checkbox"
-                        aria-label={`${m.text} を S に入れる`}
-                        checked={soapS.includes(m.id)}
-                        onChange={() => toggleSoap('S', m.id)}
-                      />
-                    </label>
-                  </td>
-                  <td>
-                    <label className="chk">
-                      <input
-                        type="checkbox"
-                        aria-label={`${m.text} を O に入れる`}
-                        checked={soapO.includes(m.id)}
-                        onChange={() => toggleSoap('O', m.id)}
-                      />
-                    </label>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
       )}
 
       <ProceedButton />

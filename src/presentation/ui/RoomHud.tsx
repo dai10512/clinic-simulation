@@ -31,18 +31,16 @@ function ChartTutorial() {
   if (seen) return null
   return (
     <div className="tutorial" role="dialog" aria-label="カルテの書き方">
-      <h2>カルテの書き方（3ステップ）</h2>
+      <h2>カルテの書き方（2ステップ）</h2>
       <ol>
         <li>
-          <b>①</b> 左のメモカードを選ぶ
+          <b>①</b> 左のカードごとに、<b>S に入れる</b>（患者さんが話したこと）か <b>O に入れる</b>（診察で分かったこと）を押す
         </li>
         <li>
-          <b>②</b> 患者さんが話したことは <b>S</b> へ、診察で分かったことは <b>O</b> へ、カードをドラッグ
-        </li>
-        <li>
-          <b>③</b> 終わったら「判断へ進む」を押す
+          <b>②</b> 全部入れたら「判断へ進む」を押す
         </li>
       </ol>
+      <p className="tutorial-sub">間違えたら、もう一度押すか、カルテの欄の ✕ で外せます。ドラッグでも入れられます。</p>
       {/* 狭い画面では、この案内がサイドバーの注意書きに重なるので、ここにも出す */}
       <p className="tutorial-note">{DISCLAIMER}</p>
       <button type="button" className="primary" onClick={dismiss}>
