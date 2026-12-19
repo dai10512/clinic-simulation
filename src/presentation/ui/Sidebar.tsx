@@ -18,7 +18,6 @@ const STEP_MODE: Record<number, RoomMode> = {
 
 /** 左のサイドバー：進み方の一覧（アコーディオン）。操作・結果・メモは、各段階の中に出す */
 export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: () => void }) {
-  const [open, setOpen] = useState(true)
   const [help, setHelp] = useState(false)
   const phase = useGame((s) => s.phase)
   const pc = usePc((s) => s.open)
@@ -36,7 +35,7 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
 
   return (
     <>
-      <aside className={`sidebar${open ? '' : ' collapsed'}`} aria-label="サイドバー">
+      <aside className="sidebar" aria-label="サイドバー">
         <header className="sb-head">
           <h1>脳神経内科（架空）</h1>
           <div className="sb-tools">
@@ -51,11 +50,6 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
             <button type="button" title="視点を切り替える" onClick={onToggleView}>
               {view === 'doctor' ? '🏠 全体' : '👤 目線'}
             </button>
-            {phase !== 'title' && (
-              <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-                {open ? '◂' : '▸'}
-              </button>
-            )}
           </div>
           {help && (
             <div className="help-pop" role="dialog" aria-label="操作方法">
@@ -67,7 +61,7 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
             </div>
           )}
         </header>
-        {phase !== 'title' && <Stepper compact={!open} />}
+        {phase !== 'title' && <Stepper />}
         <p className="disclaimer">{DISCLAIMER}</p>
       </aside>
       <StandToggle view={view} />
@@ -92,7 +86,7 @@ function useFreshIds(ids: string[]) {
   return fresh
 }
 
-function Stepper({ compact }: { compact: boolean }) {
+function Stepper() {
   const s = useGame()
   const { phase, caseData: c, askedHistory: asked, doneExams: done, soapS, soapO } = s
   const sorted = new Set([...soapS, ...soapO]).size
@@ -117,17 +111,6 @@ function Stepper({ compact }: { compact: boolean }) {
   }, [expanded])
   const freshAsked = useFreshIds(asked)
   const freshDone = useFreshIds(done)
-
-  if (compact) {
-    return (
-      <section className="sb-body" aria-label="進み具合">
-        <p className="next-action">
-          <span>いま：{STEPS[current]}</span>
-          {next}
-        </p>
-      </section>
-    )
-  }
 
   const open = (i: number) => {
     setExpanded(i)

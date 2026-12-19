@@ -336,7 +336,7 @@ export function Patient({
               <meshStandardMaterial color={look.skin} />
             </mesh>
             <group position={[0, 1.68, 0]}>
-              <Face r={0.13} skin={look.skin} brow={look.hair === '#e8e8e8' ? '#a9a9a9' : '#4a3a30'} />
+              <Face r={0.13} expression="neutral" skin={look.skin} brow={look.hair === '#e8e8e8' ? '#a9a9a9' : '#4a3a30'} />
             </group>
             {/* 髪（高齢の患者は白髪） */}
             <group position={[0, 1.68, 0]}>

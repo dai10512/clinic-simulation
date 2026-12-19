@@ -297,11 +297,6 @@ kbd {
   font-size: 13px;
 }
 
-/* たたんだとき：高さは中身なり。後ろの 3D をクリックできる */
-.sidebar.collapsed {
-  bottom: auto;
-}
-
 .sb-head {
   display: flex;
   align-items: center;

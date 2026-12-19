@@ -27,6 +27,6 @@ describe('患者の道すじ', () => {
   }
   it('診察室から受付を通って玄関の手前まで歩ける', () => {
     // 玄関から外（最後の1点）は、床の外なので調べない
-    expect(blockedAt({ x: -1.7, z: 0.5 }, routeLeave().slice(0, -1))).toBeNull()
+    expect(blockedAt({ x: -1.7, z: 0.35 }, routeLeave().slice(0, -1))).toBeNull()
   })
 })

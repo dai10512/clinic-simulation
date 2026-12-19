@@ -14,15 +14,15 @@ export const useDoctor = create<{ seated: boolean; sit: () => void; stand: () =>
     Object.assign(doctorBody, DOCTOR_SEAT)
     set({ seated: true })
   },
-  // 椅子の近くの、立てる場所に立つ（前・右・左・後ろの順に、障害物や壁にめり込まない場所を選ぶ）
+  // 椅子の近くの、立てる場所に立つ（右・左・前・後ろの順（前は患者の椅子にふさがれやすい）に、障害物や壁にめり込まない場所を選ぶ）
   stand: () => {
     const f = DOCTOR_SEAT.facing
     const fx = Math.sin(f)
     const fz = Math.cos(f)
     const spots = [
-      [fx, fz],
       [fz, -fx],
       [-fz, fx],
+      [fx, fz],
       [-fx, -fz],
     ]
     for (const dist of [0.55, 0.8]) {
