@@ -92,15 +92,23 @@ export function DoctorView() {
     let lastX = 0
     let lastY = 0
     const down = (ev: PointerEvent) => {
+      if (ev.button !== 0) return
       dragging = true
       lastX = ev.clientX
       lastY = ev.clientY
     }
     const move = (ev: PointerEvent) => {
       // パソコンの画面を見ているあいだは見回さない
-      if (!dragging || usePc.getState().open) return
+      if (!dragging) return
+      // ボタンを離したのに pointerup を取り逃がしたとき（ウィンドウの外で離したなど）は、ドラッグを終わらせる
+      if (ev.buttons === 0) {
+        dragging = false
+        return
+      }
+      if (usePc.getState().open) return
       // ドラッグした向きに景色がついてくる（地図アプリと同じ感覚）
       const yaw = look.current.yaw + (ev.clientX - lastX) * SENSITIVITY
+      if (!Number.isFinite(yaw)) return
       look.current.yaw = yaw
       look.current.pitch = Math.max(
         -MAX_PITCH,
@@ -137,6 +145,10 @@ export function DoctorView() {
       keys.current.clear()
       dragging = false
     }
+    const hidden = () => {
+      if (document.hidden) blur()
+    }
+    document.addEventListener('visibilitychange', hidden)
     el.addEventListener('pointerdown', down)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
@@ -152,6 +164,7 @@ export function DoctorView() {
       window.removeEventListener('keydown', keyDown)
       window.removeEventListener('keyup', keyUp)
       window.removeEventListener('blur', blur)
+      document.removeEventListener('visibilitychange', hidden)
     }
   }, [camera, gl])
 
@@ -164,6 +177,9 @@ export function DoctorView() {
       look.current.yaw += wrap(tr.yaw - look.current.yaw) * k
       look.current.pitch += (tr.pitch - look.current.pitch) * k
     }
+    // 万一 NaN になっても、向きが戻せなくならないよう立て直す
+    if (!Number.isFinite(look.current.yaw)) look.current.yaw = doctorBody.facing - Math.PI
+    if (!Number.isFinite(look.current.pitch)) look.current.pitch = -0.1
     const { yaw, pitch } = look.current
     if (!seated) {
       const keySet = keys.current
