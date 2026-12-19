@@ -51,6 +51,8 @@ body {
 
 .card.wide {
   width: min(640px, 94vw);
+  /* 判断のカードは S・O の振り返りと A・P の選択肢を1枚に載せるので、縦をひろく使う（80vh だと P の選択肢が隠れていた） */
+  max-height: 92vh;
 }
 
 .card.scroll {
