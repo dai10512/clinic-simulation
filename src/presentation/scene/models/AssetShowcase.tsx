@@ -58,7 +58,14 @@ function Primitives() {
   )
 }
 
+/** ?cam=x,y,z,tx,ty,tz でカメラの位置と注目点を指定できる（撮影用） */
+function readCam() {
+  const v = new URLSearchParams(location.search).get('cam')?.split(',').map(Number)
+  return v && v.length === 6 && v.every(Number.isFinite) ? v : null
+}
+
 export function AssetShowcase() {
+  const cam = readCam()
   const [compare, setCompare] = useState(false)
   const style = useVisualStyle((s) => s.style)
   const setStyle = useVisualStyle((s) => s.setStyle)
@@ -72,7 +79,7 @@ export function AssetShowcase() {
           見た目：{style === 'assets' ? '素材' : '手作り'}（保存される設定）
         </button>
       </div>
-      <Canvas shadows camera={{ position: [3, 5, 9], fov: 45 }}>
+      <Canvas shadows camera={{ position: cam ? [cam[0]!, cam[1]!, cam[2]!] : [3, 5, 9], fov: 45 }}>
         <ambientLight intensity={0.9} />
         <directionalLight position={[4, 8, 5]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} />
         <mesh rotation-x={-Math.PI / 2} receiveShadow>
@@ -108,7 +115,7 @@ export function AssetShowcase() {
             <Prop name="chair" size={{ h: 0.9 }} position={[0, 0, 0.9]} rotation={[0, Math.PI, 0]} />
           </group>
         </Suspense>
-        <OrbitControls target={[3, 0.8, 0]} />
+        <OrbitControls target={cam ? [cam[3]!, cam[4]!, cam[5]!] : [3, 0.8, 0]} />
       </Canvas>
     </div>
   )

@@ -32,10 +32,15 @@ const FILES = {
 
 /** 役ごとに、塗り替えられる材質の名前（素材側の名前） */
 const MATERIALS: Record<HumanRole, { shirt: string[]; pants: string[]; hair: string[]; skin: string[] }> = {
-  doctor: { shirt: ['Main'], pants: ['Black'], hair: ['Hair'], skin: ['Face'] },
-  nurse: { shirt: ['Main'], pants: ['Black'], hair: ['Hair'], skin: ['Face'] },
-  patient: { shirt: ['Shirt'], pants: ['Pants'], hair: ['Hair'], skin: ['Face'] },
+  doctor: { shirt: ['Main'], pants: ['Black'], hair: ['Hair'], skin: ['Skin'] },
+  nurse: { shirt: ['Main'], pants: ['Black'], hair: ['Hair'], skin: ['Skin'] },
+  patient: { shirt: ['Shirt'], pants: ['Pants'], hair: ['Hair'], skin: ['Skin'] },
 }
+
+/** 素材の肌は黒く出るので、指定がなければこの色にする */
+const DEFAULT_SKIN = '#e2b995'
+/** 見せない材質（患者の山高帽など） */
+const HIDDEN = ['Hat']
 
 /** アニメーション名 → 素材の中のクリップ名。sit / standUp は 1 回だけ再生して最後の姿勢で止める */
 const CLIPS: Record<HumanAnim, { clip: string; once: boolean }> = {
@@ -128,7 +133,10 @@ export function Human({
     paint(names.shirt, colors?.shirt)
     paint(names.pants, colors?.pants)
     paint(names.hair, colors?.hair)
-    paint(names.skin, colors?.skin)
+    paint(names.skin, colors?.skin ?? DEFAULT_SKIN)
+    own.forEach((m) => {
+      if (HIDDEN.includes(m.name)) m.visible = false
+    })
 
     // 背の高さをそろえ、足の裏を y=0 にする
     object.updateMatrixWorld(true)

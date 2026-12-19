@@ -179,15 +179,29 @@ button[aria-pressed='true'] {
 
 /* ---- 診察室の画面 ---- */
 .panel {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: min(380px, calc(100vw - 360px));
-  max-height: 50vh;
+  flex: none;
+  max-height: 34vh;
   overflow-y: auto;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(20, 24, 28, 0.85);
+  background: #2b3036;
+}
+
+.panel.tall {
+  max-height: 52vh;
+}
+
+.sb-body > .sb-section {
+  flex: 0 1 auto;
+  min-height: 90px;
+  overflow-y: auto;
+}
+
+.view-group {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
 }
 
 .panel h3 {
@@ -313,7 +327,7 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 300px;
+  width: 340px;
   max-width: calc(100vw - 32px);
   padding: 12px;
   border-radius: 12px;
@@ -525,15 +539,15 @@ kbd {
 /* サイドバーの分だけ、中央のカードを右へよける */
 @media (min-width: 900px) {
   .overlay {
-    padding-left: 332px;
+    padding-left: 372px;
   }
 }
 
 /* ---- 患者の字幕（3D の下端。中央・人物をふさがない） ---- */
 .subtitle {
   position: absolute;
-  left: 332px;
-  right: 412px;
+  left: 372px;
+  right: 16px;
   bottom: 16px;
   max-width: 560px;
   margin: 0 auto;
@@ -780,4 +794,72 @@ button .preview {
   .sb-section .count {
     animation-delay: 0s;
   }
+}
+
+.sidebar.pc-min {
+  top: auto;
+  bottom: 16px;
+  width: auto;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+/* ---- モニターの画面に出すカルテは、スクロールしないよう小さめにまとめる ---- */
+.pc-onscreen .chart-goal {
+  margin: 0 0 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.pc-onscreen h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.pc-onscreen .soap-boxes {
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.pc-onscreen .soap-box {
+  min-height: 0;
+  padding: 3px 6px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.pc-onscreen .soap-box h4 {
+  margin: 0 0 1px;
+  font-size: 11px;
+}
+
+.pc-onscreen .soap-table {
+  margin-bottom: 4px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.pc-onscreen .soap-table th,
+.pc-onscreen .soap-table td {
+  padding: 2px 4px;
+}
+
+.pc-onscreen .chart-status {
+  margin: 3px 0;
+  font-size: 12px;
+}
+
+.pc-onscreen button {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.pc-onscreen .chart > h3 {
+  display: none;
+}
+
+.pc-onscreen .soap-table th,
+.pc-onscreen .soap-table td {
+  padding: 1px 4px;
 }

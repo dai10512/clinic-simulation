@@ -3,14 +3,26 @@ import { useGame } from '../../application/gameStore'
 import { guideFor, STEPS } from '../../application/guide'
 import type { ViewMode } from '../scene/ClinicScene'
 import { ControlsHelp } from './ControlsHelp'
+import { ActionPanel } from './RoomHud'
+import { usePc } from '../scene/doctorState'
 
 export const DISCLAIMER = '学習用の簡略化で、医療行為の判断には使わないでください'
 
 /** 右のサイドバー：進み具合・次にすること・メモ・会話・操作方法・注意書きを1か所にまとめる */
-export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: () => void }) {
+export function Sidebar({ view }: { view: ViewMode }) {
   const [open, setOpen] = useState(true)
   const phase = useGame((s) => s.phase)
+  const pc = usePc((s) => s.open)
   const showBody = open && phase !== 'title'
+
+  // パソコンを使っているあいだは、ズームした画面をふさがないよう、注意書きだけを残す
+  if (pc) {
+    return (
+      <aside className="sidebar pc-min" aria-label="注意書き">
+        <p className="disclaimer">{DISCLAIMER}</p>
+      </aside>
+    )
+  }
 
   return (
     <aside className={`sidebar${open ? '' : ' collapsed'}`} aria-label="サイドバー">
@@ -29,9 +41,7 @@ export function Sidebar({ view, onToggleView }: { view: ViewMode; onToggleView: 
       {phase !== 'title' && <StepGuide compact={!open} />}
       {showBody && (
         <div className="sb-body">
-          <button type="button" className="view-toggle" onClick={onToggleView}>
-            {view === 'doctor' ? '部屋の全体を見る' : '医師の目線に戻る'}
-          </button>
+          {phase === 'room' && !pc && <ActionPanel />}
           {(phase === 'room' || phase === 'decision') && <Memos />}
           {phase === 'room' && <Talk />}
         </div>

@@ -12,10 +12,8 @@ const MODES: { value: RoomMode; label: string }[] = [
   { value: 'chart', label: 'カルテ' },
 ]
 
-/** 3. 診察室の画面：左下に操作パネル（切り替えタブつき）、3D の下端に患者の字幕。メモ・会話は右のサイドバー */
+/** 3. 診察室の画面：3D の下端に患者の字幕と、パソコンの閉じるボタン。操作パネル・メモは左のサイドバー */
 export function RoomHud() {
-  const mode = useGame((s) => s.mode)
-  const setMode = useGame((s) => s.setMode)
   const bubble = useGame((s) => s.bubble)
   const pc = usePc((s) => s.open)
   // 診察室の画面を出るとき（判断へ進むなど）は、パソコンを閉じておく
@@ -24,28 +22,33 @@ export function RoomHud() {
   return (
     <>
       {bubble && !pc && <Subtitle key={bubble} text={bubble} />}
-      {pc ? (
+      {pc && (
         // パソコンを使っているあいだ：カルテは3Dのモニターの画面に出る（MonitorSpot）。ここには閉じるボタンだけ
         <button type="button" className="pc-close" onClick={() => usePc.getState().setOpen(false)}>
           パソコンを閉じる（Esc）
         </button>
-      ) : (
-        <>
-          <div className="panel">
-            <nav className="mode-tabs" aria-label="診察室の操作">
-              {MODES.map((m) => (
-                <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
-                  {m.label}
-                </button>
-              ))}
-            </nav>
-            {mode === 'interview' && <InterviewPanel />}
-            {mode === 'exam' && <ExamPanel />}
-            {mode === 'chart' && <ChartPanel />}
-          </div>
-        </>
       )}
     </>
+  )
+}
+
+/** 操作パネル（問診・診察・カルテの切り替えと、その中身）。左のサイドバーに置く */
+export function ActionPanel() {
+  const mode = useGame((s) => s.mode)
+  const setMode = useGame((s) => s.setMode)
+  return (
+    <section className={`panel${mode === 'chart' ? ' tall' : ''}`} aria-label="診察室の操作">
+      <nav className="mode-tabs">
+        {MODES.map((m) => (
+          <button key={m.value} type="button" aria-pressed={mode === m.value} onClick={() => setMode(m.value)}>
+            {m.label}
+          </button>
+        ))}
+      </nav>
+      {mode === 'interview' && <InterviewPanel />}
+      {mode === 'exam' && <ExamPanel />}
+      {mode === 'chart' && <ChartPanel />}
+    </section>
   )
 }
 

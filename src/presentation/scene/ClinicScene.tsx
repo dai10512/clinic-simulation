@@ -9,6 +9,7 @@ import { DoctorView } from './DoctorView'
 import { ExamRoom } from './ExamRoom'
 import { Furnishings } from './Furnishings'
 import { Hallway } from './Hallway'
+import { Outdoors } from './Outdoors'
 import { Nurse } from './Nurse'
 import { SeatSpot } from './SeatSpot'
 import { useDoctor } from './doctorState'
@@ -81,6 +82,7 @@ export function ClinicScene({ view }: { view: ViewMode }) {
       <ExamRoom />
       <Furnishings />
       <Hallway />
+      <Outdoors />
       {/* 看護師：ベッドのそばで控え、患者のほうを向く */}
       <Nurse position={[-1.75, 0, 0.75]} rotation={[0, Math.PI * 0.6, 0]} />
       {/* 患者：症例ごとに1人。待合で待ち、呼ばれたら診察室へ歩き、診察のあと会計して帰る */}
