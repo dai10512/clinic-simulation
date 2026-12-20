@@ -94,6 +94,23 @@ function Window() {
           <meshStandardMaterial color={frame} />
         </mesh>
       ))}
+      {/* 枠の内側の見切り（部屋の側へ約1cm出す）と、ガラスの斜めのつや（ごく薄い） */}
+      {[WINDOW.top, WINDOW.bottom].map((yy) => (
+        <mesh key={`hs${yy}`} position={[x - 0.07, yy, z]} geometry={softBox([0.02, 0.036, WINDOW.width + 0.05])}>
+          <meshStandardMaterial color={frame} />
+        </mesh>
+      ))}
+      {[-WINDOW.width / 2, 0, WINDOW.width / 2].map((dz) => (
+        <mesh key={`vs${dz}`} position={[x - 0.07, y, z + dz]} geometry={softBox([0.02, h, 0.03])}>
+          <meshStandardMaterial color={frame} />
+        </mesh>
+      ))}
+      {[-WINDOW.width / 4, WINDOW.width / 4].map((dz) => (
+        <mesh key={`sh${dz}`} position={[x - 0.02, y, z + dz]} rotation={[0.6, -Math.PI / 2, 0]}>
+          <planeGeometry args={[0.12, 1.25]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.12} depthWrite={false} />
+        </mesh>
+      ))}
       {/* 窓台 */}
       <mesh position={[x - 0.1, WINDOW.bottom - 0.03, z]} receiveShadow geometry={softBox([0.2, 0.04, WINDOW.width + 0.2])}>
         <meshStandardMaterial color={frame} />
@@ -117,6 +134,8 @@ function Window() {
 const DOOR_X = -1.6
 export const DOOR: Opening = { center: -DOOR_X, width: 0.9, bottom: 0, top: 2.05 }
 
+const LIGHT_FRAME_MAT = new MeshStandardMaterial({ color: '#d9dcdf' })
+
 /** 天井と照明パネル（下からだけ見える） */
 function Ceiling() {
   return (
@@ -131,6 +150,15 @@ function Ceiling() {
           <meshBasicMaterial color="#fffdf2" />
         </mesh>
       ))}
+      {/* 照明パネルの枠（薄い灰色・角丸） */}
+      {[-1.2, 1.2].flatMap((x) => [
+        ...[-0.26, 0.26].map((dz) => (
+          <mesh key={`${x}z${dz}`} position={[x, WALL_H - 0.012, dz]} geometry={softBox([1.26, 0.024, 0.03])} material={LIGHT_FRAME_MAT} />
+        )),
+        ...[-0.615, 0.615].map((dx) => (
+          <mesh key={`${x}x${dx}`} position={[x + dx, WALL_H - 0.012, 0]} geometry={softBox([0.03, 0.024, 0.55])} material={LIGHT_FRAME_MAT} />
+        )),
+      ])}
     </group>
   )
 }
