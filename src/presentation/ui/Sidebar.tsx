@@ -277,7 +277,9 @@ function Stepper() {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
       const t = e.target as HTMLElement | null
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      // 文字を打つ欄だけは奪わない（チェックボックス・ラジオにフォーカスが残っていても数字キーは効かせる）
+      const typing = t instanceof HTMLInputElement ? !['checkbox', 'radio', 'button'].includes(t.type) : false
+      if (t && (typing || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
       const m = /^Digit([1-9])$/.exec(e.code)
       if (!m) return
       const i = Number(m[1]) - 1

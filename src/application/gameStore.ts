@@ -79,7 +79,14 @@ const readBest = (): State['bestScores'] => {
   try {
     const raw = globalThis.localStorage?.getItem(BEST_KEY)
     const v: unknown = raw ? JSON.parse(raw) : {}
-    return v && typeof v === 'object' ? (v as State['bestScores']) : {}
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {}
+    // 壊れた値（数でない点数など）は捨てる
+    const out: State['bestScores'] = {}
+    for (const [id, b] of Object.entries(v as Record<string, unknown>)) {
+      const { score, max } = (b ?? {}) as { score?: unknown; max?: unknown }
+      if (typeof score === 'number' && typeof max === 'number' && Number.isFinite(score) && Number.isFinite(max)) out[id] = { score, max }
+    }
+    return out
   } catch {
     return {}
   }

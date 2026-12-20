@@ -142,7 +142,7 @@ export function DecisionScreen() {
                 onChange={() => setAssessment(a.id)}
               />
               <span>{a.label}</span>
-              <kbd className="choice-key" aria-hidden>{i + 1}</kbd>
+              {i < 9 && <kbd className="choice-key" aria-hidden>{i + 1}</kbd>}
             </label>
           ))}
         </fieldset>
@@ -153,7 +153,7 @@ export function DecisionScreen() {
             <label key={d.id} className={`choice${decisionId === d.id ? ' selected' : ''}`}>
               <input type="radio" name="decision" checked={decisionId === d.id} onChange={() => setDecision(d.id)} />
               <span>{d.label}</span>
-              <kbd className="choice-key" aria-hidden>{P_KEYS[i]}</kbd>
+              {P_KEYS[i] && <kbd className="choice-key" aria-hidden>{P_KEYS[i]}</kbd>}
             </label>
           ))}
         </fieldset>

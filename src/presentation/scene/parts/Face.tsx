@@ -75,7 +75,7 @@ export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98', expr
           )}
         </group>
       ))}
-      {/* おでこのしわ：動く側だけに3本 */}
+      {/* おでこのしわ：動く側だけに2本 */}
       {face.kind === 'forehead' &&
         [-1, 1]
           .filter((side) => side !== face.palsy)
