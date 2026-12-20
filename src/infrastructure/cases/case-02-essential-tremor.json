@@ -53,7 +53,7 @@
     {
       "id": "posture",
       "label": "両腕を前に伸ばしてもらう",
-      "animation": "rest_tremor",
+      "animation": "arms_forward_tremor",
       "finding": "腕を前に伸ばすと、両手が細かくふるえる",
       "abnormal": true,
       "required": true

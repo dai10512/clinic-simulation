@@ -21,7 +21,7 @@ import { GRAY_HAIR, blockedByDoctor, isSeatedInRoom, type Look, type PatientStag
 export type Gait = 'none' | 'normal' | 'shuffling'
 export type Pose = 'stand' | 'sit'
 /** 座った姿勢で見せる診察の動き */
-export type SeatedAction = 'none' | 'armFlex' | 'kneeReflex'
+export type SeatedAction = 'none' | 'armFlex' | 'kneeReflex' | 'armsForward'
 export type { FaceAction } from './parts/Face'
 export type { Spot } from './patientFlow'
 
@@ -126,6 +126,7 @@ export function Patient({
   const lElbow = useRef<Group>(null)
   const rElbow = useRef<Group>(null)
   const rHand = useRef<Group>(null)
+  const lHand = useRef<Group>(null)
   const lHip = useRef<Group>(null)
   const rHip = useRef<Group>(null)
   const lKnee = useRef<Group>(null)
@@ -328,6 +329,13 @@ export function Patient({
         rShoulder.current!.rotation.x = -0.3
         rElbow.current!.rotation.x = -0.3 - (1 - Math.cos(t * 1.6)) * 0.8
       }
+      if (action === 'armsForward') {
+        // 両腕を前に伸ばしたまま保つ（姿勢のふるえを見る）
+        lShoulder.current!.rotation.x = -1.45
+        rShoulder.current!.rotation.x = -1.45
+        lElbow.current!.rotation.x = 0
+        rElbow.current!.rotation.x = 0
+      }
       if (action === 'kneeReflex') {
         // 左右の膝を交互に軽く跳ねさせる（左右で同じ大きさ）
         const cycle = 1.6
@@ -339,7 +347,12 @@ export function Patient({
     }
 
     // 右手のふるえ（見た目のための仮の速さと幅）
-    rHand.current!.rotation.z = tremor ? Math.sin(t * 2 * Math.PI * 5) * 0.12 : 0
+    // 腕を前に伸ばす診察では、両手が細かく速くふるえる
+    const both = action === 'armsForward'
+    const hz = both ? 8 : 5
+    const amp = both ? 0.09 : 0.12
+    rHand.current!.rotation.z = tremor ? Math.sin(t * 2 * Math.PI * hz) * amp : 0
+    if (lHand.current) lHand.current.rotation.z = tremor && both ? Math.sin(t * 2 * Math.PI * hz + 1.3) * amp : 0
   })
 
   const primitiveBody = (
@@ -358,7 +371,7 @@ export function Patient({
               <Face r={0.13} expression="neutral" face={face} skin={look.skin} brow={look.hair === GRAY_HAIR ? '#a9a9a9' : '#4a3a30'} />
               <Hair r={0.13} color={look.hair} kind={look.hair === GRAY_HAIR ? 'thinning' : female ? 'bun' : 'short'} />
             </group>
-            <Arm x={-0.192} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
+            <Arm x={-0.192} look={look} shoulderRef={lShoulder} elbowRef={lElbow} handRef={lHand} />
             <Arm x={0.192} look={look} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />
           </group>
         </group>

@@ -104,18 +104,25 @@ export function Hair({ r, color, kind = 'short' }: { r: number; color: string; k
             <sphereGeometry args={[1, 24, 14]} />
             {mat}
           </mesh>
-          <mesh position={[0, -0.38, -1.14]} castShadow>
+          <mesh position={[0, 0.62, -0.86]} castShadow>
             <sphereGeometry args={[0.42, 20, 14]} />
             {mat}
           </mesh>
+          {/* 顔の横に下ろした髪（耳の前から顎の上まで） */}
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[side * 0.93, -0.12, 0.08]} rotation={[0.12, 0, side * 0.1]} scale={[0.17, 0.62, 0.42]} castShadow>
+              <sphereGeometry args={[1, 16, 12]} />
+              {mat}
+            </mesh>
+          ))}
           {/* お団子のまとめ筋 */}
           {[0, 1, 2, 3, 4].map((i) => (
-            <mesh key={i} position={[0, -0.38, -1.14]} rotation={[0.3 + i * 0.5, i * 0.7, i * 0.9]} scale={[1, 0.55, 1]}>
+            <mesh key={i} position={[0, 0.62, -0.86]} rotation={[0.3 + i * 0.5, i * 0.7, i * 0.9]} scale={[1, 0.55, 1]}>
               <torusGeometry args={[0.4, 0.035, 6, 20]} />
               <meshStandardMaterial color={i % 2 ? color : dark} roughness={0.95} />
             </mesh>
           ))}
-          <mesh position={[0, -0.32, -1.02]} rotation={[Math.PI / 2.6, 0, 0]}>
+          <mesh position={[0, 0.5, -0.78]} rotation={[-0.75, 0, 0]}>
             <torusGeometry args={[0.39, 0.05, 8, 24]} />
             <meshStandardMaterial color="#8fc1d8" roughness={0.6} />
           </mesh>

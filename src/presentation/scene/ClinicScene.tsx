@@ -34,6 +34,8 @@ function toStaging(animation: Animation): Staging {
       return { ...base, tremor: true }
     case 'arm_flex':
       return { ...base, action: 'armFlex' }
+    case 'arms_forward_tremor':
+      return { ...base, action: 'armsForward', tremor: true }
     case 'reflex_normal':
       return { ...base, action: 'kneeReflex' }
     // 顔の部品では、患者の右は -x（見ている医師から見て左）。動かない側を palsy で渡す
