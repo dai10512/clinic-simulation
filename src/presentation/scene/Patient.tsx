@@ -342,7 +342,7 @@ export function Patient({
         <group ref={upper} position={[0, 0.88, 0]}>
           <group position={[0, -0.88, 0]}>
             {/* 胴体 */}
-            <Torso h={0.58} w={0.42} d={0.24} color={look.shirt} waist={0.93} position={[0, 1.2, 0]} />
+            <Torso h={0.58} w={0.42} d={0.24} color={look.shirt} waist={0.86} position={[0, 1.2, 0]} />
             {/* 首と頭 */}
             <mesh position={[0, 1.51, 0]} castShadow>
               <cylinderGeometry args={[0.041, 0.045, 0.08, 20]} />
@@ -352,8 +352,8 @@ export function Patient({
               <Face r={0.13} expression="neutral" skin={look.skin} brow={look.hair === GRAY_HAIR ? '#a9a9a9' : '#4a3a30'} />
               <Hair r={0.13} color={look.hair} kind={look.hair === GRAY_HAIR ? 'thinning' : female ? 'bun' : 'short'} />
             </group>
-            <Arm x={-0.212} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
-            <Arm x={0.212} look={look} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />
+            <Arm x={-0.192} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />
+            <Arm x={0.192} look={look} shoulderRef={rShoulder} elbowRef={rElbow} handRef={rHand} />
           </group>
         </group>
         {/* 腰 */}
@@ -400,10 +400,10 @@ function Arm({ x, look, shoulderRef, elbowRef, handRef }: { x: number; look: Loo
       sleeve={look.shirt}
       skin={look.skin}
       longSleeve
-      r={0.052}
+      r={0.047}
       upperLen={0.28}
       foreLen={0.24}
-      position={[x, 1.42, 0]}
+      position={[x, 1.405, 0]}
       shoulderRef={shoulderRef}
       elbowRef={elbowRef}
       handRef={handRef}

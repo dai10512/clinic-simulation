@@ -1,4 +1,5 @@
 import { softBox } from './parts/softBox'
+import { Instanced, type Item } from './parts/Instanced'
 import { RoundedBox } from '@react-three/drei'
 import { MeshBasicMaterial, MeshStandardMaterial } from 'three'
 import { DESK, EMR_MONITORS } from './layout'
@@ -161,7 +162,11 @@ function B({ p, s, m, r }: { p: [number, number, number]; s: [number, number, nu
 function Monitor({ x, z, yaw, w, h, y }: { x: number; z: number; yaw: number; w: number; h: number; y: number }) {
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
-      <B p={[0, y, 0]} s={[w + 0.02, h + 0.02, 0.03]} m={BLACK_MAT} />
+      {/* 枠（少し太めで角を丸く）と、裏のふくらみ */}
+      <B p={[0, y, 0]} s={[w + 0.034, h + 0.034, 0.03]} m={BLACK_MAT} />
+      <mesh position={[0, y, -0.02]} scale={[w * 0.44, h * 0.42, 0.032]} material={BLACK_MAT}>
+        <sphereGeometry args={[1, 32, 16]} />
+      </mesh>
       <mesh position={[0, y, 0.0165]} material={SCREEN_MAT}>
         <planeGeometry args={[w - 0.02, ((w - 0.02) * SCREEN_PX.h) / SCREEN_PX.w]} />
       </mesh>
@@ -178,6 +183,26 @@ function Monitor({ x, z, yaw, w, h, y }: { x: number; z: number; yaw: number; w:
     </group>
   )
 }
+
+/** キーボードのキー：黒い土台の上に、明るい灰色のキーを少しだけ浮かせて並べる（土台の中心が原点） */
+const KEY_MAT = new MeshStandardMaterial({ color: '#c9ccd1', roughness: 0.7 })
+const KEY_GEO = softBox([0.024, 0.006, 0.022])
+const KEYS: Item[] = (() => {
+  const items: Item[] = []
+  const cols = 13
+  const px = 0.029
+  const pz = 0.028
+  for (let row = 0; row < 4; row++) {
+    const z = (row - 1.5) * pz
+    for (let c = 0; c < cols; c++) {
+      // いちばん手前の列は、中央をスペースキー1つにまとめる
+      if (row === 3 && c >= 4 && c <= 8) continue
+      items.push({ p: [(c - (cols - 1) / 2) * px, 0.012, z] })
+    }
+  }
+  items.push({ p: [0, 0.012, 1.5 * pz], s: [5.85, 1, 1] })
+  return items
+})()
 
 const PRINTER_MAT = new MeshStandardMaterial({ color: '#d9d9d6' })
 const PAPER_MAT = new MeshStandardMaterial({ color: '#f6f4ee' })
@@ -207,6 +232,9 @@ function Desk() {
         <group position={[0, top, 0]}>
           {/* キーボードとマウス（メインの画面の手前。マウスは医師の右手側 = 北） */}
           <B p={[-0.3, 0.01, 0.15]} s={[0.4, 0.02, 0.13]} m={DARK_MAT} />
+          <group position={[-0.3, 0.01, 0.15]}>
+            <Instanced geometry={KEY_GEO} material={KEY_MAT} items={KEYS} />
+          </group>
           <B p={[0.0, 0.01, 0.17]} s={[0.06, 0.02, 0.1]} m={DARK_MAT} />
           {/* 事務用プリンタ（机の北の端＝医師の作業場所から遠い側）。本体・給紙トレイ・排紙口の紙 */}
           <B p={[0.78, 0.1, -0.08]} s={[0.42, 0.2, 0.34]} m={PRINTER_MAT} />
