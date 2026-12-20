@@ -61,7 +61,7 @@ const GAIT_PARAMS = {
 const TRANSIT = { cadence: 5, stride: 0.25, armLeft: 0.2, armRight: 0.2, speed: 0.45, lean: 0.05 }
 
 /** 待合から診察室・玄関へ歩くふつうの速さ（診察の所見ではない） */
-const FLOW = { cadence: 6, stride: 0.33, armLeft: 0.3, armRight: 0.3, speed: 0.9, lean: 0.03 }
+const FLOW = { cadence: 7.5, stride: 0.36, armLeft: 0.3, armRight: 0.3, speed: 1.2, lean: 0.03 }
 /** 道すじの点に着いたとみなす距離（点の手前で曲がり始めて、角をなめらかにする） */
 const REACH = 0.12
 
