@@ -270,6 +270,27 @@ function Stepper() {
   }, [phase])
   const entering = phase === 'room' && !patientSeated && !waitedOut && asked.length === 0 && done.length === 0
 
+  // キーボード：開いている段が問診・診察なら、数字の 1〜9 で上から N 番目を押したことにする
+  const keyStep = phase === 'room' && !entering && (expanded === 1 || expanded === 2) ? expanded : null
+  useEffect(() => {
+    if (keyStep === null || !c) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      const m = /^Digit([1-9])$/.exec(e.code)
+      if (!m) return
+      const i = Number(m[1]) - 1
+      const { ask, examine } = useGame.getState()
+      if (keyStep === 1 && c.history[i]) ask(c.history[i].id)
+      else if (keyStep === 2 && c.exams[i]) examine(c.exams[i].id)
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [keyStep, c])
+
   const progress = (i: number): string | null => {
     if (i === 1 && c) return `${asked.length}/${c.history.length}`
     if (i === 2 && c) return `${done.length}/${c.exams.length}`
@@ -285,7 +306,7 @@ function Stepper() {
         <>
           {entering && <p className="entering-note">患者さんが入室中です…座ったら質問できます</p>}
           <ul className="rows">
-            {c.history.map((h) => {
+            {c.history.map((h, idx) => {
               const was = asked.includes(h.id)
               return (
                 <li key={h.id}>
@@ -296,6 +317,7 @@ function Stepper() {
                     disabled={phase !== 'room' || entering}
                     onClick={() => s.ask(h.id)}
                   >
+                    {idx < 9 && <kbd className="row-key" aria-hidden>{idx + 1}</kbd>}
                     {was ? '✓ ' : ''}
                     {h.label}
                     {was && (
@@ -316,7 +338,7 @@ function Stepper() {
       return (
         <>
           <ul className="rows">
-            {c.exams.map((e) => {
+            {c.exams.map((e, idx) => {
               const was = done.includes(e.id)
               return (
                 <li key={e.id}>
@@ -327,6 +349,7 @@ function Stepper() {
                     disabled={phase !== 'room' || entering}
                     onClick={() => s.examine(e.id)}
                   >
+                    {idx < 9 && <kbd className="row-key" aria-hidden>{idx + 1}</kbd>}
                     {was ? '✓ ' : ''}
                     {e.label}
                     {was && (

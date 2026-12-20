@@ -784,6 +784,24 @@ button.row {
 button.row::before {
   content: none;
 }
+/* 問診・診察の数字キーの札（右上に小さく） */
+button.row {
+  position: relative;
+  padding-right: 30px;
+}
+.row-key {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid #5b626b;
+  border-radius: 4px;
+  background: #1f2328;
+  color: #c8ced6;
+  font: 600 11px/16px ui-monospace, monospace;
+  text-align: center;
+}
 
 button.row .result {
   display: block;
