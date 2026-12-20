@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useGame } from '../../application/gameStore'
 import { review } from '../../domain/scoring'
 
@@ -6,6 +6,7 @@ import { review } from '../../domain/scoring'
 export function TitleScreen() {
   const cases = useGame((s) => s.cases)
   const startCase = useGame((s) => s.startCase)
+  const bestScores = useGame((s) => s.bestScores)
   return (
     <div className="overlay">
       <div className="card">
@@ -19,14 +20,30 @@ export function TitleScreen() {
           学習用の簡略化で、医療行為の判断には使わないでください。
         </p>
         <ul className="case-list">
-          {cases.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="primary" onClick={() => startCase(c)}>
-                {c.title}
-              </button>
-              {c.reviewedBy === null && <span className="badge">医師の監修前</span>}
-            </li>
-          ))}
+          {cases.map((c, i) => {
+            const best = bestScores[c.id]
+            return (
+              <li key={c.id} className="case-item">
+                <button type="button" className="primary case-btn" onClick={() => startCase(c)}>
+                  <span className="case-no">症例 {i + 1}</span>
+                  <span className="case-title">{c.title}</span>
+                  <span className="case-meta">
+                    {c.patient.age}歳 {c.patient.sex}・主訴「{c.patient.chiefComplaint}」
+                  </span>
+                </button>
+                <span className="case-status">
+                  {best ? (
+                    <span className={`badge best${best.score === best.max ? ' perfect' : ''}`}>
+                      {best.score === best.max ? '🏆' : '✅'} 最高 {best.score}/{best.max} 点
+                    </span>
+                  ) : (
+                    <span className="badge new">🆕 未挑戦</span>
+                  )}
+                  {c.reviewedBy === null && <span className="badge">医師の監修前</span>}
+                </span>
+              </li>
+            )
+          })}
         </ul>
       </div>
     </div>
@@ -60,6 +77,8 @@ export function ReceptionCard() {
   )
 }
 
+const P_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y']
+
 /** 7. 判断（考えられること・次にすること） */
 export function DecisionScreen() {
   const c = useGame((s) => s.caseData)
@@ -71,13 +90,30 @@ export function DecisionScreen() {
   const backToRoom = useGame((s) => s.backToRoom)
   const soapS = useGame((s) => s.soapS)
   const soapO = useGame((s) => s.soapO)
+  // キーボードでも選べる：① は 1〜9、② は Q・W・E・R…、Enter で答え合わせ
+  useEffect(() => {
+    if (!c) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest('input[type=text], textarea, button'))) return
+      const n = Number(e.key)
+      if (n >= 1 && n <= c.assessment.length) return setAssessment(c.assessment[n - 1].id)
+      const p = P_KEYS.indexOf(e.key.toUpperCase())
+      if (p >= 0 && p < c.decision.length) return setDecision(c.decision[p].id)
+      if (e.key === 'Enter' && useGame.getState().assessmentId && useGame.getState().decisionId) submit()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [c, setAssessment, setDecision, submit])
   if (!c) return null
   const memoText = (id: string) =>
     c.history.find((h) => h.id === id)?.memo ?? c.exams.find((e) => e.id === id)?.finding ?? id
+  const hint = !assessmentId && !decisionId ? '① と ② を1つずつ選んでください' : !assessmentId ? 'あと ① 考えられること を選んでください' : !decisionId ? 'あと ② 次にすること を選んでください' : '選び終わりました。Enter でも答え合わせできます'
   return (
     <div className="overlay">
       <div className="card wide scroll">
-        <h2>判断</h2>
+        <h2>
+          判断 <span className="decision-patient">{c.patient.name}・{c.patient.age}歳 {c.patient.sex}・主訴「{c.patient.chiefComplaint}」</span>
+        </h2>
         <div className="soap-summary" aria-label="書いたカルテ（S・O）">
           <div>
             <h4>
@@ -92,11 +128,12 @@ export function DecisionScreen() {
             {soapO.length === 0 ? <p className="empty">なし</p> : <ul>{soapO.map((id) => <li key={id}>{memoText(id)}</li>)}</ul>}
           </div>
         </div>
-        <p className="decision-intro">カルテの S・O をもとに、次の順で2つ選びます。選び終わったら「答え合わせ」を押します。</p>
+        <p className="decision-intro">カルテの S・O をもとに、次の順で2つ選びます。選び終わったら「答え合わせ」を押します。<span className="muted">（キーボードなら ① は数字、② は Q・W・E…、Enter で答え合わせ）</span></p>
+        <div className="decision-grid">
         <fieldset>
           <legend>① 考えられること（A）</legend>
           <p className="muted">集めた情報から、いちばんありそうなものを1つ選びます。</p>
-          {c.assessment.map((a) => (
+          {c.assessment.map((a, i) => (
             <label key={a.id} className={`choice${assessmentId === a.id ? ' selected' : ''}`}>
               <input
                 type="radio"
@@ -105,20 +142,27 @@ export function DecisionScreen() {
                 onChange={() => setAssessment(a.id)}
               />
               <span>{a.label}</span>
+              <kbd className="choice-key" aria-hidden>{i + 1}</kbd>
             </label>
           ))}
         </fieldset>
         <fieldset>
           <legend>② 次にすること（P）</legend>
           <p className="muted">この患者さんへの、これからの進め方を1つ選びます。</p>
-          {c.decision.map((d) => (
+          {c.decision.map((d, i) => (
             <label key={d.id} className={`choice${decisionId === d.id ? ' selected' : ''}`}>
               <input type="radio" name="decision" checked={decisionId === d.id} onChange={() => setDecision(d.id)} />
               <span>{d.label}</span>
+              <kbd className="choice-key" aria-hidden>{P_KEYS[i]}</kbd>
             </label>
           ))}
         </fieldset>
+        </div>
         <div className="actions decision-actions">
+          <p className={`decision-hint${assessmentId && decisionId ? ' ready' : ''}`} role="status">
+            {assessmentId && decisionId ? '✅ ' : '👉 '}
+            {hint}
+          </p>
           <button type="button" onClick={backToRoom}>
             カルテに戻る
           </button>
@@ -143,6 +187,10 @@ export function ResultScreen() {
   const chosenDecision = c.decision.find((d) => d.id === s.decisionId)
   const correctDecision = c.decision.find((d) => d.correct)
   const correctAssessment = c.assessment.find((a) => a.correct)
+  // まだ満点を取っていない症例のうち、今の症例の次にあるもの
+  const idx = s.cases.findIndex((x) => x.id === c.id)
+  const order = [...s.cases.slice(idx + 1), ...s.cases.slice(0, idx)]
+  const next = order.find((x) => { const b = s.bestScores[x.id]; return !b || b.score < b.max }) ?? null
 
   return (
     <div className="overlay">
@@ -226,9 +274,14 @@ export function ResultScreen() {
           <button type="button" onClick={s.backToTitle}>
             タイトルへ
           </button>
-          <button type="button" className="primary" onClick={() => s.startCase(c)}>
+          <button type="button" className={next ? '' : 'primary'} onClick={() => s.startCase(c)}>
             もう一度遊ぶ
           </button>
+          {next && (
+            <button type="button" className="primary" onClick={() => s.startCase(next)}>
+              次の症例へ ▶
+            </button>
+          )}
         </div>
       </div>
     </div>

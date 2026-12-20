@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { Animation, CaseData, CaseRepository } from '../domain/case'
+import { review } from '../domain/scoring'
 
 /** 1症例の進み方：受付 → 診察室（問診・診察・カルテ）→ 判断 → 答え合わせ */
 export type Phase = 'title' | 'reception' | 'room' | 'decision' | 'result'
@@ -28,6 +29,8 @@ type State = {
   flash: { id: string; section: 'S' | 'O'; n: number } | null
   /** カルテの初回ガイドを閉じたか（端末に覚えておく） */
   tutorialSeen: boolean
+  /** 症例ごとの最高点（端末に覚えておく） */
+  bestScores: Record<string, { score: number; max: number }>
 
   /** 起動時に一度だけ呼び、症例の一覧を読み込む */
   init: (repo: CaseRepository) => void
@@ -71,6 +74,17 @@ const readTutorialSeen = () => {
   }
 }
 
+const BEST_KEY = 'clinic-sim:best-scores'
+const readBest = (): State['bestScores'] => {
+  try {
+    const raw = globalThis.localStorage?.getItem(BEST_KEY)
+    const v: unknown = raw ? JSON.parse(raw) : {}
+    return v && typeof v === 'object' ? (v as State['bestScores']) : {}
+  } catch {
+    return {}
+  }
+}
+
 const addOnce = (list: string[], id: string) => (list.includes(id) ? list : [...list, id])
 
 export const useGame = create<State>((set, get) => ({
@@ -78,6 +92,7 @@ export const useGame = create<State>((set, get) => ({
   caseData: null,
   ...initialProgress,
   tutorialSeen: readTutorialSeen(),
+  bestScores: readBest(),
 
   init: (repo) => set({ cases: repo.list() }),
 
@@ -131,8 +146,16 @@ export const useGame = create<State>((set, get) => ({
   setDecision: (decisionId) => set({ decisionId }),
   submit: () => {
     const s = get()
-    if (!s.assessmentId || !s.decisionId) return
-    set({ phase: 'result' })
+    if (!s.assessmentId || !s.decisionId || !s.caseData) return
+    const r = review(s.caseData, s)
+    const prev = s.bestScores[s.caseData.id]
+    const bestScores = !prev || r.score > prev.score ? { ...s.bestScores, [s.caseData.id]: { score: r.score, max: r.maxScore } } : s.bestScores
+    try {
+      globalThis.localStorage?.setItem(BEST_KEY, JSON.stringify(bestScores))
+    } catch {
+      // 保存できなくても、この画面を開いているあいだは覚えておく
+    }
+    set({ phase: 'result', bestScores })
   },
   backToTitle: () => set({ ...initialProgress, caseData: null }),
 }))
