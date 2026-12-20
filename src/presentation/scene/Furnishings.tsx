@@ -50,6 +50,9 @@ function DeskItems() {
             <Box p={[0, 0, 0]} s={[0.21, 0.002, 0.297]} c={i === 2 ? '#fbfaf5' : '#ece8dc'} />
           </group>
         ))}
+        {/* 紙の上の端をはさむ金具 */}
+        <Box p={[0.004, 0.024, -0.135]} s={[0.09, 0.012, 0.03]} c="#c0c4c8" />
+        <Box p={[0.004, 0.033, -0.14]} s={[0.04, 0.008, 0.012]} c="#c0c4c8" />
         {/* 上の紙の文字の行（上の紙と同じだけ回す） */}
         <group position={[0.004, 0.0185, 0.006]} rotation={[0, 0.04, 0]}>
           {Array.from({ length: 8 }, (_, i) => (
@@ -61,6 +64,15 @@ function DeskItems() {
       <mesh position={[0.3, 0.05, 0.2]} castShadow>
         <cylinderGeometry args={[0.035, 0.035, 0.1, 20]} />
         <meshStandardMaterial color="#5a6b7a" />
+      </mesh>
+      {/* 縁の輪と、鉛筆（先がとがっている） */}
+      <mesh position={[0.3, 0.1, 0.2]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.035, 0.004, 8, 24]} />
+        <meshStandardMaterial color="#5a6b7a" />
+      </mesh>
+      <Box p={[0.3, 0.122, 0.213]} s={[0.008, 0.07, 0.008]} c="#ffbb39" />
+      <mesh position={[0.3, 0.163, 0.213]} material={boxMaterial('#e8c9a0')}>
+        <coneGeometry args={[0.005, 0.012, 12]} />
       </mesh>
       {[-0.012, 0.012].map((x) => (
         <Box key={x} p={[0.3 + x, 0.13, 0.2]} s={[0.008, 0.08, 0.008]} c={x > 0 ? '#c33' : '#24c'} />
@@ -107,6 +119,9 @@ function Sink() {
 }
 
 /** 書類棚（西の壁ぎわ、机の北隣。背板を壁に付け、棚は東の部屋側を向く。机と一続きの造り付けに見せる） */
+const BOOK_H = [0.3, 0.27, 0.29, 0.25, 0.3, 0.26, 0.28]
+const BOOK_T = [0.07, 0.06, 0.075, 0.065, 0.07, 0.08, 0.06]
+
 function Shelf() {
   const files = ['#126ca7', '#ffbb39', '#48bd80', '#ff5042', '#7a6ab0', '#126ca7', '#ffbb39']
   return (
@@ -120,8 +135,28 @@ function Shelf() {
       ))}
       {/* ファイルの背表紙 */}
       {[0.6, 1.15].flatMap((y) =>
-        files.map((c, i) => <Box key={`${y}-${i}`} p={[-0.36 + i * 0.1, y + 0.17, 0.16]} s={[0.07, 0.3, 0.24]} c={c} />),
+        files.map((c, i) => {
+          // 段ごとに並びをずらして、高さと厚みを少しずつ変える（決まった値。底は棚板にそろえる）
+          const k = (i + (y > 1 ? 3 : 0)) % 7
+          const bh = BOOK_H[k]
+          const bt = BOOK_T[k]
+          const x = -0.36 + i * 0.1
+          return (
+            <group key={`${y}-${i}`}>
+              <Box p={[x, y + 0.02 + bh / 2, 0.16]} s={[bt, bh, 0.24]} c={c} />
+              {k % 2 === 0 && <Box p={[x, y + 0.02 + bh * 0.72, 0.279]} s={[bt * 0.55, 0.03, 0.006]} c="#fbf8f0" />}
+            </group>
+          )
+        }),
       )}
+      {/* 上の段の端：隣にもたれた1冊 */}
+      <group position={[0.37, 1.15 + 0.028, 0.16]} rotation={[0, 0, 0.25]}>
+        <mesh position={[0, 0.13, 0]} geometry={softBox([0.06, 0.26, 0.24])} material={boxMaterial('#48bd80')} castShadow receiveShadow />
+      </group>
+      {/* 棚板の前の縁（少し明るい色） */}
+      {[0.05, 0.6, 1.15, 1.7].map((y) => (
+        <Box key={`trim-${y}`} p={[0, y, 0.316]} s={[0.93, 0.034, 0.012]} c="#f7c27a" />
+      ))}
       {/* 下の段：箱 */}
       <Box p={[-0.2, 0.2, 0.16]} s={[0.4, 0.26, 0.28]} c="#c8b89a" />
       <Box p={[0.25, 0.2, 0.16]} s={[0.35, 0.26, 0.28]} c="#ffd391" />
