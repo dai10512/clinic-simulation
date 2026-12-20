@@ -77,7 +77,8 @@ export function ReceptionCard() {
   )
 }
 
-const P_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y']
+// 医師の移動（W A S D・R・F）と立ち上がり（E）に重ならない列
+const P_KEYS = ['Z', 'X', 'C', 'V', 'B', 'N']
 
 /** 7. 判断（考えられること・次にすること） */
 export function DecisionScreen() {
@@ -90,14 +91,14 @@ export function DecisionScreen() {
   const backToRoom = useGame((s) => s.backToRoom)
   const soapS = useGame((s) => s.soapS)
   const soapO = useGame((s) => s.soapO)
-  // キーボードでも選べる：① は 1〜9、② は Q・W・E・R…、Enter で答え合わせ
+  // キーボードでも選べる：① は 1〜9、② は Z・X・C…、Enter で答え合わせ
   useEffect(() => {
     if (!c) return
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest('input[type=text], textarea, button'))) return
-      const n = Number(e.key)
+      const n = Number(/^Digit([1-9])$/.exec(e.code)?.[1] ?? 0)
       if (n >= 1 && n <= c.assessment.length) return setAssessment(c.assessment[n - 1].id)
-      const p = P_KEYS.indexOf(e.key.toUpperCase())
+      const p = P_KEYS.findIndex((k) => e.code === `Key${k}`) // 日本語入力がオンでも効くよう、キーの位置で見る
       if (p >= 0 && p < c.decision.length) return setDecision(c.decision[p].id)
       if (e.key === 'Enter' && useGame.getState().assessmentId && useGame.getState().decisionId) submit()
     }
@@ -128,7 +129,7 @@ export function DecisionScreen() {
             {soapO.length === 0 ? <p className="empty">なし</p> : <ul>{soapO.map((id) => <li key={id}>{memoText(id)}</li>)}</ul>}
           </div>
         </div>
-        <p className="decision-intro">カルテの S・O をもとに、次の順で2つ選びます。選び終わったら「答え合わせ」を押します。<span className="muted">（キーボードなら ① は数字、② は Q・W・E…、Enter で答え合わせ）</span></p>
+        <p className="decision-intro">カルテの S・O をもとに、次の順で2つ選びます。選び終わったら「答え合わせ」を押します。<span className="muted">（キーボードなら ① は数字、② は Z・X・C…、Enter で答え合わせ）</span></p>
         <div className="decision-grid">
         <fieldset>
           <legend>① 考えられること（A）</legend>
