@@ -181,6 +181,9 @@ const SCREEN_MAT = new MeshStandardMaterial({ color: '#0b1e3d', emissive: '#1d4f
 const SCREEN_PANE = new MeshBasicMaterial({ color: '#7fb0e8' })
 const BLACK_MAT = new MeshStandardMaterial({ color: '#222222' })
 const DARK_MAT = new MeshStandardMaterial({ color: '#2a2a2a' })
+const FRAME_MAT = new MeshStandardMaterial({ color: '#444', roughness: 0.6 })
+const CHROME_MAT = new MeshStandardMaterial({ color: '#d3d8dd', metalness: 0.55, roughness: 0.28 })
+const BED_LEG_MAT = new MeshStandardMaterial({ color: '#479ccb', metalness: 0.05, roughness: 0.5 })
 
 function B({ p, s, m, r }: { p: [number, number, number]; s: [number, number, number]; m: MeshStandardMaterial; r?: [number, number, number] }) {
   return <mesh position={p} rotation={r} geometry={softBox(s)} material={m} />
@@ -304,22 +307,51 @@ function Chair({
   const seatH = 0.45
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh position={[0, seatH, 0]} castShadow receiveShadow geometry={softBox([0.45, 0.06, 0.45])}>
-        <meshStandardMaterial color={color} />
+      {/* 座面のクッション（上端 0.48・幅と奥行き 0.45 は元のまま） */}
+      <RoundedBox args={[0.45, 0.09, 0.45]} radius={0.04} smoothness={5} position={[0, seatH - 0.015, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color={color} roughness={0.7} />
+      </RoundedBox>
+      {/* 背もたれ（-z 側）：厚みのあるクッションと、座面につなぐ支え */}
+      <RoundedBox args={[0.43, 0.42, 0.07]} radius={0.034} smoothness={5} position={[0, seatH + 0.265, -0.19]} castShadow>
+        <meshStandardMaterial color={color} roughness={0.7} />
+      </RoundedBox>
+      <mesh position={[0, 0.53, -0.213]} geometry={softBox([0.07, 0.3, 0.022])} material={FRAME_MAT} />
+      <mesh position={[0, 0.384, -0.1]} geometry={softBox([0.07, 0.022, 0.25])} material={FRAME_MAT} />
+      {/* 座面の裏の受け皿・支柱（メッキ）・5本脚とキャスター */}
+      <mesh position={[0, 0.382, 0]} material={FRAME_MAT} castShadow>
+        <cylinderGeometry args={[0.15, 0.11, 0.022, 32]} />
       </mesh>
-      {/* 背もたれ（-z 側） */}
-      <mesh position={[0, seatH + 0.25, -0.2]} castShadow geometry={softBox([0.45, 0.45, 0.05])}>
-        <meshStandardMaterial color={color} />
+      <mesh position={[0, 0.31, 0]} material={CHROME_MAT} castShadow>
+        <cylinderGeometry args={[0.02, 0.02, 0.14, 24]} />
       </mesh>
-      {/* 支柱と脚 */}
-      <mesh position={[0, seatH / 2, 0]} castShadow>
-        <cylinderGeometry args={[0.03, 0.03, seatH, 20]} />
-        <meshStandardMaterial color="#444" />
+      <mesh position={[0, 0.16, 0]} material={CHROME_MAT} castShadow>
+        <cylinderGeometry args={[0.03, 0.03, 0.16, 24]} />
       </mesh>
-      <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.25, 0.25, 0.04, 20]} />
-        <meshStandardMaterial color="#444" />
+      <StarBase reach={0.225} />
+    </group>
+  )
+}
+
+/** 椅子の足元：脚のつけねと、5本脚・キャスター。reach は中心からキャスターまでの距離 */
+function StarBase({ reach }: { reach: number }) {
+  return (
+    <group>
+      <mesh position={[0, 0.075, 0]} material={FRAME_MAT} castShadow>
+        <cylinderGeometry args={[0.04, 0.05, 0.05, 24]} />
       </mesh>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <group key={i} rotation={[0, (i * 2 * Math.PI) / 5, 0]}>
+          <mesh position={[reach / 2, 0.06, 0]} rotation={[0, 0, -0.18]} geometry={softBox([reach + 0.02, 0.025, 0.04])} material={FRAME_MAT} castShadow />
+          {/* キャスターの軸と車輪 */}
+          <mesh position={[reach, 0.04, 0]} material={FRAME_MAT}>
+            <cylinderGeometry args={[0.009, 0.009, 0.024, 12]} />
+          </mesh>
+          <mesh position={[reach, 0.025, 0]} scale={[1, 1, 0.7]}>
+            <sphereGeometry args={[0.025, 16, 12]} />
+            <meshStandardMaterial color="#222" roughness={0.5} />
+          </mesh>
+        </group>
+      ))}
     </group>
   )
 }
@@ -329,7 +361,7 @@ function ExamBed() {
   return (
     <group position={[2.58, 0, -1.35]}>
       {/* 天板のクッション */}
-      <RoundedBox args={[0.72, 0.1, 1.86]} radius={0.035} smoothness={4} position={[0, 0.58, 0]} castShadow receiveShadow>
+      <RoundedBox args={[0.72, 0.1, 1.86]} radius={0.048} smoothness={6} position={[0, 0.58, 0]} castShadow receiveShadow>
         <meshStandardMaterial color="#35caba" />
       </RoundedBox>
       {/* 上に敷く使い捨ての紙（中央の帯） */}
@@ -344,19 +376,36 @@ function ExamBed() {
       <mesh position={[0, 0.5, 0]} castShadow geometry={softBox([0.76, 0.06, 1.9])}>
         <meshStandardMaterial color="#bfe3f4" metalness={0.05} roughness={0.5} />
       </mesh>
+      {/* 丸い脚と、床に当たる丸い足 */}
       {[-1, 1].flatMap((sx) =>
         [-1, 1].map((sz) => (
-          <mesh key={`${sx},${sz}`} position={[sx * 0.33, 0.24, sz * 0.88]} castShadow geometry={softBox([0.075, 0.48, 0.075])}>
-            <meshStandardMaterial color="#479ccb" metalness={0.05} roughness={0.5} />
-          </mesh>
+          <group key={`${sx},${sz}`} position={[sx * 0.33, 0, sz * 0.88]}>
+            <mesh position={[0, 0.25, 0]} castShadow material={BED_LEG_MAT}>
+              <cylinderGeometry args={[0.034, 0.03, 0.46, 20]} />
+            </mesh>
+            <mesh position={[0, 0.015, 0]} material={DARK_MAT}>
+              <cylinderGeometry args={[0.036, 0.04, 0.03, 20]} />
+            </mesh>
+          </group>
         )),
       )}
-      {/* 脚をつなぐ下の棒 */}
+      {/* 脚をつなぐ下の棒（横と、頭側・足側） */}
       {[-1, 1].map((sx) => (
-        <mesh key={sx} position={[sx * 0.33, 0.12, 0]} geometry={softBox([0.03, 0.03, 1.76])}>
-          <meshStandardMaterial color="#479ccb" metalness={0.05} roughness={0.5} />
+        <mesh key={sx} position={[sx * 0.33, 0.12, 0]} geometry={softBox([0.03, 0.03, 1.76])} material={BED_LEG_MAT} />
+      ))}
+      {[-1, 1].map((sz) => (
+        <mesh key={sz} position={[0, 0.12, sz * 0.88]} rotation={[0, 0, Math.PI / 2]} material={BED_LEG_MAT}>
+          <cylinderGeometry args={[0.014, 0.014, 0.66, 12]} />
         </mesh>
       ))}
+      {/* 敷き紙のロール（足側の端） */}
+      <mesh position={[0, 0.666, 0.83]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.034, 0.034, 0.5, 24]} />
+        <meshStandardMaterial color="#fff9ed" />
+      </mesh>
+      <mesh position={[0, 0.666, 0.83]} rotation={[0, 0, Math.PI / 2]} material={FRAME_MAT}>
+        <cylinderGeometry args={[0.012, 0.012, 0.53, 12]} />
+      </mesh>
     </group>
   )
 }
@@ -417,31 +466,7 @@ function Stool({ position, color }: { position: [number, number, number]; color:
         <cylinderGeometry args={[0.034, 0.034, 0.012, 24]} />
         <meshStandardMaterial color="#444" roughness={0.6} />
       </mesh>
-      {/* 脚のつけね */}
-      <mesh position={[0, 0.075, 0]} castShadow>
-        <cylinderGeometry args={[0.04, 0.05, 0.05, 24]} />
-        <meshStandardMaterial color="#444" roughness={0.6} />
-      </mesh>
-      {/* 5本脚とキャスター */}
-      {[0, 1, 2, 3, 4].map((i) => {
-        const a = (i * 2 * Math.PI) / 5
-        return (
-          <group key={i} rotation={[0, a, 0]}>
-            <mesh position={[0.1, 0.06, 0]} rotation={[0, 0, -0.18]} geometry={softBox([0.22, 0.025, 0.04])} castShadow>
-              <meshStandardMaterial color="#444" roughness={0.6} />
-            </mesh>
-            {/* キャスターの軸と車輪 */}
-            <mesh position={[0.2, 0.04, 0]}>
-              <cylinderGeometry args={[0.009, 0.009, 0.024, 12]} />
-              <meshStandardMaterial color="#444" roughness={0.6} />
-            </mesh>
-            <mesh position={[0.2, 0.025, 0]} scale={[1, 1, 0.7]}>
-              <sphereGeometry args={[0.025, 16, 12]} />
-              <meshStandardMaterial color="#222" roughness={0.5} />
-            </mesh>
-          </group>
-        )
-      })}
+      <StarBase reach={0.2} />
     </group>
   )
 }
