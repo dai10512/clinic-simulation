@@ -11,6 +11,11 @@ export function Face({ r, brow = '#4a3a30', calm = false, skin = '#e6bc98', expr
         <sphereGeometry args={[1, 32, 24]} />
         <meshStandardMaterial color={skin} roughness={0.8} />
       </mesh>
+      {/* あご〜ほお：球のままにせず、下あごを少しだけ前と下に出す */}
+      <mesh position={[0, -0.3, 0.06]} scale={[0.86, 0.78, 0.86]} castShadow>
+        <sphereGeometry args={[1, 32, 20]} />
+        <meshStandardMaterial color={skin} roughness={0.8} />
+      </mesh>
       {[-1, 1].map((side) => (
         <group key={side}>
           <mesh position={[side, eyeY, 0.035]} scale={[0.145, 0.195, 0.12]} castShadow>

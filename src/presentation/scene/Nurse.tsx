@@ -67,7 +67,7 @@ function NurseBody(props: ThreeElements['group']) {
             r={0.048}
             upperLen={0.26}
             foreLen={0.23}
-            position={[sd * 0.2, 1.36, 0]}
+            position={[sd * 0.186, 1.345, 0]}
             rotation={[0, 0, sd * 0.07]}
             elbowRotation={[-0.3, 0, 0]}
           />

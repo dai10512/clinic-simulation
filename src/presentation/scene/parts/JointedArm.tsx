@@ -44,7 +44,12 @@ export function JointedArm({
   const elbow = r * 0.91
   return (
     <group ref={shoulderRef} position={position} rotation={rotation}>
-      <Limb length={longSleeve ? upperLen : upperLen * 0.58} top={r * 1.08} bottom={longSleeve ? elbow : r} color={sleeve} />
+      {/* 三角筋：腕のつけねの内側（胴の側）に寄せ、肩の坂と上腕をなだらかにつなぐ */}
+      <mesh position={[-side * r * 0.35, -r * 0.25, 0]} scale={[1, 1.1, 1]} castShadow>
+        <sphereGeometry args={[r * 1.1, 24, 16]} />
+        <meshStandardMaterial color={sleeve} roughness={0.85} />
+      </mesh>
+      <Limb length={longSleeve ? upperLen : upperLen * 0.58} top={r * 0.98} bottom={longSleeve ? elbow : r} color={sleeve} />
       {!longSleeve && (
         <group position={[0, -upperLen * 0.56, 0]}>
           <Limb length={upperLen * 0.44} top={elbow} bottom={elbow} color={skin} />

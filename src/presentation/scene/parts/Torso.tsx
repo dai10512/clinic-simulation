@@ -28,13 +28,15 @@ export function Torso({
     const r = 0.5 // 単位円筒の半径を 0.5 にして、x を w、z を d で伸ばす
     const k = [
       new Vector2(0.001, -h / 2),
-      new Vector2(r * waist * 0.96, -h / 2),
-      new Vector2(r * waist, -h * 0.3),
-      new Vector2(r * 0.95, h * 0.12),
-      new Vector2(r, h * 0.36),
-      new Vector2(r * 0.9, h * 0.45),
-      new Vector2(r * 0.62, h * 0.5),
-      new Vector2(r * 0.34, h * 0.52),
+      new Vector2(r * waist * 0.97, -h / 2),
+      new Vector2(r * waist, -h * 0.26),
+      new Vector2(r * Math.max(0.94, waist), h * 0.1),
+      // 胸 → 肩先：腕のつけねの高さで最大幅。そこから首へなで肩の坂
+      new Vector2(r * 0.985, h * 0.3),
+      new Vector2(r * 0.95, h * 0.405),
+      new Vector2(r * 0.8, h * 0.468),
+      new Vector2(r * 0.56, h * 0.505),
+      new Vector2(r * 0.34, h * 0.522),
       new Vector2(0.044 / Math.max(w, 0.1), h * 0.54),
     ]
     return new SplineCurve(k).getPoints(24)

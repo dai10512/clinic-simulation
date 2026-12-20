@@ -105,7 +105,7 @@ function StandingBody({ lowerOnly = false }: { lowerOnly?: boolean }) {
               r={0.05}
               upperLen={0.28}
               foreLen={0.25}
-              position={[sd * 0.22, 1.46, 0]}
+              position={[sd * 0.2, 1.43, 0]}
               rotation={[0, 0, sd * 0.06]}
               elbowRotation={[-0.2, 0, 0]}
             />
