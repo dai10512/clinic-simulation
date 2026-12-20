@@ -178,12 +178,37 @@ function Bench(props: { position: [number, number, number]; width: number; color
 }
 function BenchPrimitive({ position, width, color = '#168ac2' }: { position: [number, number, number]; width: number; color?: string }) {
   const legs = [-width / 2 + 0.1, width / 2 - 0.1]
+  // 1人ぶんずつのクッションに分ける（全体の幅・奥行き・座面の高さ 0.5 は元のまま）
+  const n = Math.max(1, Math.round(width / 0.65))
+  const pad = width / n
+  const pads = Array.from({ length: n }, (_, i) => -width / 2 + pad * (i + 0.5))
   return (
     <group position={position}>
-      <Box p={[0, 0.47, 0]} s={[width, 0.06, 0.5]} c={color} />
-      <Box p={[0, 0.78, 0.23]} s={[width, 0.5, 0.05]} c={color} />
+      {pads.map((x) => (
+        <group key={x}>
+          {/* 座面のクッション */}
+          <Box p={[x, 0.455, -0.005]} s={[pad - 0.02, 0.09, 0.49]} c={color} />
+          {/* 背もたれ */}
+          <Box p={[x, 0.8, 0.225]} s={[pad - 0.02, 0.4, 0.06]} c={color} />
+        </group>
+      ))}
+      {/* 座面を受ける金属の枠 */}
+      <Box p={[0, 0.395, 0]} s={[width - 0.12, 0.035, 0.34]} c="#555" />
       {legs.map((x) => (
-        <Box key={x} p={[x, 0.22, 0]} s={[0.05, 0.44, 0.44]} c="#555" />
+        <group key={x}>
+          {/* 脚：支柱と、前後に伸びる足 */}
+          <mesh position={[x, 0.21, 0]} material={mat('#555')} receiveShadow>
+            <cylinderGeometry args={[0.024, 0.024, 0.36, 20]} />
+          </mesh>
+          <Box p={[x, 0.022, 0]} s={[0.05, 0.036, 0.44]} c="#555" />
+          {[-0.2, 0.2].map((z) => (
+            <mesh key={z} position={[x, 0.008, z]} material={mat('#2a2a2a')}>
+              <cylinderGeometry args={[0.022, 0.026, 0.016, 16]} />
+            </mesh>
+          ))}
+          {/* 背もたれの支え */}
+          <Box p={[x, 0.52, 0.222]} s={[0.04, 0.26, 0.03]} c="#555" />
+        </group>
       ))}
     </group>
   )
@@ -198,6 +223,31 @@ function Reception() {
         <Box p={[0, 0.5, 0]} s={[3.2, 1.0, 0.6]} c="#fff9ed" />
         <Box p={[0, 1.025, 0]} s={[3.3, 0.05, 0.7]} c="#e48a33" />
         <Box p={[0, 0.45, 0.305]} s={[3.0, 0.7, 0.012]} c="#2f6f55" />
+        {/* 天板の前のふち（丸い見切り）・前板の仕切りと帯・足元の巾木 */}
+        <mesh position={[0, 1.025, 0.326]} rotation={[0, 0, Math.PI / 2]} material={mat('#e48a33')}>
+          <capsuleGeometry args={[0.024, 3.25, 6, 16]} />
+        </mesh>
+        {[-1.5, -0.5, 0.5, 1.5].map((x) => (
+          <Box key={x} p={[x, 0.45, 0.312]} s={[0.03, 0.7, 0.016]} c="#fff9ed" />
+        ))}
+        <Box p={[0, 0.815, 0.312]} s={[3.03, 0.03, 0.016]} c="#fff9ed" />
+        <Box p={[0, 0.085, 0.312]} s={[3.03, 0.03, 0.016]} c="#fff9ed" />
+        <Box p={[0, 0.035, 0.304]} s={[3.2, 0.07, 0.012]} c="#555" />
+        {/* 卓上の案内スタンド（文字なし） */}
+        <group position={[-0.3, 1.05, 0.2]}>
+          <Box p={[0, 0.008, 0]} s={[0.17, 0.016, 0.07]} c="#555" />
+          <Box p={[0, 0.075, -0.005]} s={[0.16, 0.12, 0.01]} c="#fff9ed" r={[-0.22, 0, 0]} />
+          <Box p={[0, 0.112, 0.01]} s={[0.16, 0.03, 0.012]} c="#35caba" r={[-0.22, 0, 0]} />
+        </group>
+        {/* ペントレー */}
+        <group position={[0.5, 1.05, 0.24]}>
+          <Box p={[0, 0.008, 0]} s={[0.2, 0.016, 0.07]} c="#555" />
+          {([[-0.012, '#126ca7'], [0.014, '#e48a33']] as const).map(([z, c]) => (
+            <mesh key={c} position={[0, 0.022, z]} rotation={[0, 0, Math.PI / 2]} material={mat(c)}>
+              <capsuleGeometry args={[0.005, 0.13, 4, 10]} />
+            </mesh>
+          ))}
+        </group>
         {/* PC：画面は受付の人（-z）側を向く */}
         <group position={[-0.9, 1.05, 0.05]}>
           <Box p={[0, 0.3, 0]} s={[0.5, 0.32, 0.03]} c="#222" />

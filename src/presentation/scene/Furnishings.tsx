@@ -4,7 +4,8 @@ import { softBox } from './parts/softBox'
  * 診察室の細かい備品（見た目だけ）。医学的な意味は持たせず、部屋らしさのために置く。
  * 位置を変えたら DoctorView の OBSTACLES も合わせる。
  */
-import { MeshStandardMaterial } from 'three'
+import { BoxGeometry, DoubleSide, MeshStandardMaterial } from 'three'
+import { Instanced, type Item } from './parts/Instanced'
 import { DESK } from './layout'
 
 const DESK_TOP = 0.75
@@ -92,6 +93,8 @@ function DeskItems() {
   )
 }
 
+const FAUCET = new MeshStandardMaterial({ color: '#99cde1', metalness: 0.35, roughness: 0.3 })
+
 /** 手洗いの流し（奥の壁ぎわ） */
 function Sink() {
   return (
@@ -104,9 +107,35 @@ function Sink() {
         </group>
       ))}
       <Box p={[0, 0.85, 0.02]} s={[0.5, 0.04, 0.32]} c="#cfd8dc" />
-      {/* 蛇口 */}
-      <Box p={[0, 0.98, -0.15]} s={[0.03, 0.22, 0.03]} c="#99cde1" />
-      <Box p={[0, 1.08, -0.08]} s={[0.03, 0.03, 0.15]} c="#99cde1" />
+      {/* 洗面ボウル（丸い鉢）：ふち・内側・排水口 */}
+      <mesh position={[0, 0.955, 0.03]} scale={[0.2, 0.085, 0.125]} castShadow receiveShadow>
+        <sphereGeometry args={[1, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
+        <meshStandardMaterial color="#cfd8dc" side={DoubleSide} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.955, 0.03]} rotation={[Math.PI / 2, 0, 0]} scale={[0.2, 0.125, 0.16]}>
+        <torusGeometry args={[1, 0.05, 10, 32]} />
+        <meshStandardMaterial color="#cfd8dc" roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.8775, 0.03]}>
+        <cylinderGeometry args={[0.018, 0.018, 0.006, 16]} />
+        <meshStandardMaterial color="#7d8a90" metalness={0.4} roughness={0.35} />
+      </mesh>
+      {/* 蛇口：台座・立ち上がり・弓なりの吐水口・レバー */}
+      <mesh position={[0, 0.885, -0.15]} material={FAUCET}>
+        <cylinderGeometry args={[0.02, 0.026, 0.03, 20]} />
+      </mesh>
+      <mesh position={[0, 0.975, -0.15]} material={FAUCET} castShadow>
+        <cylinderGeometry args={[0.013, 0.013, 0.21, 16]} />
+      </mesh>
+      <mesh position={[0, 1.08, -0.09]} rotation={[0, Math.PI / 2, 0]} material={FAUCET}>
+        <torusGeometry args={[0.06, 0.013, 10, 16, Math.PI]} />
+      </mesh>
+      <mesh position={[0, 1.062, -0.03]} material={FAUCET}>
+        <cylinderGeometry args={[0.013, 0.015, 0.036, 16]} />
+      </mesh>
+      <mesh position={[0.04, 0.905, -0.15]} rotation={[0, 0, Math.PI / 2 - 0.25]} material={FAUCET}>
+        <capsuleGeometry args={[0.007, 0.05, 4, 10]} />
+      </mesh>
       {/* 鏡・ペーパータオル・消毒液 */}
       <Box p={[0, 1.55, -0.21]} s={[0.5, 0.6, 0.02]} c="#cfe3ec" />
       <Box p={[0.45, 1.3, -0.18]} s={[0.22, 0.3, 0.1]} c="#fff9ed" />
@@ -164,30 +193,39 @@ function Shelf() {
   )
 }
 
+/** 掛け時計の目盛り（12か所。3・6・9・12 は太く）。文字盤を y 軸が手前を向く向きに寝かせて、まとめて1回で描く */
+const UNIT_BOX = new BoxGeometry(1, 1, 1)
+const CLOCK_TICKS: Item[] = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * Math.PI * 2
+  const big = i % 3 === 0
+  return {
+    p: [Math.sin(a) * 0.13, 0.018, -Math.cos(a) * 0.13],
+    s: [big ? 0.012 : 0.006, 0.004, big ? 0.03 : 0.018],
+    ry: Math.PI - a,
+  }
+})
+
 /** 掛け時計（奥の壁） */
 function WallClock() {
   return (
     <group position={[-1.2, 2.15, -2.48]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.16, 0.16, 0.03, 20]} />
+        <cylinderGeometry args={[0.16, 0.16, 0.03, 32]} />
         <meshStandardMaterial color="#fafafa" />
       </mesh>
-      {/* 縁（時計らしく見えるよう、文字盤より少し大きい輪） */}
-      <mesh position={[0, 0, 0.012]}>
-        <torusGeometry args={[0.162, 0.012, 8, 40]} />
+      {/* 縁：厚みのある枠（壁から手前へ）と、前の丸いふち */}
+      <mesh position={[0, 0, 0.005]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.174, 0.174, 0.04, 32, 1, true]} />
+        <meshStandardMaterial color="#5a5f66" side={DoubleSide} />
+      </mesh>
+      <mesh position={[0, 0, 0.025]}>
+        <torusGeometry args={[0.165, 0.012, 10, 32]} />
         <meshStandardMaterial color="#5a5f66" />
       </mesh>
-      {/* 時の目盛り（12か所。3・6・9・12 は太く） */}
-      {Array.from({ length: 12 }, (_, i) => {
-        const a = (i / 12) * Math.PI * 2
-        const big = i % 3 === 0
-        return (
-          <mesh key={i} position={[Math.sin(a) * 0.13, Math.cos(a) * 0.13, 0.018]} rotation={[0, 0, -a]}>
-            <boxGeometry args={[big ? 0.012 : 0.006, big ? 0.03 : 0.018, 0.004]} />
-            <meshStandardMaterial color="#333" />
-          </mesh>
-        )
-      })}
+      {/* 時の目盛り */}
+      <group rotation={[Math.PI / 2, 0, 0]}>
+        <Instanced geometry={UNIT_BOX} material={boxMaterial('#333')} items={CLOCK_TICKS} />
+      </group>
       {/* 針（10時10分ごろ）と中心 */}
       <mesh position={[-0.03, 0.018, 0.022]} rotation={[0, 0, 1.05]}>
         <boxGeometry args={[0.012, 0.075, 0.004]} />
@@ -197,8 +235,13 @@ function WallClock() {
         <boxGeometry args={[0.008, 0.105, 0.004]} />
         <meshStandardMaterial color="#222" />
       </mesh>
+      {/* 秒針（止まったまま） */}
+      <mesh position={[0, -0.04, 0.027]}>
+        <boxGeometry args={[0.003, 0.13, 0.002]} />
+        <meshStandardMaterial color="#d9483b" />
+      </mesh>
       <mesh position={[0, 0, 0.026]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.008, 0.008, 0.006, 20]} />
+        <cylinderGeometry args={[0.008, 0.008, 0.008, 20]} />
         <meshStandardMaterial color="#222" />
       </mesh>
     </group>
