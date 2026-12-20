@@ -155,7 +155,7 @@ function PlantPrimitive({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
       <mesh position={[0, 0.17, 0]}>
-        <cylinderGeometry args={[0.15, 0.12, 0.34, 20]} />
+        <cylinderGeometry args={[0.15, 0.12, 0.34, 32]} />
         <meshStandardMaterial color="#e48a33" />
       </mesh>
       <Foliage radius={0.15} green={PLANT_LEAF} />

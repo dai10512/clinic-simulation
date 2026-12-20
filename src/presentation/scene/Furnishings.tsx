@@ -4,7 +4,7 @@ import { softBox } from './parts/softBox'
  * 診察室の細かい備品（見た目だけ）。医学的な意味は持たせず、部屋らしさのために置く。
  * 位置を変えたら DoctorView の OBSTACLES も合わせる。
  */
-import { BoxGeometry, DoubleSide, MeshStandardMaterial } from 'three'
+import { BoxGeometry, DoubleSide, MeshStandardMaterial, Vector2 } from 'three'
 import { Instanced, type Item } from './parts/Instanced'
 import { DESK } from './layout'
 
@@ -278,18 +278,34 @@ function Curtain() {
   )
 }
 
+/** ごみ箱の断面（底の半径 0.11 → 口の半径 0.13、高さ 0.34 は元のまま） */
+const BIN_PROFILE = [
+  [0.001, 0], [0.096, 0], [0.104, 0.003], [0.109, 0.01], [0.111, 0.02], [0.13, 0.332],
+].map(([x, y]) => new Vector2(x, y))
+
 /** 小物：ごみ箱・観葉植物・ワゴン・ポスター枠 */
 function Smalls() {
   return (
     <group>
-      <mesh position={[1.05, 0.17, -2.36]} castShadow>
-        <cylinderGeometry args={[0.13, 0.11, 0.34, 20]} />
-        <meshStandardMaterial color="#579cc7" />
-      </mesh>
+      {/* ごみ箱：底の角が丸く、上へ少し広がる胴・口のふち・中の袋 */}
+      <group position={[1.05, 0, -2.36]}>
+        <mesh castShadow>
+          <latheGeometry args={[BIN_PROFILE, 32]} />
+          <meshStandardMaterial color="#579cc7" side={DoubleSide} />
+        </mesh>
+        <mesh position={[0, 0.332, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.122, 0.008, 10, 32]} />
+          <meshStandardMaterial color="#579cc7" />
+        </mesh>
+        <mesh position={[0, 0.3, 0]}>
+          <cylinderGeometry args={[0.121, 0.121, 0.004, 32]} />
+          <meshStandardMaterial color="#e9eef1" roughness={0.9} />
+        </mesh>
+      </group>
       {/* 観葉植物（手前の右の角） */}
       <group position={[2.65, 0, 2.15]}>
         <mesh position={[0, 0.17, 0]} castShadow>
-          <cylinderGeometry args={[0.18, 0.14, 0.34, 20]} />
+          <cylinderGeometry args={[0.18, 0.14, 0.34, 32]} />
           <meshStandardMaterial color="#e48a33" />
         </mesh>
         <Foliage radius={0.18} green="#48bd80" />

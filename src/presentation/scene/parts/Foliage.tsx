@@ -5,6 +5,11 @@ const leaf = new SphereGeometry(1, 20, 12)
 export function Foliage({ radius, green }: { radius: number; green: string }) {
   return (
     <>
+      {/* 受け皿（鉢の口の半径の内側に収める） */}
+      <mesh position={[0, 0.011, 0]} receiveShadow>
+        <cylinderGeometry args={[radius - 0.012, radius - 0.03, 0.022, 32]} />
+        <meshStandardMaterial color="#c9742a" />
+      </mesh>
       <mesh position={[0, 0.33, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius - 0.012, 0.012, 10, 32]} />
         <meshStandardMaterial color="#e48a33" />

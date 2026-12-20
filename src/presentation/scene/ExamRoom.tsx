@@ -259,8 +259,23 @@ function Desk() {
         <mesh position={[0, legH + 0.025, 0]} receiveShadow geometry={softBox([2.0, 0.05, 0.8])}>
           <meshStandardMaterial color="#e48a33" />
         </mesh>
+        {/* 脚：下へ細くなる丸い金属の脚と、床に当たる小さな足 */}
         {legs.map(([x, z]) => (
-          <B key={`${x}-${z}`} p={[x, legH / 2, z]} s={[0.05, legH, 0.05]} m={DARK_MAT} />
+          <group key={`${x}-${z}`} position={[x, 0, z]}>
+            <mesh position={[0, 0.015 + (legH - 0.015) / 2, 0]} material={DARK_MAT} castShadow>
+              <cylinderGeometry args={[0.027, 0.018, legH - 0.015, 20]} />
+            </mesh>
+            <mesh position={[0, 0.009, 0]} material={FRAME_MAT}>
+              <cylinderGeometry args={[0.022, 0.025, 0.018, 20]} />
+            </mesh>
+          </group>
+        ))}
+        {/* 天板の下の幕板（脚をつなぐ細い帯） */}
+        {[-0.35, 0.35].map((z) => (
+          <B key={z} p={[0, legH - 0.03, z]} s={[1.88, 0.05, 0.018]} m={DARK_MAT} />
+        ))}
+        {[-0.95, 0.95].map((x) => (
+          <B key={x} p={[x, legH - 0.03, 0]} s={[0.018, 0.05, 0.68]} m={DARK_MAT} />
         ))}
         <group position={[0, top, 0]}>
           {/* キーボードとマウス（メインの画面の手前。マウスは医師の右手側 = 北） */}
