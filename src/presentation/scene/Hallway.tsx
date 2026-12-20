@@ -109,11 +109,20 @@ function ExamDoor() {
         ))}
         {/* 取っ手（両面） */}
         <mesh position={[w - 0.08, 1, -0.02]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.032, 0.032, 0.08, 20]} />
+          <cylinderGeometry args={[0.032, 0.032, 0.08, 32]} />
           <meshStandardMaterial color="#c0c0c0" />
         </mesh>
-        <Box p={[w - 0.12, 1.0, 0.03]} s={[0.12, 0.03, 0.04]} c="#c0c0c0" />
-        <Box p={[w - 0.12, 1.0, -0.07]} s={[0.12, 0.03, 0.04]} c="#c0c0c0" />
+        {/* レバー（両面）：丸い座から出る首と、丸棒の握り */}
+        {[0.035, -0.075].map((z) => (
+          <group key={z}>
+            <mesh position={[w - 0.08, 1.0, z - Math.sign(z + 0.02) * 0.008]} rotation={[Math.PI / 2, 0, 0]} material={mat('#c0c0c0')}>
+              <cylinderGeometry args={[0.011, 0.011, 0.02, 16]} />
+            </mesh>
+            <mesh position={[w - 0.13, 1.0, z]} rotation={[0, 0, Math.PI / 2]} material={mat('#c0c0c0')}>
+              <capsuleGeometry args={[0.012, 0.1, 6, 16]} />
+            </mesh>
+          </group>
+        ))}
       </group>
       {/* クリックの的：閉じているときはドアの面、開いているときは振れた板の位置 */}
       <Hotspot

@@ -283,7 +283,13 @@ function Desk() {
           <group position={[-0.3, 0.01, 0.15]}>
             <Instanced geometry={KEY_GEO} material={KEY_MAT} items={KEYS} />
           </group>
-          <B p={[0.0, 0.01, 0.17]} s={[0.06, 0.02, 0.1]} m={DARK_MAT} />
+          {/* マウス：丸い背中（半分のだ円体）と、前寄りのホイール */}
+          <mesh position={[0, 0, 0.17]} scale={[0.03, 0.027, 0.05]} material={DARK_MAT}>
+            <sphereGeometry args={[1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          </mesh>
+          <mesh position={[0, 0.0225, 0.146]} rotation={[0, 0, Math.PI / 2]} material={CHROME_MAT}>
+            <cylinderGeometry args={[0.005, 0.005, 0.006, 12]} />
+          </mesh>
           {/* 事務用プリンタ（机の北の端＝医師の作業場所から遠い側）。本体・給紙トレイ・排紙口の紙 */}
           <B p={[0.78, 0.1, -0.08]} s={[0.42, 0.2, 0.34]} m={PRINTER_MAT} />
           <B p={[0.78, 0.205, -0.08]} s={[0.36, 0.012, 0.26]} m={DARK_MAT} />
