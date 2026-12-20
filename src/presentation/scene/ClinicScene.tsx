@@ -15,16 +15,16 @@ import { Roof } from './Roof'
 import { Nurse } from './Nurse'
 import { SeatSpot } from './SeatSpot'
 import { useDoctor } from './doctorState'
-import type { Gait, Pose, SeatedAction } from './Patient'
+import type { FaceAction, Gait, Pose, SeatedAction } from './Patient'
 import { WaitingPatients } from './WaitingPatients'
 
 export type ViewMode = 'doctor' | 'overview'
 
-type Staging = { pose: Pose; gait: Gait; tremor: boolean; action: SeatedAction }
+type Staging = { pose: Pose; gait: Gait; tremor: boolean; action: SeatedAction; face: FaceAction }
 
 /** 症例データの動きの名前を、人形の姿勢と動きに読み替える。基本は椅子に座ったまま */
 function toStaging(animation: Animation): Staging {
-  const base: Staging = { pose: 'sit', gait: 'none', tremor: false, action: 'none' }
+  const base: Staging = { pose: 'sit', gait: 'none', tremor: false, action: 'none', face: { kind: 'none', palsy: 0 } }
   switch (animation) {
     case 'gait_normal':
       return { ...base, pose: 'stand', gait: 'normal' }
@@ -36,6 +36,11 @@ function toStaging(animation: Animation): Staging {
       return { ...base, action: 'armFlex' }
     case 'reflex_normal':
       return { ...base, action: 'kneeReflex' }
+    // 顔の部品では、患者の右は -x（見ている医師から見て左）。動かない側を palsy で渡す
+    case 'face_forehead_palsy_right':
+      return { ...base, face: { kind: 'forehead', palsy: -1 } }
+    case 'face_eyes_palsy_right':
+      return { ...base, face: { kind: 'eyesClose', palsy: -1 } }
     default:
       return base
   }

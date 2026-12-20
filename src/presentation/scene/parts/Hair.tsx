@@ -16,36 +16,36 @@ function rng(seed: number) {
 
 const UP = new Vector3(0, 1, 0)
 
-// 頭（単位球）の表面に、毛先が下へ流れる房を並べる。顔の位置（z>0 かつ y<0.45）には置かない。
+// 頭（単位球）の表面に、頭皮に沿って後ろ下へ流れる短い房を並べる。毛先が顔・首に垂れないよう、終わりの位置も確かめる。
 function makeTufts(kind: HairKind, base: string): Tuft[] {
   const rand = rng(kind === 'bun' ? 11 : kind === 'thinning' ? 23 : 7)
   const thin = kind === 'thinning'
-  const count = thin ? 20 : kind === 'bun' ? 24 : 28
+  const bun = kind === 'bun'
+  const count = thin ? 18 : bun ? 26 : 30
   const out: Tuft[] = []
   const baseColor = new Color(base)
+  // 顔・首にかからないか（単位球の座標）
+  const inFace = (v: Vector3) => (v.z > 0.2 && v.y < 0.58 && Math.abs(v.x) < 0.82) || (v.z > -0.1 && v.y < 0.05) || v.y < -0.42
   let guard = 0
-  while (out.length < count && guard++ < 600) {
+  while (out.length < count && guard++ < 800) {
     const theta = rand() * Math.PI * 2 // 水平角（0 が正面 +z）
-    const y = -0.55 + rand() * 1.5 // -0.55〜0.95
+    const y = -0.3 + rand() * 1.25 // -0.3〜0.95
     const rr = Math.sqrt(Math.max(0, 1 - y * y))
     const p = new Vector3(Math.sin(theta) * rr, y, Math.cos(theta) * rr)
-    const front = p.z > 0.25
-    const side = Math.abs(p.x) > 0.8
-    if (front && !side && p.y < 0.55) continue // 額・顔
-    if (front && side && p.y < -0.1) continue // 耳の前（もみあげは下げすぎない）
-    if (!front && p.y < -0.5) continue
-    if (thin && p.y > 0.55 && Math.abs(p.x) < 0.7) continue // 頭頂は薄く
-    const down = new Vector3(0, -1, 0)
-    const d = down.sub(p.clone().multiplyScalar(down.dot(p))).normalize()
-    // 少しだけ外へ反らせて、毛先が頭から浮く凹凸にする
-    const dir = d.clone().addScaledVector(p, 0.25 + rand() * 0.15).normalize()
-    const len = 0.28 + rand() * 0.22
-    const rad = 0.075 + rand() * 0.04
+    if (inFace(p)) continue
+    if (thin && p.y > 0.5 && Math.abs(p.x) < 0.75) continue // 頭頂は薄く
+    // 流れ：頭頂から後ろ・下へ（前髪の側は額へ向かわないよう、後ろ向きを強める）
+    const flow = new Vector3(p.x * 0.2, -0.6, -1)
+    const d = flow.sub(p.clone().multiplyScalar(flow.dot(p))).normalize()
+    const dir = d.clone().addScaledVector(p, 0.08 + rand() * 0.08).normalize()
+    const len = thin ? 0.1 + rand() * 0.1 : bun ? 0.16 + rand() * 0.14 : 0.12 + rand() * 0.14
+    const rad = thin ? 0.05 + rand() * 0.025 : 0.06 + rand() * 0.035
+    const end = p.clone().addScaledVector(dir, len + rad)
+    if (inFace(end)) continue
     const q = new Quaternion().setFromUnitVectors(UP, dir)
-    const pos = p.clone().multiplyScalar(1.0).addScaledVector(dir, len * 0.5)
-    const c = baseColor.clone()
-    const k = 0.78 + rand() * 0.4
-    c.multiplyScalar(k)
+    // 少し埋めて、頭皮から生えているように見せる
+    const pos = p.clone().multiplyScalar(0.985).addScaledVector(dir, len * 0.5)
+    const c = baseColor.clone().multiplyScalar(0.8 + rand() * 0.35)
     out.push({ pos: [pos.x, pos.y, pos.z], quat: [q.x, q.y, q.z, q.w], len, rad, color: `#${c.getHexString()}` })
   }
   return out

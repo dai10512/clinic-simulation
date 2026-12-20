@@ -44,7 +44,7 @@
     {
       "id": "forehead",
       "label": "おでこにしわを寄せてもらう",
-      "animation": "none",
+      "animation": "face_forehead_palsy_right",
       "finding": "右のおでこにしわが寄らない",
       "abnormal": true,
       "required": true,
@@ -53,7 +53,7 @@
     {
       "id": "eyes",
       "label": "目をぎゅっと閉じてもらう",
-      "animation": "none",
+      "animation": "face_eyes_palsy_right",
       "finding": "右の目が閉じきらない",
       "abnormal": true,
       "required": true

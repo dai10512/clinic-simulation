@@ -7,7 +7,7 @@ import { doctorBody } from './doctorState'
 import { Hair } from './parts/Hair'
 import { JointedArm } from './parts/JointedArm'
 import { Torso } from './parts/Torso'
-import { Face } from './parts/Face'
+import { Face, type FaceAction } from './parts/Face'
 import { Human, type HumanAnim, type HumanHandle } from './models/Human'
 import { ASSET_SIT } from './models/seatOffsets'
 import { applyBoneStaging } from './models/humanStaging'
@@ -22,6 +22,7 @@ export type Gait = 'none' | 'normal' | 'shuffling'
 export type Pose = 'stand' | 'sit'
 /** 座った姿勢で見せる診察の動き */
 export type SeatedAction = 'none' | 'armFlex' | 'kneeReflex'
+export type { FaceAction } from './parts/Face'
 export type { Spot } from './patientFlow'
 
 type Props = {
@@ -41,11 +42,15 @@ type Props = {
   gait?: Gait
   tremor?: boolean
   action?: SeatedAction
+  /** 顔の診察（おでこのしわ・目を閉じる）。palsy は動かない側（-1 = 患者の右） */
+  face?: FaceAction
   /** 素材の見た目のとき、女性のモデルにする（症例の性別から） */
   female?: boolean
   /** 診察室の椅子に座り終えた・立ったときに呼ぶ（変わったときだけ） */
   onSeated?: (seated: boolean) => void
 }
+
+const NO_FACE: FaceAction = { kind: 'none', palsy: 0 }
 
 /** 歩き方ごとの動きの大きさ（見た目のための仮の値） */
 const GAIT_PARAMS = {
@@ -97,6 +102,7 @@ export function Patient({
   gait = 'none',
   tremor = false,
   action = 'none',
+  face = NO_FACE,
   female = false,
   onSeated,
 }: Props) {
@@ -349,7 +355,7 @@ export function Patient({
               <meshStandardMaterial color={look.skin} />
             </mesh>
             <group position={[0, 1.632, 0]}>
-              <Face r={0.13} expression="neutral" skin={look.skin} brow={look.hair === GRAY_HAIR ? '#a9a9a9' : '#4a3a30'} />
+              <Face r={0.13} expression="neutral" face={face} skin={look.skin} brow={look.hair === GRAY_HAIR ? '#a9a9a9' : '#4a3a30'} />
               <Hair r={0.13} color={look.hair} kind={look.hair === GRAY_HAIR ? 'thinning' : female ? 'bun' : 'short'} />
             </group>
             <Arm x={-0.192} look={look} shoulderRef={lShoulder} elbowRef={lElbow} />

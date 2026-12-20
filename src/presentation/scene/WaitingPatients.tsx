@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from 'react'
 import { useGame } from '../../application/gameStore'
-import { Patient, type Gait, type Pose, type SeatedAction } from './Patient'
+import { Patient, type FaceAction, type Gait, type Pose, type SeatedAction } from './Patient'
 import { usePatientPresence } from './patientPresence'
 import { PATIENT_SEAT, WALK_START, benchSeat, lookFor, routeLeave, routeToRoom, type PatientStage } from './patientFlow'
 
-type Staging = { pose: Pose; gait: Gait; tremor: boolean; action: SeatedAction }
-const NO_STAGING: Staging = { pose: 'sit', gait: 'none', tremor: false, action: 'none' }
+type Staging = { pose: Pose; gait: Gait; tremor: boolean; action: SeatedAction; face: FaceAction }
+const NO_STAGING: Staging = { pose: 'sit', gait: 'none', tremor: false, action: 'none', face: { kind: 'none', palsy: 0 } }
 
 /**
  * 症例ごとに1人、待合の長椅子に座っている。始めた症例の患者だけが診察室へ歩き、
