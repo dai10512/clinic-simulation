@@ -342,7 +342,7 @@ export function Patient({
         <group ref={upper} position={[0, 0.88, 0]}>
           <group position={[0, -0.88, 0]}>
             {/* 胴体 */}
-            <Torso h={0.58} w={0.42} d={0.24} color={look.shirt} waist={0.86} position={[0, 1.2, 0]} />
+            <Torso h={0.58} w={0.42} d={0.29} color={look.shirt} waist={0.86} position={[0, 1.2, 0]} />
             {/* 首と頭 */}
             <mesh position={[0, 1.51, 0]} castShadow>
               <cylinderGeometry args={[0.041, 0.045, 0.08, 20]} />
@@ -357,7 +357,7 @@ export function Patient({
           </group>
         </group>
         {/* 腰 */}
-        <mesh position={[0, 0.9, 0]} scale={[0.38, 0.3, 0.22]} castShadow>
+        <mesh position={[0, 0.9, 0]} scale={[0.38, 0.3, 0.27]} castShadow>
           <sphereGeometry args={[0.5, 24, 16]} />
           <meshStandardMaterial color={look.pants} roughness={0.85} />
         </mesh>
@@ -415,9 +415,16 @@ function Leg({ x, look, hipRef, kneeRef }: { x: number; look: Look; hipRef: Ref;
   // 股関節 → もも → ひざ（ふくらみ）→ すね → 足首 → くつ。ひざの group が kneeRef（膝蓋腱反射・座ったときの曲げ）
   return (
     <group ref={hipRef} position={[x, 0.85, 0]}>
-      <Limb length={0.42} top={0.082} bottom={0.066} color={look.pants} />
+      {/* もも：前後にも厚みを持たせ、ひざへ向かって細くなる */}
+      <Limb length={0.42} top={0.094} bottom={0.07} color={look.pants} bulge={0.007} at={0.3} />
       <group ref={kneeRef} position={[0, -0.42, 0]}>
-        <Limb length={0.37} top={0.066} bottom={0.047} color={look.pants} />
+        {/* ひざ：少し前に出た小さなふくらみ */}
+        <mesh position={[0, 0.005, 0.012]} scale={[1, 1.1, 1]} castShadow>
+          <sphereGeometry args={[0.068, 20, 14]} />
+          <meshStandardMaterial color={look.pants} roughness={0.85} />
+        </mesh>
+        {/* すね：ふくらはぎがややふくらみ、足首へ細くなる */}
+        <Limb length={0.37} top={0.068} bottom={0.05} color={look.pants} bulge={0.008} at={0.3} />
         <Shoe position={[0, -0.4, 0.05]} size={[0.1, 0.07, 0.25]} color="#5a4332" />
       </group>
     </group>

@@ -1,7 +1,7 @@
 import { softBox } from './parts/softBox'
 import { Instanced, type Item } from './parts/Instanced'
 import { RoundedBox } from '@react-three/drei'
-import { MeshBasicMaterial, MeshStandardMaterial } from 'three'
+import { MeshBasicMaterial, MeshStandardMaterial, Vector2 } from 'three'
 import { DESK, EMR_MONITORS } from './layout'
 import { DOCTOR_SEAT } from './doctorState'
 import { PATIENT_SEAT } from './patientFlow'
@@ -361,32 +361,83 @@ function ExamBed() {
   )
 }
 
+/** 丸椅子の座面の断面：下の角は小さく、上の角は大きく丸め、上面はわずかにふくらむ（半径 0.2・厚み 0.06 のまま） */
+const STOOL_SEAT_PROFILE = (() => {
+  const R = 0.2
+  const lo = 0.012
+  const hi = 0.026
+  const pts: Vector2[] = [new Vector2(0.001, -0.03), new Vector2(R - lo, -0.03)]
+  for (let i = 1; i <= 5; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 10
+    pts.push(new Vector2(R - lo + lo * Math.cos(a), -0.03 + lo + lo * Math.sin(a)))
+  }
+  for (let i = 0; i <= 8; i++) {
+    const a = (i * Math.PI) / 16
+    pts.push(new Vector2(R - hi + hi * Math.cos(a), 0.024 - hi + hi * Math.sin(a)))
+  }
+  // 上面：ふちから中心へ、ゆるい丸み
+  for (let i = 1; i <= 6; i++) {
+    const k = i / 6
+    pts.push(new Vector2(Math.max(0.001, (R - hi) * (1 - k)), 0.024 + 0.006 * Math.sin((k * Math.PI) / 2)))
+  }
+  return pts
+})()
+
 /** 患者用の丸椅子：背もたれなし。座面は椅子と同じ高さ、中央に支柱、足元は5本脚のキャスター */
 function Stool({ position, color }: { position: [number, number, number]; color: string }) {
   const seatH = 0.45
+  const chrome = <meshStandardMaterial color="#d3d8dd" metalness={0.55} roughness={0.28} />
   return (
     <group position={position}>
       {/* 座面（丸いクッション） */}
       <mesh position={[0, seatH, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.2, 0.2, 0.06, 20]} />
-        <meshStandardMaterial color={color} />
+        <latheGeometry args={[STOOL_SEAT_PROFILE, 32]} />
+        <meshStandardMaterial color={color} roughness={0.7} />
       </mesh>
-      {/* 支柱 */}
-      <mesh position={[0, 0.25, 0]} castShadow>
-        <cylinderGeometry args={[0.03, 0.03, 0.4, 20]} />
-        <meshStandardMaterial color="#444" />
+      {/* 座面の縫い目（ふちの細い線） */}
+      <mesh position={[0, seatH - 0.012, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.1995, 0.004, 8, 32]} />
+        <meshStandardMaterial color={color} roughness={0.7} />
+      </mesh>
+      {/* 座面の裏の受け皿 */}
+      <mesh position={[0, seatH - 0.04, 0]} castShadow>
+        <cylinderGeometry args={[0.15, 0.11, 0.022, 32]} />
+        <meshStandardMaterial color="#444" roughness={0.6} />
+      </mesh>
+      {/* 支柱（メッキ）：上は細いシャフト、下は太いガスシリンダー */}
+      <mesh position={[0, 0.32, 0]} castShadow>
+        <cylinderGeometry args={[0.02, 0.02, 0.2, 24]} />
+        {chrome}
+      </mesh>
+      <mesh position={[0, 0.16, 0]} castShadow>
+        <cylinderGeometry args={[0.03, 0.03, 0.16, 24]} />
+        {chrome}
+      </mesh>
+      <mesh position={[0, 0.243, 0]}>
+        <cylinderGeometry args={[0.034, 0.034, 0.012, 24]} />
+        <meshStandardMaterial color="#444" roughness={0.6} />
+      </mesh>
+      {/* 脚のつけね */}
+      <mesh position={[0, 0.075, 0]} castShadow>
+        <cylinderGeometry args={[0.04, 0.05, 0.05, 24]} />
+        <meshStandardMaterial color="#444" roughness={0.6} />
       </mesh>
       {/* 5本脚とキャスター */}
       {[0, 1, 2, 3, 4].map((i) => {
         const a = (i * 2 * Math.PI) / 5
         return (
           <group key={i} rotation={[0, a, 0]}>
-            <mesh position={[0.1, 0.06, 0]} rotation={[0, 0, -0.18]} geometry={softBox([0.22, 0.025, 0.04])}>
-              <meshStandardMaterial color="#444" />
+            <mesh position={[0.1, 0.06, 0]} rotation={[0, 0, -0.18]} geometry={softBox([0.22, 0.025, 0.04])} castShadow>
+              <meshStandardMaterial color="#444" roughness={0.6} />
             </mesh>
-            <mesh position={[0.2, 0.025, 0]}>
-              <sphereGeometry args={[0.025, 8, 8]} />
-              <meshStandardMaterial color="#222" />
+            {/* キャスターの軸と車輪 */}
+            <mesh position={[0.2, 0.04, 0]}>
+              <cylinderGeometry args={[0.009, 0.009, 0.024, 12]} />
+              <meshStandardMaterial color="#444" roughness={0.6} />
+            </mesh>
+            <mesh position={[0.2, 0.025, 0]} scale={[1, 1, 0.7]}>
+              <sphereGeometry args={[0.025, 16, 12]} />
+              <meshStandardMaterial color="#222" roughness={0.5} />
             </mesh>
           </group>
         )
