@@ -4,7 +4,8 @@ import { softBox } from './parts/softBox'
  * 診察室の細かい備品（見た目だけ）。医学的な意味は持たせず、部屋らしさのために置く。
  * 位置を変えたら DoctorView の OBSTACLES も合わせる。
  */
-import { BoxGeometry, DoubleSide, MeshStandardMaterial, Vector2 } from 'three'
+import { BoxGeometry, DoubleSide, ExtrudeGeometry, MeshStandardMaterial, Shape, Vector2 } from 'three'
+import { RoundedBox } from '@react-three/drei'
 import { Instanced, type Item } from './parts/Instanced'
 import { DESK } from './layout'
 
@@ -31,6 +32,31 @@ function Box({ p, s, c, flat = false }: { p: [number, number, number]; s: [numbe
       receiveShadow
     />
   )
+}
+
+/** 角の丸い薄い板（壁のプレート用）。xy 面に w × h、厚み d、角の半径 r。原点が中心。同じ形は使い回す */
+const plates = new Map<string, ExtrudeGeometry>()
+function roundedPlate(w: number, h: number, d: number, r: number) {
+  const key = [w, h, d, r].join(',')
+  let g = plates.get(key)
+  if (!g) {
+    const x = w / 2
+    const y = h / 2
+    const shape = new Shape()
+    shape.moveTo(-x + r, -y)
+    shape.lineTo(x - r, -y)
+    shape.absarc(x - r, -y + r, r, -Math.PI / 2, 0, false)
+    shape.lineTo(x, y - r)
+    shape.absarc(x - r, y - r, r, 0, Math.PI / 2, false)
+    shape.lineTo(-x + r, y)
+    shape.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI, false)
+    shape.lineTo(-x, -y + r)
+    shape.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5, false)
+    g = new ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 6 })
+    g.translate(0, 0, -d / 2)
+    plates.set(key, g)
+  }
+  return g
 }
 
 /** 机の上：書類・（キーボードとマウスは ExamRoom の Desk）ペン立て・電話 */
@@ -319,6 +345,13 @@ function Smalls() {
               <group key={side}>
                 <Box p={[0, 0.024, side * 0.19]} s={[0.48, 0.032, 0.015]} c="#e0e4e8" />
                 <Box p={[side * 0.24, 0.024, 0]} s={[0.015, 0.032, 0.38]} c="#e0e4e8" />
+                {/* ふちの上の丸い縁 */}
+                <mesh position={[0, 0.041, side * 0.19]} rotation={[0, 0, Math.PI / 2]} material={boxMaterial('#e0e4e8')}>
+                  <capsuleGeometry args={[0.009, 0.46, 4, 12]} />
+                </mesh>
+                <mesh position={[side * 0.24, 0.041, 0]} rotation={[Math.PI / 2, 0, 0]} material={boxMaterial('#e0e4e8')}>
+                  <capsuleGeometry args={[0.009, 0.36, 4, 12]} />
+                </mesh>
               </group>
             ))}
           </group>
@@ -340,7 +373,9 @@ function Smalls() {
             </group>
           )),
         )}
-        <Box p={[-0.1, 0.96, 0]} s={[0.18, 0.09, 0.14]} c="#369edb" />
+        {/* 上段：浅いトレーに載せた、やわらかいクッション（腕枕） */}
+        <Box p={[-0.1, 0.922, 0]} s={[0.21, 0.014, 0.16]} c="#c9d3da" />
+        <RoundedBox args={[0.18, 0.078, 0.13]} radius={0.038} smoothness={5} position={[-0.1, 0.966, 0]} material={boxMaterial('#369edb')} castShadow />
         <Box p={[0.12, 0.65, 0.05]} s={[0.2, 0.07, 0.2]} c="#fff9ed" />
       </group>
       {/* 壁の掲示（文字は入れない）。壁の色に溶けないよう、青い縁を付ける */}
@@ -353,14 +388,48 @@ function Smalls() {
       {[-0.315, 0.315].map((x) => (
         <Box key={x} p={[2.0 + x, 1.55, 2.474]} s={[0.03, 0.86, 0.016]} c="#126ca7" flat />
       ))}
-      <Box p={[2.0, 1.83, 2.469]} s={[0.5, 0.1, 0.004]} c="#6fa0c0" flat />
-      <Box p={[1.88, 1.55, 2.469]} s={[0.22, 0.3, 0.004]} c="#cfe0d6" flat />
-      <Box p={[2.13, 1.6, 2.469]} s={[0.2, 0.03, 0.004]} c="#b9c2c8" flat />
-      <Box p={[2.13, 1.53, 2.469]} s={[0.2, 0.03, 0.004]} c="#b9c2c8" flat />
-      <Box p={[2.13, 1.46, 2.469]} s={[0.2, 0.03, 0.004]} c="#b9c2c8" flat />
+      {/* 縁の丸い断面：四辺に丸棒、角に球（手前へ厚みが出る） */}
+      {[-0.415, 0.415].map((y) => (
+        <mesh key={y} position={[2.0, 1.55 + y, 2.468]} rotation={[0, 0, Math.PI / 2]} material={boxMaterial('#126ca7')}>
+          <cylinderGeometry args={[0.016, 0.016, 0.63, 16]} />
+        </mesh>
+      ))}
+      {[-0.315, 0.315].map((x) => (
+        <mesh key={x} position={[2.0 + x, 1.55, 2.468]} material={boxMaterial('#126ca7')}>
+          <cylinderGeometry args={[0.016, 0.016, 0.83, 16]} />
+        </mesh>
+      ))}
+      {[-0.315, 0.315].flatMap((x) =>
+        [-0.415, 0.415].map((y) => (
+          <mesh key={`${x},${y}`} position={[2.0 + x, 1.55 + y, 2.468]} material={boxMaterial('#126ca7')}>
+            <sphereGeometry args={[0.016, 16, 12]} />
+          </mesh>
+        )),
+      )}
+      {/* 貼った紙：少し厚みを付け、1枚ずつマグネットで留める */}
+      <mesh position={[2.0, 1.83, 2.467]} geometry={roundedPlate(0.5, 0.1, 0.007, 0.008)} material={boxMaterial('#6fa0c0')} />
+      <mesh position={[1.88, 1.55, 2.467]} geometry={roundedPlate(0.22, 0.3, 0.007, 0.008)} material={boxMaterial('#cfe0d6')} />
+      {[1.6, 1.53, 1.46].map((y) => (
+        <mesh key={y} position={[2.13, y, 2.467]} geometry={roundedPlate(0.2, 0.03, 0.007, 0.006)} material={boxMaterial('#b9c2c8')} />
+      ))}
+      {(
+        [
+          [1.79, 1.83, '#e9b949'],
+          [2.21, 1.83, '#e9b949'],
+          [1.88, 1.675, '#e2574c'],
+          [2.245, 1.6, '#48bd80'],
+          [2.245, 1.53, '#48bd80'],
+          [2.245, 1.46, '#48bd80'],
+        ] as const
+      ).map(([x, y, c]) => (
+        <mesh key={`${x},${y}`} position={[x, y, 2.461]} scale={[1, 1, 0.6]} material={boxMaterial(c)}>
+          <sphereGeometry args={[0.009, 12, 8]} />
+        </mesh>
+      ))}
       {/* ドアの壁（医師が座って正面に見る壁）：照明のスイッチ・手の消毒液・風景の額 */}
-      <Box p={[-0.98, 1.2, 2.49]} s={[0.08, 0.12, 0.012]} c="#f4f4f0" />
-      <Box p={[-0.98, 1.2, 2.482]} s={[0.03, 0.05, 0.008]} c="#dcdcd6" />
+      {/* スイッチ：角の丸いプレートと、角の丸いボタン */}
+      <mesh position={[-0.98, 1.2, 2.49]} geometry={roundedPlate(0.08, 0.12, 0.012, 0.014)} material={boxMaterial('#f4f4f0')} receiveShadow />
+      <mesh position={[-0.98, 1.2, 2.482]} geometry={roundedPlate(0.03, 0.05, 0.008, 0.007)} material={boxMaterial('#dcdcd6')} />
       <group position={[-0.72, 1.05, 2.45]}>
         <Box p={[0, 0, 0]} s={[0.11, 0.22, 0.08]} c="#f7f7f5" flat />
         <Box p={[0, 0.03, -0.041]} s={[0.07, 0.07, 0.004]} c="#4a90c8" />
