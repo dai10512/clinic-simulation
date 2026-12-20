@@ -99,6 +99,14 @@ function ExamDoor() {
       {/* ドアの板：蝶番まわりに回る */}
       <group ref={hinge} position={[HINGE_X, 0, WALL_Z]}>
         <Box flat p={[w / 2, h / 2, -0.02]} s={[w - 0.02, h - 0.01, 0.04]} c="#e48a33" />
+        {/* 両面の飾り：上下2枚の浮き出た鏡板（少し濃い橙）と、すその蹴り板。取っ手の高さは空ける */}
+        {[0.002, -0.042].map((z) => (
+          <group key={z}>
+            <Box flat p={[w / 2, (1.12 + h - 0.14) / 2, z]} s={[w - 0.26, h - 1.26, 0.012]} c="#d67f2e" />
+            <Box flat p={[w / 2, 0.59, z]} s={[w - 0.26, 0.58, 0.012]} c="#d67f2e" />
+            <Box flat p={[w / 2, 0.11, z]} s={[w - 0.06, 0.18, 0.01]} c="#c0c0c0" />
+          </group>
+        ))}
         {/* 取っ手（両面） */}
         <mesh position={[w - 0.08, 1, -0.02]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.032, 0.032, 0.08, 20]} />

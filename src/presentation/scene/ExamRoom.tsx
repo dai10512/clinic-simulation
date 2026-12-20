@@ -205,6 +205,8 @@ const KEYS: Item[] = (() => {
 })()
 
 const PRINTER_MAT = new MeshStandardMaterial({ color: '#d9d9d6' })
+const PRINTER_SEAM_MAT = new MeshStandardMaterial({ color: '#bcbcb8' })
+const PRINTER_BTN_MAT = new MeshStandardMaterial({ color: '#48bd80' })
 const PAPER_MAT = new MeshStandardMaterial({ color: '#f6f4ee' })
 
 /** 机：西の壁ぎわ。ローカルの +z が使う側（東）、ローカルの x が北向き（世界の -z）。モニターは世界の座標で置く */
@@ -242,6 +244,13 @@ function Desk() {
           <B p={[0.78, 0.04, 0.14]} s={[0.34, 0.02, 0.1]} m={PRINTER_MAT} />
           <B p={[0.78, 0.055, 0.17]} s={[0.26, 0.012, 0.16]} m={PAPER_MAT} />
           <B p={[0.78, 0.12, 0.094]} s={[0.3, 0.03, 0.01]} m={BLACK_MAT} />
+          {/* ふたの合わせ目・排紙トレイの両わきの縁・操作パネル（ボタン2つ） */}
+          <B p={[0.78, 0.155, -0.08]} s={[0.424, 0.008, 0.344]} m={PRINTER_SEAM_MAT} />
+          <B p={[0.616, 0.052, 0.14]} s={[0.012, 0.03, 0.1]} m={PRINTER_MAT} />
+          <B p={[0.944, 0.052, 0.14]} s={[0.012, 0.03, 0.1]} m={PRINTER_MAT} />
+          <B p={[0.9, 0.203, 0.068]} s={[0.11, 0.008, 0.028]} m={DARK_MAT} />
+          <B p={[0.88, 0.209, 0.068]} s={[0.014, 0.008, 0.014]} m={PRINTER_BTN_MAT} />
+          <B p={[0.905, 0.209, 0.068]} s={[0.014, 0.008, 0.014]} m={PAPER_MAT} />
         </group>
         {/* パソコン本体は1台だけ。机の北の下に隠す（インターネット用の飾りは置かない） */}
         <B p={[0.5, 0.21, 0.1]} s={[0.4, 0.42, 0.2]} m={BLACK_MAT} />
