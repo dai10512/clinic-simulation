@@ -210,9 +210,27 @@ function Curtain() {
   return (
     <group position={[1.9, 0, -1.55]}>
       <Box p={[0, 2.2, 0.4]} s={[0.03, 0.03, 1.6]} c="#aaa" />
-      {[0, 0.1, 0.2, 0.3].map((z, i) => (
-        <Box key={z} p={[i % 2 ? 0.02 : -0.02, 1.25, z - 0.3]} s={[0.04, 1.85, 0.12]} c="#75e3d3" />
-      ))}
+      {/* 寄せたカーテン：縦のひだ（丸い柱を前後に少しずらして重ねる）。すそは少し明るい色。外形は元の板4枚と同じ */}
+      {Array.from({ length: 7 }, (_, i) => {
+        const x = i % 2 ? 0.012 : -0.012
+        const z = -0.32 + i * (0.34 / 6)
+        return (
+          <group key={i} position={[x, 0, z]} scale={[0.7, 1, 1]}>
+            <mesh position={[0, 1.25, 0]} material={boxMaterial('#75e3d3')} castShadow receiveShadow>
+              <cylinderGeometry args={[0.036, 0.04, 1.85, 16]} />
+            </mesh>
+            <mesh position={[0, 0.355, 0]} material={boxMaterial('#a9efe5')}>
+              <cylinderGeometry args={[0.0405, 0.0405, 0.06, 16]} />
+            </mesh>
+            {/* レールに掛ける輪（ひだ1つおき） */}
+            {i % 2 === 0 && (
+              <mesh position={[-x / 0.7, 2.2, 0]} material={boxMaterial('#8a8f94')}>
+                <torusGeometry args={[0.024, 0.005, 8, 20]} />
+              </mesh>
+            )}
+          </group>
+        )
+      })}
     </group>
   )
 }
