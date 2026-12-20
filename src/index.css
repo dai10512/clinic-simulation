@@ -1193,6 +1193,13 @@ button.advance {
   border-color: #6fc3a0;
   background: #2f6f55;
 }
+/* 選んだ印が緑の背景に埋もれないよう、白くはっきり出す */
+.choice.selected input {
+  accent-color: #ffffff;
+}
+.choice.selected span {
+  font-weight: 700;
+}
 
 /* 答え合わせ：ボタンはスクロールせずに見える */
 .card.result-card {
