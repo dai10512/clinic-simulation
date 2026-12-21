@@ -10,6 +10,7 @@ body,
 }
 
 body {
+  color-scheme: dark;
   font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   background: #1f2328;
   color: #f2f2f2;
@@ -249,16 +250,6 @@ kbd {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-/* ---- パソコン（モニターにズームしたとき） ---- */
-/* 閉じるボタンは、いつでも押せるよう画面の右上に固定する */
-.pc-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 100;
-  font-size: 13px;
-}
-
 /* モニターの画面に貼るカルテ（3Dの中の HTML）。画面らしく、暗い青の地に明るい文字 */
 .pc-onscreen {
   box-sizing: border-box;
@@ -353,46 +344,6 @@ kbd {
   color: #ffe08a;
   font-size: 12px;
   line-height: 1.4;
-}
-
-/* サイドバーの分だけ、中央のカードを右へよける */
-@media (min-width: 900px) {
-  .overlay {
-    padding-left: 372px;
-  }
-}
-
-/* ---- 患者の字幕（3D の下端。中央・人物をふさがない） ---- */
-.subtitle {
-  position: absolute;
-  left: 372px;
-  right: 16px;
-  bottom: 16px;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 8px 14px;
-  border-radius: 8px;
-  background: rgba(20, 24, 28, 0.72);
-  color: #fff;
-  font-size: 15px;
-  pointer-events: none;
-  animation: subtitle-in 0.2s ease-out;
-}
-
-.subtitle .bubble-who {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 0 6px;
-  border-radius: 4px;
-  background: #2f6f55;
-  color: #fff;
-}
-
-@keyframes subtitle-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 /* ---- カルテ ---- */
@@ -621,17 +572,6 @@ fieldset .muted {
   padding: 1px 4px;
 }
 
-/* ---- サイドバーの中身：スクロールは .sb-body だけ ---- */
-/* 高さは中身に合わせ、下の空いたところで 3D（患者の足元など）が見えるようにする。長いときだけ画面の高さまで伸びて .sb-body がスクロールする */
-.sidebar {
-  overflow: visible;
-  bottom: auto;
-  max-height: calc(100vh - 32px);
-}
-.sidebar .disclaimer {
-  margin-top: 8px;
-}
-
 .sb-head {
   position: relative;
 }
@@ -647,21 +587,7 @@ fieldset .muted {
   white-space: nowrap;
 }
 
-.help-pop {
-  position: absolute;
-  top: 0;
-  left: calc(100% + 24px);
-  z-index: 30;
-  width: 300px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(20, 24, 28, 0.95);
-}
 
-.help-pop h3 {
-  margin: 0 0 4px;
-  font-size: 14px;
-}
 
 .sb-body {
   flex: 1 1 auto;
@@ -944,36 +870,7 @@ button.advance {
   padding: 6px 10px;
   font-size: 13px;
 }
-.app.sb-off .overlay {
-  padding-left: 0;
-}
-.app.sb-off .subtitle {
-  left: 16px;
-}
 
-/* パソコン中のサイドバーの先頭：いまの段階 */
-.pc-stage {
-  margin: 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: rgba(47, 111, 85, 0.45);
-  font-size: 15px;
-}
-.pc-stage b {
-  margin-left: 4px;
-  color: #ffe08a;
-}
-.pc-stage-no {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  color: #2f6f55;
-  font-size: 12px;
-  font-weight: 700;
-}
 
 /* 見返しのカード：次の1枚を目立たせる・置いた直後の反応 */
 .ref-card.next {
@@ -1012,37 +909,11 @@ button.advance {
   }
 }
 
-/* 初回の案内（操作をふさがないよう、画面の下に置く） */
-.tutorial {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
-  z-index: 90;
-  width: min(520px, max(300px, calc(100vw - 340px)));
-  transform: translateX(-30%);
-  padding: 14px 18px;
-  border: 2px solid #ffd166;
-  border-radius: 12px;
-  background: rgba(20, 24, 28, 0.96);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-}
-.tutorial h2 {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-.tutorial ol {
-  margin: 0 0 10px;
-  padding: 0;
-  list-style: none;
-  font-size: 15px;
-  line-height: 1.7;
-}
-.tutorial li b:first-child {
-  color: #ffd166;
-}
-.tutorial button {
-  padding: 8px 16px;
-}
+
+
+
+
+
 
 /* 判断へ進む：大きな主ボタンと、画面内の確認 */
 .proceed-btn {
@@ -1073,10 +944,12 @@ button.advance {
 }
 .proceed-confirm-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .proceed-confirm-actions button {
-  flex: 1;
+  flex: 1 1 8rem;
+  min-height: 44px;
   padding: 8px 10px;
   font-size: 14px;
 }
@@ -1242,14 +1115,6 @@ button.advance {
 }
 
 /* 狭い画面では、案内を左右いっぱいに置く */
-@media (max-width: 720px) {
-  .tutorial {
-    left: 12px;
-    right: 12px;
-    width: auto;
-    transform: none;
-  }
-}
 
 /* 判断：「答え合わせ」はスクロールしても下に見えたまま */
 .decision-actions {
@@ -1368,16 +1233,8 @@ button:not(:disabled):active {
   }
 }
 
-/* 初回の案内：ふわっと出る（位置は変えない） */
-.tutorial {
-  animation: tutorial-in 0.3s var(--ease-out);
-}
-@keyframes tutorial-in {
-  from {
-    opacity: 0;
-    transform: translateX(-30%) translateY(10px) scale(0.97);
-  }
-}
+
+
 
 /* 進み具合の棒・見返しカードの状態 */
 .chart-progress-bar div {
@@ -1393,9 +1250,6 @@ button:not(:disabled):active {
     outline-color 0.2s var(--ease-out),
     box-shadow 0.2s var(--ease-out),
     transform 0.12s var(--ease-out);
-}
-.proceed-confirm {
-  animation: card-in 0.22s var(--ease-out);
 }
 .soap-box li,
 .soap-summary li {
@@ -1414,25 +1268,10 @@ button:not(:disabled):active {
   }
 }
 
-/* 狭い画面の案内は、横にずらさずに出す */
-@media (max-width: 720px) {
-  .tutorial {
-    animation-name: tutorial-in-narrow;
-  }
-}
-@keyframes tutorial-in-narrow {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-}
+
 
 /* 案内の中の注意書き（サイドバーの注意書きに重なっても、常に読めるように） */
-.tutorial-note {
-  margin: 0 0 10px;
-  font-size: 12px;
-  color: #ffd166;
-}
+
 
 /* 患者さんの入室中の案内 */
 .entering-note {
@@ -1494,11 +1333,7 @@ button:not(:disabled):active {
   cursor: pointer;
 }
 .soap-remove:hover { background: rgba(255, 99, 99, 0.35); }
-.tutorial-sub {
-  margin: 4px 0 8px;
-  font-size: 12px;
-  opacity: 0.85;
-}
+
 .soap-box li > span {
   flex: 1;
   min-width: 0;
@@ -1602,4 +1437,467 @@ button:not(:disabled):active {
 }
 .decision-actions {
   flex-wrap: wrap;
+}
+
+
+.result-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
+.result-body details { border: 1px solid currentColor; border-radius: .5rem; padding: .65rem; margin-block: .6rem; }
+.result-body summary { cursor: pointer; font-weight: 700; }
+.result-body a { color: inherit; text-decoration: underline; }
+:where(button, input, a, summary):focus-visible, .choice:has(input:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #172233;
+}
+.row-key, .choice-key, .choice.selected .choice-key { color: #fff; background: #263749; }
+.ref-card[draggable="true"] { cursor: grab; }
+.soap-box { border-style: dashed; }
+
+/* 診察の操作は、ボタンの輪郭とラベルを揃えて見分けやすくする。 */
+.sidebar :is(.step-head, button.row, button.primary, button.advance, .sb-collapse, .sb-tools button) {
+  min-height: 44px;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+
+.sidebar :is(.step-head, button.row, button.primary, button.advance) {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.sidebar .step-head {
+  padding: 8px;
+}
+
+.sidebar .step.todo .step-head {
+  color: #bdcbd7;
+}
+
+.sidebar .step.now .step-head {
+  background: #224b42;
+  color: #fff;
+}
+
+.sidebar .sb-tools {
+  flex-wrap: wrap;
+}
+
+.sidebar .sb-tools button {
+  padding: 6px 9px;
+  font-size: 13px;
+}
+
+.sidebar button.row {
+  padding: 9px 36px 9px 10px;
+  border-color: #647480;
+  background: #293743;
+  color: #fff;
+}
+
+.sidebar button.row:not(:disabled):hover {
+  background: #344b5b;
+  border-color: #b1c6d5;
+}
+
+.sidebar .row-key {
+  top: 10px;
+  right: 8px;
+  min-width: 21px;
+  font-size: 12px;
+}
+
+.sidebar button.row .result {
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+.sidebar .new-tag {
+  background: #ffdc91;
+  color: #3b2707;
+}
+
+.sidebar :is(button.primary, button.advance.primary) {
+  border-color: #92ddc8;
+  background: #246453;
+  color: #fff;
+  box-shadow: 0 2px 0 #15382f;
+}
+
+.sidebar :is(button.primary, button.advance.primary):not(:disabled):active {
+  box-shadow: none;
+}
+
+.sidebar :is(button, a):focus-visible {
+  outline-offset: -3px;
+}
+
+
+.scene-unavailable { background: #182532; }
+.scene-layer { position: absolute; inset: 0; }
+
+.app:not([data-phase='title']) {
+  display: grid;
+  grid-template-areas: 'controls stage';
+  grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+}
+
+.app:not([data-phase='title']) > :is(.scene-layer, .overlay),
+.app[data-phase='room'] > .chart-reader,
+.app[data-phase='room'] > .scene-status {
+  grid-area: stage;
+  position: relative;
+  inset: auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app:not([data-phase='title']) > .scene-layer {
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.app:is([data-chart='open'], [data-phase='decision'], [data-phase='result']) > .scene-layer {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app:not([data-phase='title']) > .sidebar {
+  grid-area: controls;
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+}
+
+.app:not([data-phase='title']) .sb-head h1 { min-width: 0; white-space: normal; }
+
+.sidebar-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-scroll, .chart-reader-body, .result-body {
+  scrollbar-color: #657786 #202c37;
+  scrollbar-width: thin;
+}
+
+.sidebar-scroll > :not([hidden]) { flex-shrink: 0; }
+.sidebar-scroll > .sb-body { overflow: visible; }
+.sidebar-scroll > [hidden] { display: none; }
+.sidebar > .disclaimer { flex-shrink: 0; margin: 0; }
+
+
+.app:not([data-phase='title']).sb-off {
+  grid-template-areas: 'stage' 'controls';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.app:not([data-phase='title']).sb-off > .sidebar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.app:not([data-phase='title']).sb-off > .sidebar > .disclaimer {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.app[data-phase='room'] .stand-toggle {
+  position: static;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.chart-reader {
+  --chart-padding: clamp(12px, 2vw, 24px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #232f3b;
+}
+
+.chart-reader-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px var(--chart-padding);
+  border-bottom: 1px solid #647480;
+}
+
+.chart-reader-header h2 { margin: 0; font-size: 1.1rem; }
+.chart-reader-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.chart-reader-actions button { min-height: 44px; }
+.chart-reader-body { overflow: auto; min-height: 0; padding: var(--chart-padding); }
+
+.scene-status {
+  align-self: start;
+  justify-self: start;
+  margin: 8px;
+  padding: 8px 12px;
+  background: #232f3b;
+  border-radius: 8px;
+}
+
+.app:not([data-phase='title']) > .overlay {
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.app:is([data-phase='decision'], [data-phase='result']) > .overlay { background: #182532; }
+
+.app:not([data-phase='title']) > .overlay > .card {
+  width: min(100%, 42rem);
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+@media (max-width: 899px) {
+  .app:is([data-phase='reception'], [data-phase='decision'], [data-phase='result']):not(.sb-off) {
+    grid-template-areas: 'controls' 'stage';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .app:is([data-phase='reception'], [data-phase='decision'], [data-phase='result']):not(.sb-off) > .sidebar {
+    max-height: 34dvh;
+  }
+
+  .app[data-phase='room']:not(.sb-off) {
+    grid-template-areas: 'stage' 'controls';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 45dvh);
+  }
+
+  .app[data-phase='room'][data-chart='open']:not(.sb-off) {
+    grid-template-areas: 'controls' 'stage';
+    grid-template-rows: minmax(0, 42dvh) minmax(0, 1fr);
+  }
+
+  .app:not([data-phase='title']).sb-off > .sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app[data-phase='room'].sb-off .panel-feedback { grid-column: 1 / -1; }
+
+  .app[data-phase='room'] .stand-hint { display: none; }
+
+  .chart-reader .soap-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chart-reader .soap-box { overflow-wrap: anywhere; }
+  .pc-ref .ref-put { min-height: 44px; }
+
+}
+
+/* 横向きの短い画面は、縦に積んで操作欄を細切れにしない。 */
+@media (min-width: 650px) and (max-width: 899px) and (max-height: 520px) {
+  .app:not([data-phase='title']):not(.sb-off),
+  .app[data-phase='room'][data-chart='open']:not(.sb-off) {
+    grid-template-areas: 'controls stage';
+    grid-template-columns: minmax(15rem, 37%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .app:is([data-phase='reception'], [data-phase='decision'], [data-phase='result']):not(.sb-off) > .sidebar {
+    max-height: none;
+  }
+}
+
+.scene-loading {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #182532;
+  color: #fff;
+}
+
+.review-row {
+  padding: 9px 10px;
+  border: 1px solid #647480;
+  border-radius: 10px;
+  background: #293743;
+  color: #fff;
+  font-size: 15px;
+}
+
+.review-row .result {
+  display: block;
+  margin-top: 5px;
+  color: #9fd8bf;
+  font-size: 13px;
+}
+.review-row:focus { outline: 2px solid #fff; outline-offset: -3px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 症例選択は、押せるカードと学習用の注意を明るい面に載せる。 */
+.card.title-card {
+  color-scheme: light;
+  width: min(36rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid #e5e2d7;
+  border-radius: 20px;
+  background: #fffaf0;
+  color: #182532;
+}
+
+.title-card .title-brand h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+  line-height: 1.3;
+}
+
+.title-card .warning {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f6ecd4;
+  color: #553c15;
+}
+
+.title-card .case-list { margin-bottom: 0; }
+.title-card .case-item { gap: 6px; margin-bottom: 12px; }
+.title-card .case-item:last-child { margin-bottom: 0; }
+.title-card .case-btn {
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 58px;
+  border-color: #246453;
+  border-radius: 12px;
+  background: #246453;
+  color: #fff;
+  box-shadow: 0 2px 0 #15382f;
+}
+
+.title-card .case-btn:not(:disabled):hover { background: #1d5647; }
+.title-card .case-btn:not(:disabled):active { box-shadow: none; }
+.title-card .case-no, .title-card .case-meta { opacity: 1; }
+.title-card .case-status { flex-wrap: wrap; }
+.title-card .case-status .badge { margin-left: 0; }
+.result-overview > section { padding: 0 12px 8px; border-radius: 10px; background: #293743; }
+.result-overview > section h3 { margin-block: 10px 4px; }
+.result-overview > section ul { margin-block: 4px; }
+
+.tool-label-short { display: none; }
+
+.sb-tools .tool-label-wide { display: none; }
+.sb-tools .tool-label-short { display: inline; }
+.sb-tools .stand-hint { display: none; }
+
+.startup-message {
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+/* 初回案内と操作方法はサイドバー内でスクロールし、3Dには重ねない。 */
+.panel-guide {
+  margin-bottom: 8px;
+  padding: 10px;
+  border: 1px solid #647480;
+  border-radius: 10px;
+  background: #243644;
+  color: #fff;
+}
+
+.panel-guide-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+}
+.panel-guide h3 { margin: 0; }
+.panel-guide :is(p, ol) { margin: 0 0 8px; }
+.panel-guide ol { padding-inline-start: 1.4em; }
+.panel-guide button { min-height: 44px; }
+
+
+.panel-feedback {
+  flex-shrink: 0;
+  max-height: 5.5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #182532;
+  font-size: 14px;
+}
+
+
+
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.chart-toolbar .chart-progress { flex: 1 1 12rem; margin: 0; }
+.chart-undo { min-height: 44px; }
+.chart-reader .soap-box { padding: 10px; font-size: 14px; }
+.chart-reader .soap-box h4 { font-size: 14px; }
+.chart-reader .soap-box li { margin-top: 6px; }
+.chart-reader .soap-remove { min-width: 32px; min-height: 32px; }
+
+
+@media (max-width: 520px) {
+  .result-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .result-actions button:nth-child(3) { grid-column: 1 / -1; }
+}
+
+
+.visual-style-toggle:not(.docked) {
+  position: absolute;
+  inset: 16px 16px auto auto;
+  z-index: 50;
+}
+
+/* 質問や診察をスクロールしても、操作列はパネル上端に残す。 */
+.sidebar-scroll:has(.sb-tools-row) { scroll-padding-block-start: 52px; }
+.sidebar .sidebar-scroll .sb-tools-row {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 4px;
+  background: #171d23;
 }

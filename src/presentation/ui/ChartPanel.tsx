@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type DragEvent } from 'react'
+import { CHART_CARD_TYPE } from './chartDrag'
 import { useGame } from '../../application/gameStore'
 import { ProceedButton, useJustPlaced, useUnsortedCount } from './ProceedButton'
 
@@ -7,28 +8,35 @@ import { ProceedButton, useJustPlaced, useUnsortedCount } from './ProceedButton'
  * 入れ方は、左の見返しのカードの「S に入れる」「O に入れる」ボタン（ドラッグでもよい）。欄の ✕ で外す。
  * A・P は次の「判断」で選ぶ。
  */
-export function ChartPanel() {
+export function ChartPanel({ showHeading = true }: { showHeading?: boolean } = {}) {
   const c = useGame((s) => s.caseData)
   const asked = useGame((s) => s.askedHistory)
   const done = useGame((s) => s.doneExams)
   const soapS = useGame((s) => s.soapS)
   const soapO = useGame((s) => s.soapO)
   const placeSoap = useGame((s) => s.placeSoap)
+  const undoPlacement = useGame((s) => s.undoPlacement)
+  const lastPlacement = useGame((s) => s.lastPlacement)
   const { total, sorted, unsorted } = useUnsortedCount()
   const just = useJustPlaced()
   const [over, setOver] = useState<'S' | 'O' | null>(null)
   const dropProps = (section: 'S' | 'O') => ({
-    onDragOver: (e: React.DragEvent) => {
+    onDragOver: (e: DragEvent<HTMLElement>) => {
+      if (!e.dataTransfer.types.includes(CHART_CARD_TYPE)) return
       e.preventDefault()
       e.dataTransfer.dropEffect = 'move'
       setOver(section)
     },
-    onDragLeave: () => setOver((o) => (o === section ? null : o)),
-    onDrop: (e: React.DragEvent) => {
-      e.preventDefault()
+    onDragLeave: (e: DragEvent<HTMLElement>) => {
+      if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return
+      setOver((current) => current === section ? null : current)
+    },
+    onDrop: (e: DragEvent<HTMLElement>) => {
       setOver(null)
-      const id = e.dataTransfer.getData('text/plain')
-      if (id) placeSoap(section, id)
+      const id = e.dataTransfer.getData(CHART_CARD_TYPE)
+      if (!id) return
+      e.preventDefault()
+      placeSoap(section, id)
     },
   })
   if (!c) return null
@@ -51,7 +59,7 @@ export function ChartPanel() {
       </h4>
       <p className="box-hint">{hint}</p>
       {ids.length === 0 ? (
-        <p className="empty">左のカードの「{section} に入れる」を押す</p>
+        <p className="empty">カードをドロップできます</p>
       ) : (
         <ul>
           {ids.map((id) => (
@@ -69,26 +77,27 @@ export function ChartPanel() {
 
   return (
     <div className="chart">
-      <h3>カルテ（SOAP）</h3>
-      <div className="chart-progress" role="status" aria-label="振り分けの進み具合">
-        <div className="chart-progress-text">
-          <b>
-            {sorted}/{total}
-          </b>{' '}
-          振り分け済み
-          {total > 0 && unsorted === 0 && <span className="all-done"> ✅ 全部できました</span>}
+      {showHeading && <h3>カルテ（SOAP）</h3>}
+      <div className="chart-toolbar">
+        <div className="chart-progress" role="status" aria-label="振り分けの進み具合">
+          <div className="chart-progress-text">
+            <b>{sorted}/{total}</b> 振り分け済み・残り {unsorted} 件
+            {total > 0 && unsorted === 0 && <span className="all-done"> ✅ 全部できました</span>}
+          </div>
+          <div className="chart-progress-bar" aria-hidden="true">
+            <div style={{ width: `${pct}%` }} />
+          </div>
         </div>
-        <div className="chart-progress-bar" aria-hidden="true">
-          <div style={{ width: `${pct}%` }} />
-        </div>
+        <button type="button" className="chart-undo" aria-label="直前の操作を取り消す" disabled={!lastPlacement} onClick={undoPlacement}>
+          取り消す
+        </button>
       </div>
-
       <div className="soap-boxes" aria-label="カルテの欄">
         {box('S', '患者さん', '患者さんが話したこと', soapS)}
         {box('O', '診察', '診察で分かったこと', soapO)}
       </div>
       <p className="soap-later">
-        <b>A</b> 考えられること・<b>P</b> 次にすること … あとの『判断』で選びます
+        A・P は次の「判断」で選びます。
       </p>
 
       {memos.length === 0 && (

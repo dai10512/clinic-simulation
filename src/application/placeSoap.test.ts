@@ -79,3 +79,29 @@ describe('dismissTutorial', () => {
     expect(useGame.getState().tutorialSeen).toBe(true)
   })
 })
+
+it('取り消しでメモを元の欄に戻す', () => {
+  useGame.setState({ soapS: [], soapO: [], askedHistory: ['a'], lastPlacement: null })
+  const { placeSoap, undoPlacement } = useGame.getState()
+  placeSoap('S', 'a')
+  placeSoap('O', 'a')
+  placeSoap(null, 'a')
+  undoPlacement()
+  expect(useGame.getState().soapO).toEqual(['a'])
+  expect(useGame.getState().lastPlacement).toBeNull()
+  placeSoap('S', 'a')
+  undoPlacement()
+  expect(useGame.getState().soapS).toEqual([])
+  expect(useGame.getState().soapO).toEqual(['a'])
+})
+
+
+it('取り消しで欄の並び順も戻し、同じ欄へのドロップは履歴を上書きしない', () => {
+  useGame.setState({ soapS: ['a', 'b'], soapO: ['x'], askedHistory: ['a', 'b'], doneExams: ['x'], lastPlacement: null })
+  const { placeSoap, undoPlacement } = useGame.getState()
+  placeSoap('O', 'a')
+  placeSoap('O', 'a')
+  undoPlacement()
+  expect(useGame.getState().soapS).toEqual(['a', 'b'])
+  expect(useGame.getState().soapO).toEqual(['x'])
+})

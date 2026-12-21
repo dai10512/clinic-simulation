@@ -17,7 +17,8 @@ type State = {
   /** 行った診察の id（行った順） */
   doneExams: string[]
   /** 患者の吹き出し */
-  bubble: string | null
+  feedback: { kind: 'answer' | 'finding'; text: string } | null
+  feedbackVersion: number
   /** 人形に今付けている動き */
   animation: Animation
   /** カルテの S・O に入れたメモの id */
@@ -29,6 +30,8 @@ type State = {
   flash: { id: string; section: 'S' | 'O'; n: number } | null
   /** カルテの初回ガイドを閉じたか（端末に覚えておく） */
   tutorialSeen: boolean
+  onboardingSeen: boolean
+  lastPlacement: { soapS: string[]; soapO: string[] } | null
   /** 症例ごとの最高点（端末に覚えておく） */
   bestScores: Record<string, { score: number; max: number }>
 
@@ -43,6 +46,8 @@ type State = {
   /** メモを S か O に入れる（もう一方に入っていれば移す）。null は振り分けを外す */
   placeSoap: (section: 'S' | 'O' | null, id: string) => void
   dismissTutorial: () => void
+  dismissOnboarding: () => void
+  undoPlacement: () => void
   goDecision: () => void
   backToRoom: () => void
   setAssessment: (id: string) => void
@@ -56,19 +61,23 @@ const initialProgress = {
   mode: 'interview' as RoomMode,
   askedHistory: [],
   doneExams: [],
-  bubble: null,
+  feedback: null,
+  feedbackVersion: 0,
   animation: 'none' as Animation,
   soapS: [],
   soapO: [],
   assessmentId: null,
   decisionId: null,
   flash: null as State['flash'],
+  lastPlacement: null,
 }
 
 const TUTORIAL_KEY = 'clinic-sim:chart-tutorial-seen'
-const readTutorialSeen = () => {
+const ONBOARDING_KEY = 'clinic-sim:onboarding-seen'
+
+const readSeen = (key: string) => {
   try {
-    return globalThis.localStorage?.getItem(TUTORIAL_KEY) === '1'
+    return globalThis.localStorage?.getItem(key) === '1'
   } catch {
     return false
   }
@@ -98,25 +107,35 @@ export const useGame = create<State>((set, get) => ({
   cases: [],
   caseData: null,
   ...initialProgress,
-  tutorialSeen: readTutorialSeen(),
+  tutorialSeen: readSeen(TUTORIAL_KEY),
+  onboardingSeen: readSeen(ONBOARDING_KEY),
   bestScores: readBest(),
 
   init: (repo) => set({ cases: repo.list() }),
 
   startCase: (c) => set({ ...initialProgress, caseData: c, phase: 'reception' }),
   enterRoom: () => set({ phase: 'room', mode: 'interview' }),
-  setMode: (mode) => set({ mode, bubble: null, animation: 'none' }),
+  setMode: (mode) => set({ mode, feedback: null, animation: 'none' }),
 
   ask: (historyId) => {
     const item = get().caseData?.history.find((h) => h.id === historyId)
     if (!item) return
-    set((s) => ({ askedHistory: addOnce(s.askedHistory, historyId), bubble: item.answer }))
+    set((s) => ({
+      askedHistory: addOnce(s.askedHistory, historyId),
+      feedback: { kind: 'answer', text: item.answer },
+      feedbackVersion: s.feedbackVersion + 1,
+    }))
   },
 
   examine: (examId) => {
     const item = get().caseData?.exams.find((e) => e.id === examId)
     if (!item) return
-    set((s) => ({ doneExams: addOnce(s.doneExams, examId), animation: item.animation, bubble: null }))
+    set((s) => ({
+      doneExams: addOnce(s.doneExams, examId),
+      animation: item.animation,
+      feedback: { kind: 'finding', text: item.finding },
+      feedbackVersion: s.feedbackVersion + 1,
+    }))
   },
 
   // 1つのメモは S か O の片方だけ。すでにその欄にあればチェックを外す、もう一方にあれば移す
@@ -129,15 +148,29 @@ export const useGame = create<State>((set, get) => ({
   placeSoap: (section, id) =>
     set((s) => {
       // 問診で聞いた・診察で調べたメモだけを入れる（ドラッグで外の文字が落とされても数えない）
-      if (section && !s.askedHistory.includes(id) && !s.doneExams.includes(id)) return {}
+      if (section && !s.askedHistory.includes(id) && !s.doneExams.includes(id)) return s
+      const previousSection = s.soapS.includes(id) ? 'S' : s.soapO.includes(id) ? 'O' : null
+      if (previousSection === section) return s
+      const lastPlacement = { soapS: s.soapS, soapO: s.soapO }
       const soapS = s.soapS.filter((x) => x !== id)
       const soapO = s.soapO.filter((x) => x !== id)
       if (section === 'S') soapS.push(id)
       if (section === 'O') soapO.push(id)
       const flash = section ? { id, section, n: (s.flash?.n ?? 0) + 1 } : s.flash
-      return { soapS, soapO, flash }
+      return { soapS, soapO, flash, lastPlacement }
     }),
 
+  undoPlacement: () =>
+    set((s) => s.lastPlacement ? { ...s.lastPlacement, flash: null, lastPlacement: null } : s),
+
+  dismissOnboarding: () => {
+    try {
+      globalThis.localStorage?.setItem(ONBOARDING_KEY, '1')
+    } catch {
+      // 保存できなくても、この画面を開いているあいだは出さない
+    }
+    set({ onboardingSeen: true })
+  },
   dismissTutorial: () => {
     try {
       globalThis.localStorage?.setItem(TUTORIAL_KEY, '1')
@@ -147,7 +180,7 @@ export const useGame = create<State>((set, get) => ({
     set({ tutorialSeen: true })
   },
 
-  goDecision: () => set({ phase: 'decision', bubble: null, animation: 'none' }),
+  goDecision: () => set({ phase: 'decision', feedback: null, animation: 'none' }),
   backToRoom: () => set({ phase: 'room', mode: 'chart' }),
   setAssessment: (assessmentId) => set({ assessmentId }),
   setDecision: (decisionId) => set({ decisionId }),

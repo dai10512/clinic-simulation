@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { guideFor, type GuideInput } from './guide'
+import { guideFor, waitingForPatient, type GuideInput } from './guide'
 
 const base: GuideInput = {
   phase: 'room',
@@ -44,4 +44,14 @@ describe('guideFor', () => {
   it('結果は最後の段階', () => {
     expect(guideFor({ ...base, phase: 'result' }).current).toBe(5)
   })
+})
+
+
+it('入室時だけ待ち、3Dが表示できない場合や診察中に立った場合は続けられる', () => {
+  const arrival = { phase: 'room' as const, sceneUnavailable: false, seated: false, waitedOut: false, collectedCount: 0 }
+  expect(waitingForPatient(arrival)).toBe(true)
+  expect(waitingForPatient({ ...arrival, seated: true })).toBe(false)
+  expect(waitingForPatient({ ...arrival, sceneUnavailable: true })).toBe(false)
+  expect(waitingForPatient({ ...arrival, waitedOut: true })).toBe(false)
+  expect(waitingForPatient({ ...arrival, collectedCount: 1 })).toBe(false)
 })

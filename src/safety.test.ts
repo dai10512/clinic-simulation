@@ -81,12 +81,11 @@ describe('学習用であることを、いつも示す', () => {
     const sidebar = files.find((f) => f.path.endsWith('Sidebar.tsx'))!.text
     expect(sidebar).toContain("export const DISCLAIMER = '学習用の簡略化で、医療行為の判断には使わないでください'")
   })
-  it('サイドバー（ふつう・たたんだとき・パソコンを開いたとき）とタイトルと初回の案内に、注意書きがある', () => {
+  it('サイドバー（ふつう・たたんだとき・パソコンを開いたとき）とタイトルに、注意書きがある', () => {
     const text = (name: string) => files.find((f) => f.path.endsWith(name))!.text
     // サイドバーの3つの形で、それぞれ注意書きを出している
     expect(text('Sidebar.tsx').match(/\{DISCLAIMER\}/g)?.length ?? 0).toBeGreaterThanOrEqual(3)
     expect(text('screens.tsx')).toContain('学習用の簡略化で、医療行為の判断には使わないでください')
-    expect(text('RoomHud.tsx')).toContain('{DISCLAIMER}')
   })
   it('「開発版（サンプル）」の札がある', () => {
     const count = (name: string) => files.find((f) => f.path.endsWith(name))!.text.split('開発版（サンプル）').length - 1

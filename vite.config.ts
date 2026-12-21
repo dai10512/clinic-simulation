@@ -31,20 +31,10 @@ function cspOnBuild(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // 静的ホストのルートとサブディレクトリの両方で配信する。
+  base: './',
   plugins: [react(), cspOnBuild()],
-  build: {
-    rolldownOptions: {
-      output: {
-        // three 系は重くて変わらないので別ファイルに分け、ブラウザのキャッシュと並列の読み込みを効かせる
-        codeSplitting: {
-          groups: [
-            { name: 'vendor-three', test: /node_modules[\\/](three|@react-three|three-stdlib|troika-.*|meshline|camera-controls|maath)[\\/]/, priority: 20 },
-            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/, priority: 10 },
-          ],
-        },
-      },
-    },
-  },
+  // 動的 import に沿って分割し、タイトルの読み込みから 3D を分離する。
   server: {
     port: 5199,
     // Claude Code の sandbox の中ではファイルの変更通知が届かず、画面が自動で更新されないため、
