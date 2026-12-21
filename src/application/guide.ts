@@ -57,3 +57,15 @@ export function guideFor(g: GuideInput): Guide {
       return { current: 5, next: '結果を見て、もう一度遊べます' }
   }
 }
+
+export function waitingForPatient({
+  phase, sceneUnavailable, seated, waitedOut, collectedCount,
+}: {
+  phase: Phase
+  sceneUnavailable: boolean
+  seated: boolean
+  waitedOut: boolean
+  collectedCount: number
+}): boolean {
+  return phase === 'room' && !sceneUnavailable && !seated && !waitedOut && collectedCount === 0
+}

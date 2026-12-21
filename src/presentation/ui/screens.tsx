@@ -1,5 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { useGame } from '../../application/gameStore'
+import { useSidebarPreferences } from './sidebarState'
+import { useDoctor, usePc } from '../scene/doctorState'
+import { STEPS } from '../../application/guide'
+import { canUseShortcut, numberedOptionIndex } from '../../application/shortcuts'
+import { isEditingTarget } from './shortcutTargets'
 import { review } from '../../domain/scoring'
 
 /** 1. タイトル・症例選択 */
@@ -9,9 +14,9 @@ export function TitleScreen() {
   const bestScores = useGame((s) => s.bestScores)
   return (
     <div className="overlay">
-      <div className="card">
+      <div className="card title-card">
         <div className="title-brand">
-          <img src="/favicon.svg" alt="" width={48} height={48} />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={48} height={48} />
           <h2>クリニック診察シミュレーション</h2>
         </div>
         <p>あなたは脳神経内科クリニック（架空）の医師です。症例を選んでください。</p>
@@ -24,14 +29,14 @@ export function TitleScreen() {
             const best = bestScores[c.id]
             return (
               <li key={c.id} className="case-item">
-                <button type="button" className="primary case-btn" onClick={() => startCase(c)}>
+                <button type="button" className="primary case-btn" aria-describedby={`case-status-${i}`} onClick={() => startCase(c)}>
                   <span className="case-no">症例 {i + 1}</span>
                   <span className="case-title">{c.title}</span>
                   <span className="case-meta">
                     {c.patient.age}歳 {c.patient.sex}・主訴「{c.patient.chiefComplaint}」
                   </span>
                 </button>
-                <span className="case-status">
+                <span id={`case-status-${i}`} className="case-status">
                   {best ? (
                     <span className={`badge best${best.score === best.max ? ' perfect' : ''}`}>
                       {best.score === best.max ? '🏆' : '✅'} 最高 {best.score}/{best.max} 点
@@ -95,12 +100,22 @@ export function DecisionScreen() {
   useEffect(() => {
     if (!c) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest('input[type=text], textarea, button'))) return
-      const n = Number(/^Digit([1-9])$/.exec(e.code)?.[1] ?? 0)
-      if (n >= 1 && n <= c.assessment.length) return setAssessment(c.assessment[n - 1].id)
-      const p = P_KEYS.findIndex((k) => e.code === `Key${k}`) // 日本語入力がオンでも効くよう、キーの位置で見る
-      if (p >= 0 && p < c.decision.length) return setDecision(c.decision[p].id)
-      if (e.key === 'Enter' && useGame.getState().assessmentId && useGame.getState().decisionId) submit()
+      if (!canUseShortcut(e) || isEditingTarget(e.target)) return
+      const index = numberedOptionIndex(e)
+      const assessment = index !== null ? c.assessment[index] : undefined
+      const plan = c.decision[P_KEYS.findIndex((key) => e.code === `Key${key}`)]
+      if (assessment) {
+        setAssessment(assessment.id)
+      } else if (plan) {
+        setDecision(plan.id)
+      } else if (e.key === 'Enter' && !(e.target instanceof HTMLElement && e.target.closest('button, a, summary'))) {
+        const state = useGame.getState()
+        if (!state.assessmentId || !state.decisionId) return
+        submit()
+      } else {
+        return
+      }
+      e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -139,6 +154,7 @@ export function DecisionScreen() {
               <input
                 type="radio"
                 name="assessment"
+                aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
                 checked={assessmentId === a.id}
                 onChange={() => setAssessment(a.id)}
               />
@@ -152,7 +168,13 @@ export function DecisionScreen() {
           <p className="muted">この患者さんへの、これからの進め方を1つ選びます。</p>
           {c.decision.map((d, i) => (
             <label key={d.id} className={`choice${decisionId === d.id ? ' selected' : ''}`}>
-              <input type="radio" name="decision" checked={decisionId === d.id} onChange={() => setDecision(d.id)} />
+              <input
+                type="radio"
+                name="decision"
+                aria-keyshortcuts={P_KEYS[i]}
+                checked={decisionId === d.id}
+                onChange={() => setDecision(d.id)}
+              />
               <span>{d.label}</span>
               {P_KEYS[i] && <kbd className="choice-key" aria-hidden>{P_KEYS[i]}</kbd>}
             </label>
@@ -164,7 +186,12 @@ export function DecisionScreen() {
             {assessmentId && decisionId ? '✅ ' : '👉 '}
             {hint}
           </p>
-          <button type="button" onClick={backToRoom}>
+          <button type="button" onClick={() => {
+            backToRoom()
+            useSidebarPreferences.getState().setCollapsed('room', false)
+            if (!useDoctor.getState().seated) useDoctor.getState().sit()
+            usePc.getState().setOpen(true)
+          }}>
             カルテに戻る
           </button>
           <button type="button" className="primary" disabled={!assessmentId || !decisionId} onClick={submit}>
@@ -181,13 +208,37 @@ export function ResultScreen() {
   const s = useGame()
   const c = s.caseData
   const r = useMemo(() => (c ? review(c, s) : null), [c, s])
+  useEffect(() => () => useSidebarPreferences.getState().clearReview(), [])
   if (!c || !r) return null
 
   const labelOf = (id: string) =>
     c.history.find((h) => h.id === id)?.memo ?? c.exams.find((e) => e.id === id)?.finding ?? id
   const chosenDecision = c.decision.find((d) => d.id === s.decisionId)
   const correctDecision = c.decision.find((d) => d.correct)
+  const chosenAssessment = c.assessment.find((a) => a.id === s.assessmentId)
   const correctAssessment = c.assessment.find((a) => a.correct)
+  const chartIssues = r.soapSMissing.length + r.soapSExtra.length + r.soapOMissing.length + r.soapOExtra.length
+  const groups = [
+    { id: 'assessment', label: '考えられること', issues: Number(!r.assessmentCorrect) },
+    { id: 'decision', label: '次にすること', issues: Number(!r.decisionCorrect) },
+    { id: 'history', label: STEPS[1], issues: r.missedHistory.length },
+    { id: 'exams', label: STEPS[2], issues: r.missedExams.length },
+    { id: 'chart', label: STEPS[3], issues: chartIssues },
+  ]
+  const openReview = (id: string) => {
+    const section = document.getElementById(`review-${id}`)
+    if (section instanceof HTMLDetailsElement) {
+      section.open = true
+      section.querySelector('summary')?.focus({ preventScroll: true })
+      section.scrollIntoView({ block: 'nearest' })
+    }
+  }
+  const stepLink = (step: number, itemId?: string) => (
+    <> <a href={`#step-${step}`} onClick={(event) => {
+      event.preventDefault()
+      useSidebarPreferences.getState().revealReview(step, itemId)
+    }}>{step + 1}. {STEPS[step]}</a></>
+  )
   // まだ満点を取っていない症例のうち、今の症例の次にあるもの
   const idx = s.cases.findIndex((x) => x.id === c.id)
   const order = [...s.cases.slice(idx + 1), ...s.cases.slice(0, idx)]
@@ -197,78 +248,114 @@ export function ResultScreen() {
     <div className="overlay">
       <div className="card wide result-card">
         <div className="result-body">
-        <h2>
-          答え合わせ{' '}
-          <span className="score">
-            {r.score} / {r.maxScore} 点（仮の点数）
-          </span>
-        </h2>
+          <h2>
+            答え合わせ{' '}
+            <span className="score">
+              {r.score} / {r.maxScore} 点（仮の点数）
+            </span>
+          </h2>
 
-        <h3>{r.assessmentCorrect ? '✅' : '❌'} 考えられること</h3>
-        <p>答え：{correctAssessment?.label}</p>
+          <div className="result-overview">
+            {[true, false].map((correct) => {
+              const matching = groups.filter(({ issues }) => (issues === 0) === correct)
+              return (
+                <section key={String(correct)}>
+                  <h3>{correct ? 'できたこと' : '見直すこと'}</h3>
+                  {matching.length === 0 ? <p>ありません。</p> : (
+                    <ul>
+                      {matching.map(({ id, label, issues }) => (
+                        <li key={id}>
+                          <a href={`#review-${id}`} onClick={(event) => {
+                            event.preventDefault()
+                            openReview(id)
+                          }}>
+                            {label}{issues > 0 && `（${issues}件）`}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )
+            })}
+          </div>
+          <details id="review-assessment">
+            <summary><span>5. {STEPS[4]} · </span>{r.assessmentCorrect ? '✅' : '❌'} 考えられること</summary>
+            <p>
+              あなたの答え：{chosenAssessment?.label}
+              <br />
+              答え：{correctAssessment?.label} {!r.assessmentCorrect && stepLink(4)}
+            </p>
 
-        <h3>{r.decisionCorrect ? '✅' : '❌'} 次にすること</h3>
-        <p>
-          あなたの答え：{chosenDecision?.label}
-          <br />
-          答え：{correctDecision?.label}
-        </p>
-        {chosenDecision?.explanation && <p className="explanation">{chosenDecision.explanation}</p>}
-        {!r.decisionCorrect && correctDecision?.explanation && (
-          <p className="explanation">{correctDecision.explanation}</p>
-        )}
+          </details>
+          <details id="review-decision">
+            <summary><span>5. {STEPS[4]} · </span>{r.decisionCorrect ? '✅' : '❌'} 次にすること</summary>
+            <p>
+              あなたの答え：{chosenDecision?.label}
+              <br />
+              答え：{correctDecision?.label} {!r.decisionCorrect && stepLink(4)}
+            </p>
+            {chosenDecision?.explanation && <p className="explanation">{chosenDecision.explanation}</p>}
+            {!r.decisionCorrect && correctDecision?.explanation && (
+              <p className="explanation">{correctDecision.explanation}</p>
+            )}
 
-        <h3>{r.missedHistory.length === 0 ? '✅' : '⚠️'} 聞き逃した質問</h3>
-        {r.missedHistory.length === 0 ? (
-          <p>ありません。</p>
-        ) : (
-          <ul>
-            {r.missedHistory.map((h) => (
-              <li key={h.id}>
-                {h.label}
-                {h.why && <span className="why">（なぜ大事か：{h.why}）</span>}
-              </li>
-            ))}
-          </ul>
-        )}
+          </details>
+          <details id="review-history">
+            <summary><span>2. {STEPS[1]} · </span>{r.missedHistory.length === 0 ? '✅' : '⚠️'} 聞き逃した質問</summary>
+            {r.missedHistory.length === 0 ? (
+              <p>ありません。</p>
+            ) : (
+              <ul>
+                {r.missedHistory.map((h) => (
+                  <li key={h.id}>
+                    {h.label}
+                    {stepLink(1, h.id)}
+                    {h.why && <span className="why">（なぜ大事か：{h.why}）</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
 
-        <h3>{r.missedExams.length === 0 ? '✅' : '⚠️'} やらなかった診察</h3>
-        {r.missedExams.length === 0 ? (
-          <p>ありません。</p>
-        ) : (
-          <ul>
-            {r.missedExams.map((e) => (
-              <li key={e.id}>
-                {e.label}：{e.finding}
-                {e.why && <span className="why">（なぜ大事か：{e.why}）</span>}
-              </li>
-            ))}
-          </ul>
-        )}
+          </details>
+          <details id="review-exams">
+            <summary><span>3. {STEPS[2]} · </span>{r.missedExams.length === 0 ? '✅' : '⚠️'} やらなかった診察</summary>
+            {r.missedExams.length === 0 ? (
+              <p>ありません。</p>
+            ) : (
+              <ul>
+                {r.missedExams.map((e) => (
+                  <li key={e.id}>
+                    {e.label}：{e.finding}
+                    {stepLink(2, e.id)}
+                    {e.why && <span className="why">（なぜ大事か：{e.why}）</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
 
-        <h3>
-          {r.soapSMissing.length + r.soapSExtra.length + r.soapOMissing.length + r.soapOExtra.length === 0
-            ? '✅'
-            : '⚠️'}{' '}
-          カルテ（S・O）
-        </h3>
-        <ul>
-          {r.soapSMissing.map((id) => (
-            <li key={`sm-${id}`}>S に入れたいもの：{labelOf(id)}</li>
-          ))}
-          {r.soapSExtra.map((id) => (
-            <li key={`se-${id}`}>S には入れないもの：{labelOf(id)}</li>
-          ))}
-          {r.soapOMissing.map((id) => (
-            <li key={`om-${id}`}>O に入れたいもの：{labelOf(id)}</li>
-          ))}
-          {r.soapOExtra.map((id) => (
-            <li key={`oe-${id}`}>O には入れないもの：{labelOf(id)}</li>
-          ))}
-          {r.soapONormal.map((id) => (
-            <li key={`on-${id}`}>O に入れてもよいもの（正常の所見。減点なし）：{labelOf(id)}</li>
-          ))}
-        </ul>
+          </details>
+          <details id="review-chart">
+            <summary><span>4. {STEPS[3]} · </span>{chartIssues === 0 ? '✅' : '⚠️'} カルテ（S・O）</summary>
+            {chartIssues === 0 && r.soapONormal.length === 0 && <p>ありません。</p>}
+            <ul>
+              {r.soapSMissing.map((id) => (
+                <li key={`sm-${id}`}>S に入れたいもの：{labelOf(id)}{stepLink(3)}</li>
+              ))}
+              {r.soapSExtra.map((id) => (
+                <li key={`se-${id}`}>S には入れないもの：{labelOf(id)}{stepLink(3)}</li>
+              ))}
+              {r.soapOMissing.map((id) => (
+                <li key={`om-${id}`}>O に入れたいもの：{labelOf(id)}{stepLink(3)}</li>
+              ))}
+              {r.soapOExtra.map((id) => (
+                <li key={`oe-${id}`}>O には入れないもの：{labelOf(id)}{stepLink(3)}</li>
+              ))}
+              {r.soapONormal.map((id) => (
+                <li key={`on-${id}`}>O に入れてもよいもの（正常の所見。減点なし）：{labelOf(id)}</li>
+              ))}
+            </ul>
+          </details>
         </div>
 
         <div className="actions result-actions">

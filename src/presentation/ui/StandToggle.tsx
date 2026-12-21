@@ -32,7 +32,8 @@ export function StandToggle({ view }: { view: ViewMode }) {
           else d.sit()
         }}
       >
-        {seated ? '立ち上がる（E）' : '席に座る'}
+        <span className="tool-label-wide">{seated ? '立ち上がる（E）' : '席に座る'}</span>
+        <span className="tool-label-short">{seated ? '立つ（E）' : '座る'}</span>
       </button>
     </div>
   )
